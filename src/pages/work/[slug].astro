@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import '../../styles/page-transitions.css';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, image, alt } = project.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Bui Duc Huy</title>
+  </head>
+  <body>
+    <header><a href={base + '/'}>Bui Duc Huy</a></header>
+    <main>
+      <a href={base + '/#' + project.id}>← Back to work</a>
+      <h1>{title}</h1>
+      {image && <img class:list={{ 'elegant-poster': project.id === 'elegant-war' }} src={base + image} alt={alt ?? ''} />}
+      <Content />
+    </main>
+  </body>
+</html>
+
+<style>
+  body { margin: 0 auto; max-width: 65rem; padding: 0 5vw; font: 1rem/1.5 Arial, sans-serif; color: #191919; }
+  header { padding: 1.25rem 0; border-bottom: 1px solid #d6d6d6; }
+  main { padding: 3rem 0; }
+  a { color: inherit; text-underline-offset: .25em; }
+  h1 { font-size: clamp(2.5rem, 8vw, 7rem); letter-spacing: -.07em; line-height: .95; }
+  img { max-width: 100%; height: auto; }
+</style>
+

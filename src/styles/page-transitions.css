@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition-old(root) {
+    animation: 180ms ease-out both page-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 360ms cubic-bezier(.2,.75,.25,1) both page-in;
+  }
+
+  ::view-transition-group(elegant-poster) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(.2,.75,.25,1);
+  }
+
+  .elegant-poster { view-transition-name: elegant-poster; }
+
+  @keyframes page-out {
+    to { opacity: 0; transform: translateY(-5px); }
+  }
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(9px); }
+  }
+}
+

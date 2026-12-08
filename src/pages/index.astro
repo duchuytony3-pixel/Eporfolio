@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles/page-transitions.css';
+
+const name = 'Bui Duc Huy';
+const email = 'bdhuy.forwork@gmail.com';
+const availability = '';
+const intro = '';
+const bio = '';
+const year = new Date().getFullYear();
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name} | Production Assistance</title>
+  </head>
+  <body>
+    <div id="loader" hidden aria-hidden="true">
+      <img src={base + '/images/loader-hands.png'} alt="" />
+      <span>0%</span>
+    </div>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <a href="#content">{name}</a>
+      <nav aria-label="Main navigation">
+        <a href={base + '/info/'}>Info</a>
+        <a href="#contact" data-copy-email={email}>Contact</a>
+        <span id="copy-status" role="status"></span>
+        <button id="invert-colors" type="button" aria-pressed="false">Invert</button>
+      </nav>
+    </header>
+    <main id="content" tabindex="-1">
+      <div class="overview">
+        <section class="hero" aria-labelledby="headline">
+          <h1 id="headline"><span>Production</span><span>Assistance</span></h1>
+          {intro && <p>{intro}</p>}
+          <nav class="index" aria-label="Project index">
+            <h2>Index</h2>
+            <ul>
+              {projects.map((project) => (
+                <li><a href={base + '/work/' + project.id + '/'} data-project-title={project.data.title}
+                  data-project-image={project.data.image && base + project.data.image}>{project.data.title}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+        <section class="work" aria-label="Selected work">
+          {projects.map((project) => (
+            <article id={project.id}>
+              <div class="cover">
+                {project.data.image
+                  ? <>
+                      <img class:list={['project-image', { 'elegant-poster': project.id === 'elegant-war' }]} src={base + project.data.image} alt={project.data.alt ?? ''} />
+                      <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" />
+                    </>
+                  : <span aria-hidden="true">{project.data.title}</span>}
+              </div>
+              <h2><a href={base + '/work/' + project.id + '/'} data-project-title={project.data.title}
+                data-project-image={project.data.image && base + project.data.image}>{project.data.title}</a></h2>
+            </article>
+          ))}
+        </section>
+      </div>
+      <section class="info" id="info">
+        <h2>Info</h2>
+        {bio && <p>{bio}</p>}
+      </section>
+    </main>
+    <footer id="contact">
+      <div>
+        <h2>Contact</h2>
+        <a href={'mailto:' + email}>{email}</a>
+        {availability && <p>Available {availability}</p>}
+      </div>
+      <small>© {year} {name}</small>
+    </footer>
+    <div id="portfolio-cursor" hidden aria-hidden="true"></div>
+    <div id="project-preview" hidden aria-hidden="true"><img alt="" hidden /><span></span></div>
+    <script src="../scripts/home-motion.ts"></script>
+    <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
+    <script src="../scripts/home-interaction.ts"></script>
+    <script src="../scripts/liquid-blob.ts"></script>
+  </body>
+</html>
+
+<style>
+  #headline span { display: block; }
+  #invert-colors {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+  :global(body.inverted) { background: #151515; color: #fff; }
+  #liquid-blob {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cover { position: relative; }
+  .project-color { display: none; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-image { filter: grayscale(1); }
+    .cover:has(.project-image)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .24;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .project-color {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mask-image: var(--trail-mask, linear-gradient(transparent, transparent));
+    }
+    .cover:not(:global(.webgl-ready)):hover .project-color {
+      display: block;
+      mask-image: radial-gradient(circle at center, black 55px, transparent 65px);
+    }
+  }
+  #copy-status {
+    position: absolute;
+    top: 3rem;
+    right: 4vw;
+    font-size: .85rem;
+  }
+  #portfolio-cursor, #project-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  #portfolio-cursor {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #171717;
+    box-shadow: 0 0 0 1px white;
+    z-index: 4;
+    transition: scale .18s;
+  }
+  #portfolio-cursor:global(.interactive) { scale: 2.4; }
+  #project-preview:not([hidden]) {
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: min(235px, 42vw);
+    aspect-ratio: 3 / 2;
+    background: #e7e5e0;
+    box-shadow: 0 4px 18px #0002;
+    text-align: center;
+  }
+  #project-preview img:not([hidden]) { width: 100%; height: 100%; object-fit: contain; }
+  #loader:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 5;
+    background: #191919;
+    color: white;
+    font-size: clamp(2rem, 8vw, 6rem);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  #loader img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .5;
+  }
+  #loader span { position: relative; }
+  :global(*) { box-sizing: border-box; }
+  :global(body) {
+    margin: 0 auto;
+    max-width: 105rem;
+    padding: 0 clamp(1rem, 4vw, 4rem);
+    background: #fff;
+    color: #191919;
+    font: 1rem / 1.45 Arial, Helvetica, sans-serif;
+  }
+  a { color: inherit; text-underline-offset: .25em; }
+  a:focus-visible { outline: 2px solid #254fcc; outline-offset: 4px; }
+  .skip { position: absolute; top: -6rem; left: 1rem; }
+  .skip:focus { top: 1rem; padding: .75rem; background: white; z-index: 2; }
+  header, footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+  header { border-bottom: 1px solid #d6d6d6; }
+  header nav { display: flex; gap: 1.1rem; }
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    gap: clamp(1.5rem, 5vw, 6rem);
+    align-items: start;
+    padding-block: 3rem;
+  }
+  .hero { position: sticky; top: 2rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 6.1vw, 7rem);
+    line-height: .94;
+    letter-spacing: -.075em;
+  }
+  .index { margin-top: 2.5rem; }
+  .index ul { list-style: none; padding: 0; margin: .6rem 0 0; }
+  .index li + li { margin-top: .3rem; }
+  .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
+  .work { display: grid; gap: 2.35rem; }
+  article { scroll-margin-top: 1rem; }
+  article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); }
+  .cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 2;
+    background: #eeede9;
+    color: #454545;
+    padding: 1rem;
+    text-align: center;
+  }
+  .cover span { font-size: clamp(1.35rem, 3vw, 3rem); letter-spacing: -.045em; }
+  .cover:has(img) { padding: 0; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+  #elegant-war .cover { aspect-ratio: 1637 / 2048; }
+  .info, footer { border-top: 1px solid #d6d6d6; padding-block: 1.5rem; }
+  @media (max-width: 760px) {
+    .overview { grid-template-columns: 1fr; padding-block: 2rem; }
+    .hero { position: static; }
+    h1 { font-size: clamp(2.4rem, 11vw, 5rem); }
+  }
+</style>
+

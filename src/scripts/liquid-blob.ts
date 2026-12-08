@@ -1,0 +1,261 @@
+import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
+
+const surface = document.querySelector<HTMLCanvasElement>('#liquid-blob');
+const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const invert = document.querySelector<HTMLButtonElement>('#invert-colors');
+function applyTheme(inverted: boolean) {
+  document.body.classList.toggle('inverted', inverted);
+  invert?.setAttribute('aria-pressed', String(inverted));
+}
+try { applyTheme(localStorage.getItem('portfolio-inverted') === 'true'); } catch {}
+invert?.addEventListener('click', () => {
+  const inverted = !document.body.classList.contains('inverted');
+  applyTheme(inverted);
+  try { localStorage.setItem('portfolio-inverted', String(inverted)); } catch {}
+});
+
+if (surface && motion.matches) {
+  try {
+    startBlob(surface);
+  } catch {
+    surface.hidden = true;
+  }
+}
+
+function startBlob(canvas: HTMLCanvasElement) {
+  const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: false, dpr: Math.min(devicePixelRatio, 1.5) });
+  const gl = renderer.gl;
+  gl.clearColor(0, 0, 0, 0);
+
+  const center = [0, 0];
+  const target = [0, 0];
+  const path = Array<number>(28).fill(0);
+  const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
+  const heading = document.querySelector<HTMLElement>('#headline');
+  const titleSurface = document.createElement('canvas');
+  const titleContext = titleSurface.getContext('2d');
+  const titleTexture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
+  const textures = new Map(photos.map((photo) => {
+    const texture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
+    if (photo.complete && photo.naturalWidth) texture.image = photo;
+    else photo.addEventListener('load', () => { texture.image = photo; wake(); }, { once: true });
+    return [photo, texture] as const;
+  }));
+  const uniforms = {
+    smokePath: { value: path },
+    viewport: { value: [innerWidth, innerHeight] },
+    photoBounds: { value: [-1, -1, -1, -1] },
+    photoTexture: { value: new Texture(gl) },
+    photoAspect: { value: 1 },
+    titleBounds: { value: [-1, -1, -1, -1] },
+    titleTexture: { value: titleTexture },
+    inverted: { value: 0 },
+    opacity: { value: 0 },
+    time: { value: 0 },
+  };
+  const program = new Program(gl, {
+    transparent: true,
+    depthTest: false,
+    uniforms,
+    vertex: `
+      attribute vec2 position;
+      attribute vec2 uv;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `,
+    fragment: `
+      precision highp float;
+      varying vec2 vUv;
+      uniform vec2 smokePath[14];
+      uniform vec2 viewport;
+      uniform vec4 photoBounds;
+      uniform sampler2D photoTexture;
+      uniform float photoAspect;
+      uniform vec4 titleBounds;
+      uniform sampler2D titleTexture;
+      uniform float inverted;
+      uniform float opacity;
+      uniform float time;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+
+      float noise(vec2 p) {
+        vec2 cell = floor(p);
+        vec2 weight = fract(p);
+        weight = weight * weight * (3.0 - 2.0 * weight);
+        return mix(
+          mix(hash(cell), hash(cell + vec2(1.0, 0.0)), weight.x),
+          mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), weight.x),
+          weight.y
+        );
+      }
+
+      void main() {
+        vec2 pixel = vec2(vUv.x, 1.0 - vUv.y) * viewport;
+        vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
+        float billow = noise(flow + vec2(noise(flow * .65), noise(flow * .7 + 7.0)) * 3.2);
+        float wisps = mix(billow, noise(flow * 2.2), .25);
+        vec2 drift = vec2(billow - .5, noise(flow + 8.0) - .5) * 25.0;
+        float edge = 0.0;
+        for (int i = 0; i < 13; i++) {
+          vec2 start = smokePath[i];
+          vec2 segment = smokePath[i + 1] - start;
+          vec2 offset = pixel + drift - start;
+          float along = clamp(dot(offset, segment) / max(dot(segment, segment), 1.0), 0.0, 1.0);
+          float age = (float(i) + along) / 13.0;
+          float radius = mix(91.0, 34.0, age) + (wisps - .5) * 25.0;
+          float distanceToTrail = length(offset - segment * along);
+          float density = (1.0 - smoothstep(radius * .76, radius + 12.0, distanceToTrail))
+            * mix(.92, 1.0, wisps) * (1.0 - smoothstep(.62, 1.06, age));
+          edge = max(edge, density);
+        }
+        if (edge < .003) discard;
+        if (all(greaterThanEqual(pixel, photoBounds.xy)) && all(lessThanEqual(pixel, photoBounds.zw))) {
+          vec2 size = photoBounds.zw - photoBounds.xy;
+          float aspect = size.x / size.y;
+          vec2 crop = vec2(min(1.0, aspect / photoAspect), min(1.0, photoAspect / aspect));
+          vec2 uv = ((pixel - photoBounds.xy) / size - .5) * crop + .5;
+          vec2 refraction = drift * .00008;
+          vec3 color = texture2D(photoTexture, uv + refraction).rgb;
+          float fringe = edge * (1.0 - edge);
+          color.r = mix(color.r, texture2D(photoTexture, uv + vec2(.003, 0.0)).r, fringe);
+          color.b = mix(color.b, texture2D(photoTexture, uv - vec2(.003, 0.0)).b, fringe);
+          gl_FragColor = vec4(color, min(1.0, edge * 1.9) * opacity);
+          return;
+        }
+        vec3 ink = mix(vec3(.19, .38, .70), vec3(.035, .12, .25), wisps);
+        ink = mix(ink, mix(vec3(.57, .75, .97), vec3(.36, .60, .91), wisps), inverted);
+        if (all(greaterThanEqual(pixel, titleBounds.xy)) && all(lessThanEqual(pixel, titleBounds.zw))) {
+          vec2 titleUv = (pixel - titleBounds.xy) / (titleBounds.zw - titleBounds.xy);
+          float glyph = texture2D(titleTexture, titleUv).a;
+          ink = mix(ink, vec3(1.0 - inverted), glyph);
+        }
+        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity);
+      }
+    `,
+  });
+  const scene = new Mesh(gl, { geometry: new Triangle(gl), program });
+  let frame = 0;
+  let opacityTarget = 0;
+  let lastMove = 0;
+
+  function updatePhotoMask() {
+    const photo = photos.find((image) => {
+      const box = image.parentElement!.getBoundingClientRect();
+      return image.naturalWidth > 0 && path.some((x, index) =>
+        index % 2 === 0 && x - 190 < box.right && x + 190 > box.left &&
+        path[index + 1] - 190 < box.bottom && path[index + 1] + 190 > box.top,
+      );
+    });
+
+    uniforms.photoBounds.value = [-1, -1, -1, -1];
+    if (!photo) return;
+
+    const box = photo.parentElement!.getBoundingClientRect();
+    uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
+    uniforms.photoTexture.value = textures.get(photo)!;
+    uniforms.photoAspect.value = photo.naturalWidth / photo.naturalHeight;
+  }
+
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight);
+    uniforms.viewport.value = [innerWidth, innerHeight];
+    if (!heading || !titleContext) return;
+    const box = heading.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    titleSurface.width = Math.ceil(box.width * 2);
+    titleSurface.height = Math.ceil(box.height * 2);
+    titleContext.scale(2, 2);
+    const style = getComputedStyle(heading);
+    titleContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    titleContext.letterSpacing = style.letterSpacing;
+    titleContext.fillStyle = 'white';
+    const metrics = titleContext.measureText('Production');
+    heading.querySelectorAll('span').forEach((line) => {
+      const lineBox = line.getBoundingClientRect();
+      const baseline = (lineBox.height - metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2 +
+        metrics.fontBoundingBoxAscent;
+      titleContext.fillText(line.textContent ?? '', 0, lineBox.top - box.top + baseline);
+    });
+    titleTexture.image = titleSurface;
+    titleTexture.needsUpdate = true;
+  }
+  function render(timestamp: number) {
+    frame = 0;
+    uniforms.time.value = timestamp / 1000;
+    uniforms.inverted.value = Number(document.body.classList.contains('inverted'));
+    if (heading && titleSurface.width && titleTexture.image) {
+      const box = heading.getBoundingClientRect();
+      uniforms.titleBounds.value = [box.left, box.top, box.right, box.bottom];
+    }
+    if (timestamp - lastMove > 105) opacityTarget = 0;
+    center[0] += (target[0] - center[0]) * .62;
+    center[1] += (target[1] - center[1]) * .62;
+    path[0] = center[0];
+    path[1] = center[1];
+    for (let index = 2; index < path.length; index += 2) {
+      const dx = path[index - 2] - path[index];
+      const dy = path[index - 1] - path[index + 1];
+      const blend = Math.max(.34, 1 - 69 / Math.max(1, Math.hypot(dx, dy)));
+      path[index] += dx * blend;
+      path[index + 1] += dy * blend;
+    }
+    uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (opacityTarget ? .23 : .075);
+    updatePhotoMask();
+    renderer.render({ scene });
+
+    if (opacityTarget || uniforms.opacity.value > .01) wake();
+    else if (!opacityTarget) canvas.hidden = true;
+  }
+  function wake() {
+    if (!frame && !document.hidden && motion.matches) frame = requestAnimationFrame(render);
+  }
+  function hide() {
+    opacityTarget = 0;
+    wake();
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    canvas.hidden = true;
+    uniforms.opacity.value = 0;
+    opacityTarget = 0;
+  }
+
+  resize();
+  document.fonts.ready.then(() => { resize(); wake(); });
+  photos.forEach((photo) => photo.parentElement?.classList.add('webgl-ready'));
+  window.addEventListener('scroll', () => { if (!canvas.hidden) wake(); }, { passive: true });
+  window.addEventListener('resize', () => { resize(); wake(); });
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !motion.matches || document.hidden) return;
+    if (canvas.hidden) {
+      center[0] = event.clientX;
+      center[1] = event.clientY;
+      for (let index = 0; index < path.length; index += 2) {
+        path[index] = event.clientX;
+        path[index + 1] = event.clientY;
+      }
+      canvas.hidden = false;
+    }
+    target[0] = event.clientX;
+    target[1] = event.clientY;
+    lastMove = performance.now();
+    opacityTarget = 1;
+    wake();
+  });
+  document.documentElement.addEventListener('pointerleave', hide);
+  window.addEventListener('blur', hide);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  motion.addEventListener('change', pause);
+  canvas.addEventListener('webglcontextlost', () => {
+    pause();
+    photos.forEach((photo) => photo.parentElement?.classList.remove('webgl-ready'));
+  });
+}
+

@@ -1,0 +1,29 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        label: Project title
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+        required: true
+      - name: image
+        label: Cover image
+        type: image
+      - name: alt
+        label: Image description
+        type: string
+      - name: body
+        label: Project description
+        type: rich-text
+
