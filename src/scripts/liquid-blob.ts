@@ -49,7 +49,6 @@ function startBlob(canvas: HTMLCanvasElement) {
     photoAspect: { value: 1 },
     titleBounds: { value: [-1, -1, -1, -1] },
     titleTexture: { value: titleTexture },
-    inverted: { value: 0 },
     opacity: { value: 0 },
     time: { value: 0 },
   };
@@ -76,7 +75,6 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform float photoAspect;
       uniform vec4 titleBounds;
       uniform sampler2D titleTexture;
-      uniform float inverted;
       uniform float opacity;
       uniform float time;
 
@@ -100,7 +98,7 @@ function startBlob(canvas: HTMLCanvasElement) {
         vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
         float billow = noise(flow + vec2(noise(flow * .65), noise(flow * .7 + 7.0)) * 3.2);
         float wisps = mix(billow, noise(flow * 2.2), .25);
-        vec2 drift = vec2(billow - .5, noise(flow + 8.0) - .5) * 25.0;
+        vec2 drift = vec2(billow - .5, noise(flow + 8.0) - .5) * 18.75;
         float edge = 0.0;
         for (int i = 0; i < 13; i++) {
           vec2 start = smokePath[i];
@@ -108,9 +106,9 @@ function startBlob(canvas: HTMLCanvasElement) {
           vec2 offset = pixel + drift - start;
           float along = clamp(dot(offset, segment) / max(dot(segment, segment), 1.0), 0.0, 1.0);
           float age = (float(i) + along) / 13.0;
-          float radius = mix(91.0, 34.0, age) + (wisps - .5) * 25.0;
+          float radius = (mix(91.0, 34.0, age) + (wisps - .5) * 25.0) * .75;
           float distanceToTrail = length(offset - segment * along);
-          float density = (1.0 - smoothstep(radius * .76, radius + 12.0, distanceToTrail))
+          float density = (1.0 - smoothstep(radius * .76, radius + 9.0, distanceToTrail))
             * mix(.92, 1.0, wisps) * (1.0 - smoothstep(.62, 1.06, age));
           edge = max(edge, density);
         }
@@ -128,14 +126,13 @@ function startBlob(canvas: HTMLCanvasElement) {
           gl_FragColor = vec4(color, min(1.0, edge * 1.9) * opacity);
           return;
         }
-        vec3 ink = mix(vec3(.19, .38, .70), vec3(.035, .12, .25), wisps);
-        ink = mix(ink, mix(vec3(.57, .75, .97), vec3(.36, .60, .91), wisps), inverted);
+        vec3 ink = vec3(0.0);
         if (all(greaterThanEqual(pixel, titleBounds.xy)) && all(lessThanEqual(pixel, titleBounds.zw))) {
           vec2 titleUv = (pixel - titleBounds.xy) / (titleBounds.zw - titleBounds.xy);
           float glyph = texture2D(titleTexture, titleUv).a;
-          ink = mix(ink, vec3(1.0 - inverted), glyph);
+          ink = mix(ink, vec3(1.0), glyph);
         }
-        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity);
+        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity * .5);
       }
     `,
   });
@@ -188,7 +185,6 @@ function startBlob(canvas: HTMLCanvasElement) {
   function render(timestamp: number) {
     frame = 0;
     uniforms.time.value = timestamp / 1000;
-    uniforms.inverted.value = Number(document.body.classList.contains('inverted'));
     if (heading && titleSurface.width && titleTexture.image) {
       const box = heading.getBoundingClientRect();
       uniforms.titleBounds.value = [box.left, box.top, box.right, box.bottom];
@@ -201,7 +197,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     for (let index = 2; index < path.length; index += 2) {
       const dx = path[index - 2] - path[index];
       const dy = path[index - 1] - path[index + 1];
-      const blend = Math.max(.34, 1 - 69 / Math.max(1, Math.hypot(dx, dy)));
+      const blend = Math.max(.41, 1 - 52 / Math.max(1, Math.hypot(dx, dy)));
       path[index] += dx * blend;
       path[index + 1] += dy * blend;
     }
