@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import PageMeta from '../components/PageMeta.astro';
 import '../styles/page-transitions.css';
 
 const name = 'Bui Duc Huy';
@@ -18,11 +19,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name} | Production Assistance</title>
+    <PageMeta title={name + ' | Production Assistance'}
+      description="Explore Elegant War and Travel with Purpose in Bui Duc Huy's production assistance portfolio." />
   </head>
   <body>
     <div id="loader" hidden aria-hidden="true">
-      <img src={base + '/images/loader-hands.png'} alt="" />
+      <img src={base + '/images/loader-hands.webp'} alt="" />
       <span>0%</span>
     </div>
     <a class="skip" href="#content">Skip to content</a>
@@ -56,8 +58,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <div class="cover">
                 {project.data.image
                   ? <>
-                      <img class:list={['project-image', { 'elegant-poster': project.id === 'elegant-war' }]} src={base + project.data.image} alt={project.data.alt ?? ''} />
-                      <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" />
+                      <img class:list={['project-image', { 'elegant-poster': project.id === 'elegant-war' }]}
+                        src={base + project.data.image} alt={project.data.alt ?? ''}
+                        decoding="async" loading={project === projects[0] ? 'eager' : 'lazy'} />
+                      <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" decoding="async" />
                     </>
                   : <span aria-hidden="true">{project.data.title}</span>}
               </div>
@@ -78,7 +82,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <a href={'mailto:' + email}>{email}</a>
         {availability && <p>Available {availability}</p>}
       </div>
-      <small>© {year} {name}</small>
+      <small>c {year} {name}</small>
     </footer>
     <div id="portfolio-cursor" hidden aria-hidden="true"></div>
     <div id="project-preview" hidden aria-hidden="true"><img alt="" hidden /><span></span></div>
@@ -226,7 +230,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index ul { list-style: none; padding: 0; margin: .6rem 0 0; }
   .index li + li { margin-top: .3rem; }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
-  .work { display: grid; gap: 2.35rem; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
   article { scroll-margin-top: 1rem; }
   article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); }
   .cover {
@@ -247,6 +251,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .overview { grid-template-columns: 1fr; padding-block: 2rem; }
     .hero { position: static; }
     h1 { font-size: clamp(2.4rem, 11vw, 5rem); }
+    header { align-items: center; gap: .5rem 1rem; }
+    header nav { gap: .85rem; }
+    header a, header button, .index a { display: inline-flex; align-items: center; min-height: 44px; }
+    .index { margin-top: 1.5rem; }
+    .index li + li { margin-top: 0; }
   }
 </style>
+
 

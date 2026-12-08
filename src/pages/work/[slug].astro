@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import PageMeta from '../../components/PageMeta.astro';
 import '../../styles/page-transitions.css';
 
 export async function getStaticPaths() {
@@ -21,12 +22,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | Bui Duc Huy</title>
+    <PageMeta title={title + ' | Bui Duc Huy'} description={title + ' in Bui Duc Huy's production assistance portfolio.'} />
   </head>
   <body>
     <header><a href={base + '/'}>Bui Duc Huy</a></header>
     <main>
-      <a href={base + '/#' + project.id}>← Back to work</a>
+      <a href={base + '/#' + project.id}> Back to work</a>
       <h1>{title}</h1>
       {image && <img class:list={{ 'elegant-poster': project.id === 'elegant-war' }} src={base + image} alt={alt ?? ''} />}
       <Content />
@@ -42,4 +43,5 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   h1 { font-size: clamp(2.5rem, 8vw, 7rem); letter-spacing: -.07em; line-height: .95; }
   img { max-width: 100%; height: auto; }
 </style>
+
 

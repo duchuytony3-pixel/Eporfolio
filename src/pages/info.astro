@@ -1,5 +1,6 @@
 ---
 import '../styles/page-transitions.css';
+import PageMeta from '../components/PageMeta.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const name = 'Bui Duc Huy';
 const email = 'bdhuy.forwork@gmail.com';
@@ -10,14 +11,14 @@ const email = 'bdhuy.forwork@gmail.com';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Info | Bui Duc Huy</title>
+    <PageMeta title="Info | Bui Duc Huy" description="Contact and portfolio information for Bui Duc Huy, Production Assistance." />
   </head>
   <body>
     <header><a href={base + '/'}>{name}</a></header>
     <main>
-      <a href={base + '/'}>← Back to work</a>
+      <a href={base + '/'}> Back to work</a>
       <h1>Info</h1>
-      <p>{name} · Production Assistance</p>
+      <p>{name} � Production Assistance</p>
       <a href={'mailto:' + email}>{email}</a>
     </main>
   </body>
@@ -30,4 +31,5 @@ const email = 'bdhuy.forwork@gmail.com';
   a { color: inherit; text-underline-offset: .25em; }
   h1 { font-size: clamp(2.5rem, 8vw, 7rem); letter-spacing: -.07em; line-height: .95; }
 </style>
+
 
