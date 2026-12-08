@@ -51,6 +51,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               ))}
             </ul>
           </nav>
+          <img class="hero-portrait" src={base + '/images/huy-portrait.webp'}
+            width="760" height="760" loading="lazy" decoding="async"
+            alt="Bui Duc Huy seated outdoors in a dark pinstripe suit" />
         </section>
         <section class="work" aria-label="Selected work">
           {projects.map((project) => (
@@ -84,7 +87,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
       <small>© {year} {name}</small>
     </footer>
-    <div id="portfolio-cursor" hidden aria-hidden="true"></div>
     <div id="project-preview" hidden aria-hidden="true"><img alt="" hidden /><span></span></div>
     <script src="../scripts/home-motion.ts"></script>
     <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
@@ -142,22 +144,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     right: 4vw;
     font-size: .85rem;
   }
-  #portfolio-cursor, #project-preview {
+  #project-preview {
     position: fixed;
     top: 0;
     left: 0;
     pointer-events: none;
   }
-  #portfolio-cursor {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #171717;
-    box-shadow: 0 0 0 1px white;
-    z-index: 4;
-    transition: scale .18s;
-  }
-  #portfolio-cursor:global(.interactive) { scale: 2.4; }
   #project-preview:not([hidden]) {
     z-index: 3;
     display: grid;
@@ -220,6 +212,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     padding-block: 3rem;
   }
   .hero { position: sticky; top: 2rem; }
+  .hero-portrait {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    margin-top: clamp(8rem, 15vw, 13rem);
+  }
   h1 {
     margin: 0;
     font-size: clamp(2.4rem, 6.1vw, 7rem);

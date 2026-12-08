@@ -22,25 +22,19 @@ contact?.addEventListener('click', async (event) => {
 const desktopMotion = window.matchMedia(
   '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
 );
-const cursor = document.querySelector<HTMLElement>('#portfolio-cursor');
 const preview = document.querySelector<HTMLElement>('#project-preview');
 const previewImage = preview?.querySelector('img');
 const previewLabel = preview?.querySelector('span');
 let activeProject: HTMLElement | null = null;
 
 function hidePointerEffects() {
-  if (cursor) cursor.hidden = true;
   if (preview) preview.hidden = true;
   activeProject = null;
 }
 
 document.addEventListener('pointermove', (event) => {
-  if (!desktopMotion.matches || event.pointerType !== 'mouse' || !cursor || !preview ||
+  if (!desktopMotion.matches || event.pointerType !== 'mouse' || !preview ||
       !previewImage || !previewLabel || !(event.target instanceof Element)) return;
-
-  cursor.hidden = false;
-  cursor.style.translate = (event.clientX - 4) + 'px ' + (event.clientY - 4) + 'px';
-  cursor.classList.toggle('interactive', !!event.target.closest('a, button'));
 
   const project = event.target.closest<HTMLElement>('[data-project-title]');
   if (project !== activeProject) {
