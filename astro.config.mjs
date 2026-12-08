@@ -7,4 +7,3 @@ export default defineConfig({
   base: repository && !repository.endsWith('.github.io') ? '/' + repository : '/',
 });
 
-
