@@ -231,12 +231,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index li + li { margin-top: .3rem; }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
   .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
-  article { scroll-margin-top: 1rem; }
-  article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); }
+  article { justify-self: end; width: 50%; scroll-margin-top: 1rem; }
+  article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); overflow-wrap: anywhere; }
   .cover {
     display: grid;
     place-items: center;
-    width: 50%;
     aspect-ratio: 1637 / 2048;
     overflow: hidden;
     background: #eeede9;

@@ -109,7 +109,7 @@ function startBlob(canvas: HTMLCanvasElement) {
           float radius = (mix(91.0, 34.0, age) + (wisps - .5) * 25.0) * .75;
           float distanceToTrail = length(offset - segment * along);
           float density = (1.0 - smoothstep(radius * .76, radius + 9.0, distanceToTrail))
-            * mix(.92, 1.0, wisps) * (1.0 - smoothstep(.62, 1.06, age));
+            * mix(.92, 1.0, wisps) * (1.0 - smoothstep(.70, 1.06, age));
           edge = max(edge, density);
         }
         if (edge < .003) discard;
@@ -132,7 +132,7 @@ function startBlob(canvas: HTMLCanvasElement) {
           float glyph = texture2D(titleTexture, titleUv).a;
           ink = mix(ink, vec3(1.0), glyph);
         }
-        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity * .5);
+        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity * .60);
       }
     `,
   });
@@ -189,7 +189,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       const box = heading.getBoundingClientRect();
       uniforms.titleBounds.value = [box.left, box.top, box.right, box.bottom];
     }
-    if (timestamp - lastMove > 105) opacityTarget = 0;
+    if (timestamp - lastMove > 180) opacityTarget = 0;
     center[0] += (target[0] - center[0]) * .62;
     center[1] += (target[1] - center[1]) * .62;
     path[0] = center[0];
@@ -197,11 +197,11 @@ function startBlob(canvas: HTMLCanvasElement) {
     for (let index = 2; index < path.length; index += 2) {
       const dx = path[index - 2] - path[index];
       const dy = path[index - 1] - path[index + 1];
-      const blend = Math.max(.41, 1 - 52 / Math.max(1, Math.hypot(dx, dy)));
+      const blend = Math.max(.30, 1 - 52 / Math.max(1, Math.hypot(dx, dy)));
       path[index] += dx * blend;
       path[index + 1] += dy * blend;
     }
-    uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (opacityTarget ? .23 : .075);
+    uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (opacityTarget ? .23 : .055);
     updatePhotoMask();
     renderer.render({ scene });
 
