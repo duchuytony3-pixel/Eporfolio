@@ -142,18 +142,28 @@ function startBlob(canvas: HTMLCanvasElement) {
   let lastMove = 0;
 
   function updatePhotoMask() {
-    const photo = photos.find((image) => {
-      const box = image.parentElement!.getBoundingClientRect();
-      return image.naturalWidth > 0 && path.some((x, index) =>
-        index % 2 === 0 && x - 190 < box.right && x + 190 > box.left &&
-        path[index + 1] - 190 < box.bottom && path[index + 1] + 190 > box.top,
-      );
-    });
-
     uniforms.photoBounds.value = [-1, -1, -1, -1];
-    if (!photo) return;
-
-    const box = photo.parentElement!.getBoundingClientRect();
+    let selected: { photo: HTMLImageElement; box: DOMRect } | undefined;
+    let closest = Infinity;
+    for (const photo of photos) {
+      if (!photo.naturalWidth) continue;
+      const box = photo.parentElement!.getBoundingClientRect();
+      for (let index = 0; index < path.length; index += 2) {
+        const x = path[index];
+        const y = path[index + 1];
+        const dx = Math.max(box.left - x, x - box.right, 0);
+        const dy = Math.max(box.top - y, y - box.bottom, 0);
+        const distance = Math.hypot(dx, dy);
+        // Prefer the image closest to the head when the trail spans two covers.
+        const score = distance + index;
+        if (distance < 100 && score < closest) {
+          closest = score;
+          selected = { photo, box };
+        }
+      }
+    }
+    if (!selected) return;
+    const { photo, box } = selected;
     uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
     uniforms.photoTexture.value = textures.get(photo)!;
     uniforms.photoAspect.value = photo.naturalWidth / photo.naturalHeight;

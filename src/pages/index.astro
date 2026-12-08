@@ -51,9 +51,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               ))}
             </ul>
           </nav>
-          <img class="hero-portrait" src={base + '/images/huy-portrait.webp'}
-            width="760" height="760" loading="lazy" decoding="async"
-            alt="Bui Duc Huy seated outdoors in a dark pinstripe suit" />
+          <div class="cover hero-portrait">
+            <img class="project-image" src={base + '/images/huy-portrait.webp'}
+              width="760" height="760" loading="lazy" decoding="async"
+              alt="Bui Duc Huy seated outdoors in a dark pinstripe suit" />
+            <img class="project-color" src={base + '/images/huy-portrait.webp'}
+              alt="" aria-hidden="true" decoding="async" />
+          </div>
         </section>
         <section class="work" aria-label="Selected work">
           {projects.map((project) => (
@@ -212,10 +216,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     padding-block: 3rem;
   }
   .hero { position: sticky; top: 2rem; }
-  .hero-portrait {
-    display: block;
+  .cover.hero-portrait {
     width: min(100%, 20rem);
-    height: auto;
+    aspect-ratio: 1;
     margin-top: clamp(8rem, 15vw, 13rem);
   }
   h1 {
