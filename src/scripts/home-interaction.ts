@@ -19,43 +19,64 @@ contact?.addEventListener('click', async (event) => {
   }
 });
 
-const desktopMotion = window.matchMedia(
-  '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-);
+const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const preview = document.querySelector<HTMLElement>('#project-preview');
-const previewImage = preview?.querySelector('img');
-const previewLabel = preview?.querySelector('span');
-let activeProject: HTMLElement | null = null;
+const previews = new Map(
+  Array.from(preview?.querySelectorAll<HTMLElement>('[data-preview-for]') ?? [], (panel) =>
+    [panel.dataset.previewFor, panel] as const,
+  ),
+);
+let hoveredProject: string | undefined;
+let focusedProject: string | undefined;
+let currentPreview: HTMLElement | undefined;
 
-function hidePointerEffects() {
-  if (preview) preview.hidden = true;
-  activeProject = null;
+function projectAt(target: EventTarget | null) {
+  if (target instanceof Element) {
+    return target.closest<HTMLElement>('[data-project-preview]')?.dataset.projectPreview;
+  }
 }
 
-document.addEventListener('pointermove', (event) => {
-  if (!desktopMotion.matches || event.pointerType !== 'mouse' || !preview ||
-      !previewImage || !previewLabel || !(event.target instanceof Element)) return;
-
-  const project = event.target.closest<HTMLElement>('[data-project-title]');
-  if (project !== activeProject) {
-    activeProject = project;
-    preview.hidden = !project;
-    const image = project?.dataset.projectImage;
-    previewImage.hidden = !image;
-    previewLabel.hidden = !!image;
-    if (image) previewImage.src = image;
-    previewLabel.textContent = project?.dataset.projectTitle ?? '';
+function updatePreview() {
+  const next = desktopPointer.matches ? previews.get(hoveredProject ?? focusedProject) : undefined;
+  if (next && next !== currentPreview) {
+    currentPreview?.removeAttribute('data-current');
+    next.setAttribute('data-current', '');
+    currentPreview = next;
   }
-  if (project) {
-    const width = preview.offsetWidth;
-    const height = preview.offsetHeight;
-    const x = Math.max(8, Math.min(event.clientX + 22, innerWidth - width - 8));
-    const y = Math.max(8, Math.min(event.clientY + 18, innerHeight - height - 8));
-    preview.style.translate = x + 'px ' + y + 'px';
+  preview?.toggleAttribute('data-visible', Boolean(next));
+}
+
+document.addEventListener('pointerover', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  hoveredProject = projectAt(event.target);
+  updatePreview();
+});
+
+document.documentElement.addEventListener('pointerleave', () => {
+  hoveredProject = undefined;
+  updatePreview();
+});
+
+document.addEventListener('focusin', (event) => {
+  if (event.target instanceof Element && event.target.matches(':focus-visible')) {
+    focusedProject = projectAt(event.target);
+    hoveredProject = undefined;
+    updatePreview();
   }
 });
 
-document.documentElement.addEventListener('pointerleave', hidePointerEffects);
-window.addEventListener('blur', hidePointerEffects);
-desktopMotion.addEventListener('change', hidePointerEffects);
+document.addEventListener('focusout', () => {
+  focusedProject = undefined;
+  updatePreview();
+});
+
+function resetPreview() {
+  hoveredProject = undefined;
+  focusedProject = undefined;
+  updatePreview();
+}
+
+window.addEventListener('blur', resetPreview);
+window.addEventListener('pagehide', resetPreview);
+desktopPointer.addEventListener('change', resetPreview);
 

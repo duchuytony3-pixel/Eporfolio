@@ -50,8 +50,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <h2>Index</h2>
             <ul>
               {projects.map((project) => (
-                <li><a href={base + '/work/' + project.id + '/'} data-project-title={project.data.title}
-                  data-project-image={project.data.image && base + project.data.image}>{project.data.title}</a></li>
+                <li><a href={base + '/work/' + project.id + '/'} data-project-preview={project.id}>{project.data.title}</a></li>
               ))}
             </ul>
           </nav>
@@ -65,7 +64,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </section>
         <section class="work" aria-label="Selected work">
           {projects.map((project) => (
-            <article id={project.id}>
+            <article id={project.id} data-project-preview={project.id}>
               <div class="cover">
                 {project.data.image
                   ? <>
@@ -76,8 +75,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                     </>
                   : <span aria-hidden="true">{project.data.title}</span>}
               </div>
-              <h2><a href={base + '/work/' + project.id + '/'} data-project-title={project.data.title}
-                data-project-image={project.data.image && base + project.data.image}>{project.data.title}</a></h2>
+              <h2><a href={base + '/work/' + project.id + '/'}>{project.data.title}</a></h2>
             </article>
           ))}
         </section>
@@ -95,7 +93,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
       <small>© {year} {name}</small>
     </footer>
-    <div id="project-preview" hidden aria-hidden="true"><img alt="" hidden /><span></span></div>
+    <div id="project-preview" aria-hidden="true">
+      {projects.map((project) => (
+        <figure data-preview-for={project.id} class:list={[{ 'preview-with-image': project.data.image }]}>
+          {project.data.image && <img src={base + project.data.image} alt="" decoding="async" />}
+          <figcaption>{project.data.title}</figcaption>
+        </figure>
+      ))}
+    </div>
     <script src="../scripts/home-motion.ts"></script>
     <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
     <script src="../scripts/home-interaction.ts"></script>
@@ -175,21 +180,49 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   #project-preview {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset-block-start: clamp(4.75rem, 13dvh, 7.5rem);
+    inset-inline-end: clamp(.9rem, 3vw, 2.5rem);
     pointer-events: none;
-  }
-  #project-preview:not([hidden]) {
     z-index: 3;
+    width: clamp(8rem, 13vw, 11rem);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--page-line);
+    border-radius: .4rem;
+    background: var(--page-bg);
+    box-shadow: 0 .45rem 1.6rem #0003;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+  }
+  #project-preview[data-visible] { opacity: 1; visibility: visible; }
+  #project-preview figure {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    width: min(235px, 42vw);
-    aspect-ratio: 3 / 2;
-    background: #e7e5e0;
-    box-shadow: 0 4px 18px #0002;
-    text-align: center;
+    margin: 0;
+    opacity: 0;
+    background: var(--page-bg);
   }
-  #project-preview img:not([hidden]) { width: 100%; height: 100%; object-fit: contain; }
+  #project-preview figure[data-current] { z-index: 1; opacity: 1; }
+  #project-preview .preview-with-image { grid-template-rows: minmax(0, 1fr) auto; }
+  #project-preview img { width: 100%; height: 100%; object-fit: contain; }
+  #project-preview figcaption {
+    width: 100%;
+    padding: .5rem .6rem;
+    font-size: .75rem;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #project-preview {
+      transform: translateY(-8px) scale(.98);
+      transform-origin: top right;
+      transition: opacity 220ms ease, transform 260ms cubic-bezier(.2,.7,.25,1), visibility 0s 260ms;
+    }
+    #project-preview[data-visible] { transform: none; transition-delay: 0s; }
+    #project-preview figure { transition: opacity 220ms ease; }
+  }
   #loader:not([hidden]) {
     position: fixed;
     inset: 0;
