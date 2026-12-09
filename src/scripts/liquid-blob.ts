@@ -34,6 +34,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   const center = [0, 0];
   const target = [0, 0];
   const path = Array<number>(28).fill(0);
+  const brushPath = path.slice();
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
   const heading = document.querySelector<HTMLElement>('#headline');
   const titleSurface = document.createElement('canvas');
@@ -48,7 +49,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     return [photo, texture] as const;
   }));
   const uniforms = {
-    smokePath: { value: path },
+    brushPath: { value: brushPath },
     viewport: { value: [innerWidth, innerHeight] },
     photoBounds: { value: [-1, -1, -1, -1] },
     photoTexture: { value: new Texture(gl) },
@@ -75,7 +76,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     fragment: `
       precision highp float;
       varying vec2 vUv;
-      uniform vec2 smokePath[14];
+      uniform vec2 brushPath[14];
       uniform vec2 viewport;
       uniform vec4 photoBounds;
       uniform sampler2D photoTexture;
@@ -101,6 +102,10 @@ function startBlob(canvas: HTMLCanvasElement) {
         );
       }
 
+      float inkMask(vec2 offset, float radius) {
+        return 1.0 - smoothstep(radius - 1.0, radius + 1.0, length(offset));
+      }
+
       void main() {
         vec2 pixel = vec2(vUv.x, 1.0 - vUv.y) * viewport;
         bool inPhoto = all(greaterThanEqual(pixel, photoBounds.xy)) &&
@@ -108,25 +113,39 @@ function startBlob(canvas: HTMLCanvasElement) {
         bool inTitle = all(greaterThanEqual(pixel, titleBounds.xy)) &&
           all(lessThanEqual(pixel, titleBounds.zw));
         if (darkMode > .5 && !inPhoto && !inTitle) discard;
-        vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
-        float billow = noise(flow + vec2(noise(flow * .65), noise(flow * .7 + 7.0)) * 3.2);
-        float wisps = mix(billow, noise(flow * 2.2), .25);
-        vec2 drift = vec2(billow - .5, noise(flow + 8.0) - .5) * 18.75;
-        float edge = 0.0;
+        vec2 fromPointer = pixel - brushPath[0];
+        // Keep the leading dab round, then narrow the brush along its path.
+        const float brushRadius = 48.0;
+        float edge = inkMask(fromPointer, brushRadius);
         for (int i = 0; i < 13; i++) {
-          vec2 start = smokePath[i];
-          vec2 segment = smokePath[i + 1] - start;
-          vec2 offset = pixel + drift - start;
-          float along = clamp(dot(offset, segment) / max(dot(segment, segment), 1.0), 0.0, 1.0);
+          if (edge >= 1.0) break;
+          vec2 start = brushPath[i];
+          vec2 segment = brushPath[i + 1] - start;
+          float span = dot(segment, segment);
+          if (span < .25) continue;
+          vec2 offset = pixel - start;
+          float along = clamp(dot(offset, segment) / span, 0.0, 1.0);
           float age = (float(i) + along) / 13.0;
-          float radius = (mix(91.0, 34.0, age) + (wisps - .5) * 25.0) * .75;
-          float distanceToTrail = length(offset - segment * along);
-          float density = (1.0 - smoothstep(radius * .76, radius + 9.0, distanceToTrail))
-            * mix(.92, 1.0, wisps) * (1.0 - smoothstep(.70, 1.06, age));
+          vec2 local = offset - segment * along;
+          if (dot(local, local) > (brushRadius + 2.0) * (brushRadius + 2.0)) continue;
+          vec2 crosswise = vec2(-segment.y, segment.x) * inversesqrt(span);
+          float taper = 1.0 - smoothstep(.12, 1.0, age);
+          float width = brushRadius * mix(.035, .86, taper);
+          float mainStroke = inkMask(local, width);
+
+          // Separate bristles from the body as the brush lifts.
+          float split = smoothstep(.12, .43, age);
+          float strandWidth = mix(1.1, 3.3, taper);
+          float upper = inkMask(local - crosswise * (width * .80 + 11.0 * split), strandWidth);
+          float lower = inkMask(local + crosswise * (width * .78 + 8.0 * split), strandWidth * .76);
+          float outer = inkMask(local - crosswise * (width * .70 + 17.0 * split), strandWidth * .46);
+          float bristles = max(upper, max(lower * .90, outer * .72));
+          float density = max(mainStroke, bristles * split) * (1.0 - smoothstep(.72, 1.0, age));
           edge = max(edge, density);
         }
         if (edge < .003) discard;
-        vec2 fromPointer = pixel - smokePath[0];
+        vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
+        vec2 drift = vec2(noise(flow) - .5, noise(flow + 8.0) - .5) * 12.0;
         float distanceFromPointer = length(fromPointer);
         vec2 direction = fromPointer / max(distanceFromPointer, 1.0);
         float wave = sin(distanceFromPointer * .15 - time * 9.0);
@@ -167,7 +186,7 @@ function startBlob(canvas: HTMLCanvasElement) {
           ink = mix(ink, vec3(1.0), glyph);
         }
         if (darkMode > .5) discard;
-        gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity * .60);
+        gl_FragColor = vec4(ink, edge * opacity * .88);
       }
     `,
   });
@@ -254,6 +273,13 @@ function startBlob(canvas: HTMLCanvasElement) {
       path[index] += dx * blend;
       path[index + 1] += dy * blend;
     }
+    brushPath[0] = path[0];
+    brushPath[1] = path[1];
+    for (let index = 2; index < path.length - 2; index++) {
+      brushPath[index] = path[index] * .64 + (path[index - 2] + path[index + 2]) * .18;
+    }
+    brushPath[path.length - 2] = path[path.length - 2];
+    brushPath[path.length - 1] = path[path.length - 1];
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (opacityTarget ? .23 : .055);
     updatePhotoMask();
     renderer.render({ scene });
