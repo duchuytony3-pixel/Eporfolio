@@ -35,6 +35,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   const target = [0, 0];
   const path = Array<number>(28).fill(0);
   const brushPath = path.slice();
+  const brushScale = .8;
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
   const heading = document.querySelector<HTMLElement>('#headline');
   const titleSurface = document.createElement('canvas');
@@ -102,8 +103,10 @@ function startBlob(canvas: HTMLCanvasElement) {
         );
       }
 
+      const float brushScale = ${brushScale.toFixed(2)};
+
       float inkMask(vec2 offset, float radius) {
-        return 1.0 - smoothstep(radius - 1.0, radius + 1.0, length(offset));
+        return 1.0 - smoothstep(radius - brushScale, radius + brushScale, length(offset));
       }
 
       void main() {
@@ -114,15 +117,14 @@ function startBlob(canvas: HTMLCanvasElement) {
           all(lessThanEqual(pixel, titleBounds.zw));
         if (darkMode > .5 && !inPhoto && !inTitle) discard;
         vec2 fromPointer = pixel - brushPath[0];
-        // Keep the leading dab round, then narrow the brush along its path.
-        const float brushRadius = 48.0;
-        float edge = inkMask(fromPointer, brushRadius);
+        // The first segment's rounded cap has the same radius as its body.
+        const float brushRadius = 48.0 * brushScale;
+        float edge = 0.0;
         for (int i = 0; i < 13; i++) {
           if (edge >= 1.0) break;
           vec2 start = brushPath[i];
           vec2 segment = brushPath[i + 1] - start;
-          float span = dot(segment, segment);
-          if (span < .25) continue;
+          float span = max(dot(segment, segment), .25);
           vec2 offset = pixel - start;
           float along = clamp(dot(offset, segment) / span, 0.0, 1.0);
           float age = (float(i) + along) / 13.0;
@@ -135,10 +137,11 @@ function startBlob(canvas: HTMLCanvasElement) {
 
           // Separate bristles from the body as the brush lifts.
           float split = smoothstep(.12, .43, age);
-          float strandWidth = mix(1.1, 3.3, taper);
-          float upper = inkMask(local - crosswise * (width * .80 + 11.0 * split), strandWidth);
-          float lower = inkMask(local + crosswise * (width * .78 + 8.0 * split), strandWidth * .76);
-          float outer = inkMask(local - crosswise * (width * .70 + 17.0 * split), strandWidth * .46);
+          float strandWidth = mix(1.1, 3.3, taper) * brushScale;
+          float spread = split * brushScale;
+          float upper = inkMask(local - crosswise * (width * .80 + 11.0 * spread), strandWidth);
+          float lower = inkMask(local + crosswise * (width * .78 + 8.0 * spread), strandWidth * .76);
+          float outer = inkMask(local - crosswise * (width * .70 + 17.0 * spread), strandWidth * .46);
           float bristles = max(upper, max(lower * .90, outer * .72));
           float density = max(mainStroke, bristles * split) * (1.0 - smoothstep(.72, 1.0, age));
           edge = max(edge, density);
@@ -202,15 +205,15 @@ function startBlob(canvas: HTMLCanvasElement) {
     for (const photo of photos) {
       if (!photo.naturalWidth) continue;
       const box = photo.parentElement!.getBoundingClientRect();
-      for (let index = 0; index < path.length; index += 2) {
-        const x = path[index];
-        const y = path[index + 1];
+      for (let index = 0; index < brushPath.length; index += 2) {
+        const x = brushPath[index];
+        const y = brushPath[index + 1];
         const dx = Math.max(box.left - x, x - box.right, 0);
         const dy = Math.max(box.top - y, y - box.bottom, 0);
         const distance = Math.hypot(dx, dy);
         // Prefer the image closest to the head when the trail spans two covers.
         const score = distance + index;
-        if (distance < 100 && score < closest) {
+        if (distance < 100 * brushScale && score < closest) {
           closest = score;
           selected = { photo, box };
         }
@@ -275,11 +278,13 @@ function startBlob(canvas: HTMLCanvasElement) {
     }
     brushPath[0] = path[0];
     brushPath[1] = path[1];
-    for (let index = 2; index < path.length - 2; index++) {
-      brushPath[index] = path[index] * .64 + (path[index - 2] + path[index + 2]) * .18;
+    for (let index = 2; index < path.length; index++) {
+      const smoothed = index < path.length - 2
+        ? path[index] * .64 + (path[index - 2] + path[index + 2]) * .18
+        : path[index];
+      const origin = brushPath[index % 2];
+      brushPath[index] = origin + (smoothed - origin) * brushScale;
     }
-    brushPath[path.length - 2] = path[path.length - 2];
-    brushPath[path.length - 1] = path[path.length - 1];
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (opacityTarget ? .23 : .055);
     updatePhotoMask();
     renderer.render({ scene });
