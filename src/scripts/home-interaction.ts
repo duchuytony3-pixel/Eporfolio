@@ -26,24 +26,52 @@ const previews = new Map(
     [panel.dataset.previewFor, panel] as const,
   ),
 );
-let hoveredProject: string | undefined;
-let focusedProject: string | undefined;
+let hoveredProject: HTMLElement | undefined;
+let focusedProject: HTMLElement | undefined;
 let currentPreview: HTMLElement | undefined;
+let openIndexItem: HTMLElement | undefined;
 
 function projectAt(target: EventTarget | null) {
   if (target instanceof Element) {
-    return target.closest<HTMLElement>('[data-project-preview]')?.dataset.projectPreview;
+    return target.closest<HTMLElement>('[data-project-preview]') ?? undefined;
   }
 }
 
 function updatePreview() {
-  const next = desktopPointer.matches ? previews.get(hoveredProject ?? focusedProject) : undefined;
-  if (next && next !== currentPreview) {
+  if (!preview) return;
+  const anchor = desktopPointer.matches ? hoveredProject ?? focusedProject : undefined;
+  const next = anchor && previews.get(anchor.dataset.projectPreview);
+  const indexItem = next && anchor?.hasAttribute('data-index-item') ? anchor : undefined;
+  if (indexItem !== openIndexItem) {
+    openIndexItem?.removeAttribute('data-index-open');
+    indexItem?.setAttribute('data-index-open', '');
+    openIndexItem = indexItem;
+  }
+  if (!anchor || !next || indexItem) {
+    preview.removeAttribute('data-visible');
+    return;
+  }
+
+  const gap = 8;
+  const rect = anchor.getBoundingClientRect();
+  const viewport = document.documentElement;
+  const top = rect.bottom + gap;
+  const available = viewport.clientHeight - top - gap;
+  if (rect.bottom <= 0 || available <= 0) {
+    preview.removeAttribute('data-visible');
+    return;
+  }
+  const left = Math.max(gap, Math.min(rect.left, viewport.clientWidth - preview.offsetWidth - gap));
+  preview.style.setProperty('--preview-top', `${top}px`);
+  preview.style.setProperty('--preview-left', `${left}px`);
+  preview.style.setProperty('--preview-space', `${available}px`);
+
+  if (next !== currentPreview) {
     currentPreview?.removeAttribute('data-current');
     next.setAttribute('data-current', '');
     currentPreview = next;
   }
-  preview?.toggleAttribute('data-visible', Boolean(next));
+  preview.setAttribute('data-visible', '');
 }
 
 document.addEventListener('pointerover', (event) => {
@@ -78,5 +106,7 @@ function resetPreview() {
 
 window.addEventListener('blur', resetPreview);
 window.addEventListener('pagehide', resetPreview);
+window.addEventListener('scroll', updatePreview, { passive: true });
+window.addEventListener('resize', updatePreview);
 desktopPointer.addEventListener('change', resetPreview);
 
