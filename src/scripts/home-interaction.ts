@@ -20,6 +20,7 @@ contact?.addEventListener('click', async (event) => {
 });
 
 const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const preview = document.querySelector<HTMLElement>('#project-preview');
 const previews = new Map(
   Array.from(preview?.querySelectorAll<HTMLElement>('[data-preview-for]') ?? [], (panel) =>
@@ -30,6 +31,10 @@ let hoveredProject: HTMLElement | undefined;
 let focusedProject: HTMLElement | undefined;
 let currentPreview: HTMLElement | undefined;
 let openIndexItem: HTMLElement | undefined;
+let pendingProject: HTMLElement | undefined;
+let hoverTimer = 0;
+let pointerX = NaN;
+let pointerY = NaN;
 
 function projectAt(target: EventTarget | null) {
   if (target instanceof Element) {
@@ -74,21 +79,40 @@ function updatePreview() {
   preview.setAttribute('data-visible', '');
 }
 
-document.addEventListener('pointerover', (event) => {
-  if (event.pointerType !== 'mouse') return;
-  hoveredProject = projectAt(event.target);
-  updatePreview();
-});
+function setHoveredProject(project: HTMLElement | undefined, delay: number) {
+  if (project === pendingProject && delay) return;
+  pendingProject = project;
+  window.clearTimeout(hoverTimer);
+  if (project === hoveredProject) return;
+
+  const commitHover = () => {
+    hoveredProject = project;
+    updatePreview();
+  };
+  if (delay) hoverTimer = window.setTimeout(commitHover, delay);
+  else commitHover();
+}
+
+document.addEventListener('pointermove', (event) => {
+  if (!desktopPointer.matches || event.pointerType !== 'mouse') return;
+  // Moving preview rows can fire pointerover while the cursor is stationary.
+  if (event.clientX === pointerX && event.clientY === pointerY) return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  const anchor = projectAt(event.target);
+  const project = anchor && previews.has(anchor.dataset.projectPreview) ? anchor : undefined;
+  setHoveredProject(project, reducedMotion.matches ? 0 : project ? 65 : 105);
+}, { passive: true });
 
 document.documentElement.addEventListener('pointerleave', () => {
-  hoveredProject = undefined;
-  updatePreview();
+  pointerX = pointerY = NaN;
+  setHoveredProject(undefined, 0);
 });
 
 document.addEventListener('focusin', (event) => {
   if (event.target instanceof Element && event.target.matches(':focus-visible')) {
     focusedProject = projectAt(event.target);
-    hoveredProject = undefined;
+    setHoveredProject(undefined, 0);
     updatePreview();
   }
 });
@@ -99,8 +123,9 @@ document.addEventListener('focusout', () => {
 });
 
 function resetPreview() {
-  hoveredProject = undefined;
   focusedProject = undefined;
+  pointerX = pointerY = NaN;
+  setHoveredProject(undefined, 0);
   updatePreview();
 }
 

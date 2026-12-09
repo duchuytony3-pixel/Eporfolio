@@ -211,9 +211,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   #project-preview img[data-current] { z-index: 1; opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
     #project-preview {
-      transform: translateY(-4px) scale(.98);
+      transform: translateY(-6px) scale(.98);
       transform-origin: top left;
-      transition: opacity 220ms ease, transform 260ms cubic-bezier(.2,.7,.25,1), visibility 0s 260ms;
+      transition: opacity 220ms ease, transform 320ms cubic-bezier(.2,.7,.25,1), visibility 0s 320ms;
     }
     #project-preview[data-visible] { transform: none; transition-delay: 0s; }
     #project-preview img { transition: opacity 220ms ease; }
@@ -286,13 +286,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     display: grid;
     grid-template-rows: 0fr;
     width: clamp(6.5rem, 10vw, 9rem);
-    opacity: 0;
   }
   .index-preview > div { min-height: 0; overflow: hidden; }
-  .index-preview img { display: block; width: 100%; margin-block: .5rem .25rem; border-radius: .35rem; }
-  .index li[data-index-open] .index-preview { grid-template-rows: 1fr; opacity: 1; }
+  .index-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    margin-block: .5rem .25rem;
+    border-radius: .35rem;
+    opacity: 0;
+  }
+  .index li[data-index-open] .index-preview { grid-template-rows: 1fr; }
+  .index li[data-index-open] .index-preview img { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .index-preview { transition: grid-template-rows 260ms cubic-bezier(.2,.7,.25,1), opacity 220ms ease; }
+    .index-preview { transition: grid-template-rows 320ms cubic-bezier(.4,0,.28,1); }
+    .index-preview img {
+      transform: translateY(-6px) scale(.98);
+      transform-origin: top left;
+      transition: opacity 180ms ease, transform 320ms cubic-bezier(.4,0,.28,1);
+    }
+    .index li[data-index-open] .index-preview {
+      transition-duration: 380ms;
+      transition-timing-function: cubic-bezier(.24,.7,.25,1);
+    }
+    .index li[data-index-open] .index-preview img {
+      transform: none;
+      transition: opacity 290ms ease 20ms, transform 380ms cubic-bezier(.24,.7,.25,1);
+    }
   }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
   .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
