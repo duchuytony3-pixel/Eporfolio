@@ -4,11 +4,13 @@ const surface = document.querySelector<HTMLCanvasElement>('#liquid-blob');
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
 const root = document.documentElement;
+let lastThemeChange = -Infinity;
 function isDarkMode() {
   return root.dataset.theme === 'dark';
 }
 themeToggle?.setAttribute('aria-pressed', String(isDarkMode()));
 themeToggle?.addEventListener('click', () => {
+  lastThemeChange = performance.now();
   const dark = !isDarkMode();
   if (dark) root.dataset.theme = 'dark';
   else delete root.dataset.theme;
@@ -36,6 +38,8 @@ function startBlob(canvas: HTMLCanvasElement) {
   const heading = document.querySelector<HTMLElement>('#headline');
   const titleSurface = document.createElement('canvas');
   const titleContext = titleSurface.getContext('2d');
+  const titlePadding = 20;
+  const themeDuration = parseFloat(getComputedStyle(root).getPropertyValue('--theme-duration')) || 0;
   const titleTexture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
   const textures = new Map(photos.map((photo) => {
     const texture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
@@ -101,7 +105,9 @@ function startBlob(canvas: HTMLCanvasElement) {
         vec2 pixel = vec2(vUv.x, 1.0 - vUv.y) * viewport;
         bool inPhoto = all(greaterThanEqual(pixel, photoBounds.xy)) &&
           all(lessThanEqual(pixel, photoBounds.zw));
-        if (darkMode > .5 && !inPhoto) discard;
+        bool inTitle = all(greaterThanEqual(pixel, titleBounds.xy)) &&
+          all(lessThanEqual(pixel, titleBounds.zw));
+        if (darkMode > .5 && !inPhoto && !inTitle) discard;
         vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
         float billow = noise(flow + vec2(noise(flow * .65), noise(flow * .7 + 7.0)) * 3.2);
         float wisps = mix(billow, noise(flow * 2.2), .25);
@@ -120,6 +126,10 @@ function startBlob(canvas: HTMLCanvasElement) {
           edge = max(edge, density);
         }
         if (edge < .003) discard;
+        vec2 fromPointer = pixel - smokePath[0];
+        float distanceFromPointer = length(fromPointer);
+        vec2 direction = fromPointer / max(distanceFromPointer, 1.0);
+        float wave = sin(distanceFromPointer * .15 - time * 9.0);
         if (inPhoto) {
           vec2 size = photoBounds.zw - photoBounds.xy;
           float aspect = size.x / size.y;
@@ -127,10 +137,6 @@ function startBlob(canvas: HTMLCanvasElement) {
           vec2 uv = ((pixel - photoBounds.xy) / size - .5) * crop + .5;
           if (darkMode > .5) {
             // Shift the sampling position without altering the image's colors.
-            vec2 fromPointer = pixel - smokePath[0];
-            float distanceFromPointer = length(fromPointer);
-            vec2 direction = fromPointer / max(distanceFromPointer, 1.0);
-            float wave = sin(distanceFromPointer * .15 - time * 9.0);
             vec2 offset = (direction * wave * 3.5 + drift * .14) * edge * opacity;
             vec2 warpedUv = clamp(uv + offset / size * crop, .5 - crop * .5, .5 + crop * .5);
             gl_FragColor = vec4(texture2D(photoTexture, warpedUv).rgb, min(1.0, edge * 1.4) * opacity);
@@ -145,11 +151,22 @@ function startBlob(canvas: HTMLCanvasElement) {
           return;
         }
         vec3 ink = vec3(0.0);
-        if (all(greaterThanEqual(pixel, titleBounds.xy)) && all(lessThanEqual(pixel, titleBounds.zw))) {
-          vec2 titleUv = (pixel - titleBounds.xy) / (titleBounds.zw - titleBounds.xy);
+        if (inTitle) {
+          vec2 size = titleBounds.zw - titleBounds.xy;
+          vec2 titleUv = (pixel - titleBounds.xy) / size;
           float glyph = texture2D(titleTexture, titleUv).a;
+          if (darkMode > .5) {
+            // Repaint the nearby glyphs at shifted positions, including their background.
+            vec2 displacement = (direction * wave * 11.0 + drift * .30) * edge * opacity;
+            float bentGlyph = texture2D(titleTexture, titleUv + displacement / size).a;
+            if (max(glyph, bentGlyph) < .003) discard;
+            vec3 titleColor = mix(vec3(14.0 / 255.0), vec3(1.0), bentGlyph);
+            gl_FragColor = vec4(titleColor, min(1.0, edge * 1.25) * opacity);
+            return;
+          }
           ink = mix(ink, vec3(1.0), glyph);
         }
+        if (darkMode > .5) discard;
         gl_FragColor = vec4(ink, min(1.0, edge * 1.1) * opacity * .60);
       }
     `,
@@ -193,19 +210,22 @@ function startBlob(canvas: HTMLCanvasElement) {
     if (!heading || !titleContext) return;
     const box = heading.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    titleSurface.width = Math.ceil(box.width * 2);
-    titleSurface.height = Math.ceil(box.height * 2);
-    titleContext.scale(2, 2);
+    const width = box.width + 2 * titlePadding;
+    const height = box.height + 2 * titlePadding;
+    titleSurface.width = Math.ceil(width * 2);
+    titleSurface.height = Math.ceil(height * 2);
+    titleContext.scale(titleSurface.width / width, titleSurface.height / height);
     const style = getComputedStyle(heading);
     titleContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     titleContext.letterSpacing = style.letterSpacing;
     titleContext.fillStyle = 'white';
-    const metrics = titleContext.measureText('Production');
+    const baselineMarker = document.createElement('i');
+    baselineMarker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     heading.querySelectorAll('span').forEach((line) => {
-      const lineBox = line.getBoundingClientRect();
-      const baseline = (lineBox.height - metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2 +
-        metrics.fontBoundingBoxAscent;
-      titleContext.fillText(line.textContent ?? '', 0, lineBox.top - box.top + baseline);
+      line.append(baselineMarker);
+      const baseline = baselineMarker.getBoundingClientRect().top - box.top;
+      baselineMarker.remove();
+      titleContext.fillText(line.textContent ?? '', titlePadding, titlePadding + baseline);
     });
     titleTexture.image = titleSurface;
     titleTexture.needsUpdate = true;
@@ -214,9 +234,13 @@ function startBlob(canvas: HTMLCanvasElement) {
     frame = 0;
     uniforms.time.value = timestamp / 1000;
     uniforms.darkMode.value = Number(isDarkMode());
-    if (heading && titleSurface.width && titleTexture.image) {
+    uniforms.titleBounds.value = [-1, -1, -1, -1];
+    if (heading && titleTexture.image && timestamp - lastThemeChange >= themeDuration && !heading.style.opacity) {
       const box = heading.getBoundingClientRect();
-      uniforms.titleBounds.value = [box.left, box.top, box.right, box.bottom];
+      uniforms.titleBounds.value = [
+        box.left - titlePadding, box.top - titlePadding,
+        box.right + titlePadding, box.bottom + titlePadding,
+      ];
     }
     if (timestamp - lastMove > 180) opacityTarget = 0;
     center[0] += (target[0] - center[0]) * .62;

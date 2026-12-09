@@ -19,6 +19,12 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root { --theme-duration: 420ms; }
+
+  :root, body {
+    transition: background-color var(--theme-duration) ease, color var(--theme-duration) ease;
+  }
+
   @view-transition { navigation: auto; }
 
   ::view-transition { background: var(--page-bg); }

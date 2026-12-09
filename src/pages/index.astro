@@ -127,6 +127,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     background: currentColor;
     mask-image: radial-gradient(circle 7px at 75% 25%, transparent 6.6px, #000 7px);
   }
+  :global(html[data-theme='dark']) .moon-icon { transform: rotate(34deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    #theme-toggle, header, .info, footer {
+      transition: background-color var(--theme-duration) ease, border-color var(--theme-duration) ease;
+    }
+    .moon-icon { transition: transform var(--theme-duration) cubic-bezier(.2,.75,.25,1); }
+  }
   #liquid-blob {
     position: fixed;
     inset: 0;
@@ -136,17 +143,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .cover { position: relative; }
   .project-color { display: none; }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .project-image { transition: filter 280ms ease; }
+    .project-image { transition: filter var(--theme-duration) ease; }
     :global(html:not([data-theme='dark'])) .project-image { filter: grayscale(1); }
-    :global(html:not([data-theme='dark'])) .cover:has(.project-image)::after {
+    .cover:has(.project-image)::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: .24;
+      transition: opacity var(--theme-duration) ease;
       mix-blend-mode: soft-light;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
+    :global(html[data-theme='dark']) .cover::after { opacity: 0; }
     .project-color {
       position: absolute;
       inset: 0;
