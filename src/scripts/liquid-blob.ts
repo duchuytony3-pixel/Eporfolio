@@ -2,16 +2,18 @@ import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
 
 const surface = document.querySelector<HTMLCanvasElement>('#liquid-blob');
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-const invert = document.querySelector<HTMLButtonElement>('#invert-colors');
-function applyTheme(inverted: boolean) {
-  document.body.classList.toggle('inverted', inverted);
-  invert?.setAttribute('aria-pressed', String(inverted));
+const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+const root = document.documentElement;
+function isDarkMode() {
+  return root.dataset.theme === 'dark';
 }
-try { applyTheme(localStorage.getItem('portfolio-inverted') === 'true'); } catch {}
-invert?.addEventListener('click', () => {
-  const inverted = !document.body.classList.contains('inverted');
-  applyTheme(inverted);
-  try { localStorage.setItem('portfolio-inverted', String(inverted)); } catch {}
+themeToggle?.setAttribute('aria-pressed', String(isDarkMode()));
+themeToggle?.addEventListener('click', () => {
+  const dark = !isDarkMode();
+  if (dark) root.dataset.theme = 'dark';
+  else delete root.dataset.theme;
+  themeToggle.setAttribute('aria-pressed', String(dark));
+  try { localStorage.setItem('portfolio-inverted', String(dark)); } catch {}
 });
 
 if (surface && motion.matches) {
@@ -51,6 +53,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     titleTexture: { value: titleTexture },
     opacity: { value: 0 },
     time: { value: 0 },
+    darkMode: { value: 0 },
   };
   const program = new Program(gl, {
     transparent: true,
@@ -77,6 +80,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform sampler2D titleTexture;
       uniform float opacity;
       uniform float time;
+      uniform float darkMode;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -95,6 +99,9 @@ function startBlob(canvas: HTMLCanvasElement) {
 
       void main() {
         vec2 pixel = vec2(vUv.x, 1.0 - vUv.y) * viewport;
+        bool inPhoto = all(greaterThanEqual(pixel, photoBounds.xy)) &&
+          all(lessThanEqual(pixel, photoBounds.zw));
+        if (darkMode > .5 && !inPhoto) discard;
         vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
         float billow = noise(flow + vec2(noise(flow * .65), noise(flow * .7 + 7.0)) * 3.2);
         float wisps = mix(billow, noise(flow * 2.2), .25);
@@ -113,11 +120,22 @@ function startBlob(canvas: HTMLCanvasElement) {
           edge = max(edge, density);
         }
         if (edge < .003) discard;
-        if (all(greaterThanEqual(pixel, photoBounds.xy)) && all(lessThanEqual(pixel, photoBounds.zw))) {
+        if (inPhoto) {
           vec2 size = photoBounds.zw - photoBounds.xy;
           float aspect = size.x / size.y;
           vec2 crop = vec2(min(1.0, aspect / photoAspect), min(1.0, photoAspect / aspect));
           vec2 uv = ((pixel - photoBounds.xy) / size - .5) * crop + .5;
+          if (darkMode > .5) {
+            // Shift the sampling position without altering the image's colors.
+            vec2 fromPointer = pixel - smokePath[0];
+            float distanceFromPointer = length(fromPointer);
+            vec2 direction = fromPointer / max(distanceFromPointer, 1.0);
+            float wave = sin(distanceFromPointer * .15 - time * 9.0);
+            vec2 offset = (direction * wave * 3.5 + drift * .14) * edge * opacity;
+            vec2 warpedUv = clamp(uv + offset / size * crop, .5 - crop * .5, .5 + crop * .5);
+            gl_FragColor = vec4(texture2D(photoTexture, warpedUv).rgb, min(1.0, edge * 1.4) * opacity);
+            return;
+          }
           vec2 refraction = drift * .00008;
           vec3 color = texture2D(photoTexture, uv + refraction).rgb;
           float fringe = edge * (1.0 - edge);
@@ -195,6 +213,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   function render(timestamp: number) {
     frame = 0;
     uniforms.time.value = timestamp / 1000;
+    uniforms.darkMode.value = Number(isDarkMode());
     if (heading && titleSurface.width && titleTexture.image) {
       const box = heading.getBoundingClientRect();
       uniforms.titleBounds.value = [box.left, box.top, box.right, box.bottom];

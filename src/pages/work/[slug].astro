@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import PageMeta from '../../components/PageMeta.astro';
+import ThemePreference from '../../components/ThemePreference.astro';
 import '../../styles/page-transitions.css';
 
 export async function getStaticPaths() {
@@ -22,6 +23,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemePreference />
     <PageMeta title={title + ' | Bui Duc Huy'} description={title + ' in Bui Duc Huy’s production assistance portfolio.'} />
   </head>
   <body>
@@ -36,8 +38,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </html>
 
 <style>
-  body { margin: 0 auto; max-width: 65rem; padding: 0 5vw; font: 1rem/1.5 Arial, sans-serif; color: #191919; }
-  header { padding: 1.25rem 0; border-bottom: 1px solid #d6d6d6; }
+  body { margin: 0 auto; max-width: 65rem; padding: 0 5vw; font: 1rem/1.5 Arial, sans-serif; }
+  header { padding: 1.25rem 0; border-bottom: 1px solid var(--page-line); }
   main { padding: 3rem 0; }
   a { color: inherit; text-underline-offset: .25em; }
   h1 { font-size: clamp(2.5rem, 8vw, 7rem); letter-spacing: -.07em; line-height: .95; }

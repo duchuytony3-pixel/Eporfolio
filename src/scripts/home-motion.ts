@@ -42,10 +42,11 @@ if (!reducedMotion.matches) {
       },
     });
   } else {
-    reveal();
+    loader?.remove();
   }
 
   gsap.utils.toArray<HTMLElement>('.work article').forEach((article) => {
+    if (article.getBoundingClientRect().top < window.innerHeight) return;
     gsap.from(article, {
       y: 20,
       opacity: 0,
