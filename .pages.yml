@@ -11,6 +11,15 @@ content:
       - name: bio
         label: Bio
         type: text
+      - name: chartImage
+        label: Chart image
+        type: image
+      - name: chartDescription
+        label: Chart description (key figures or takeaway)
+        type: string
+      - name: chartCaption
+        label: Chart caption or source
+        type: text
       - name: email
         label: Contact email
         type: string

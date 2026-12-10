@@ -1,0 +1,44 @@
+---
+import infoContact from '../data/info-contact.json';
+
+const evidence = infoContact as {
+  chartImage?: string | null;
+  chartDescription?: string | null;
+  chartCaption?: string | null;
+} & typeof infoContact;
+const image = evidence.chartImage?.trim();
+const description = evidence.chartDescription?.trim();
+const caption = evidence.chartCaption?.trim();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class:list={{ 'with-chart': image }}>
+  <div class="info-text"><slot /></div>
+  {image && (
+    <figure>
+      <img src={base + image} alt={description || 'Chart supporting the information on this page'} loading="lazy" decoding="async" />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  )}
+</div>
+
+<style>
+  .info-text { min-width: 0; }
+  .with-chart { display: grid; gap: 1.5rem; }
+  figure { min-width: 0; margin: 0; }
+  img { display: block; max-width: 100%; height: auto; }
+  figcaption {
+    margin-top: .5rem;
+    font-size: .875rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 48rem) {
+    .with-chart {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+      align-items: start;
+      gap: clamp(1.5rem, 5vw, 5rem);
+    }
+    figure { justify-self: end; }
+  }
+</style>

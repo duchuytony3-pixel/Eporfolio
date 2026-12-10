@@ -1,6 +1,7 @@
 ---
 import '../styles/page-transitions.css';
 import ContactLinks from '../components/ContactLinks.astro';
+import InfoEvidence from '../components/InfoEvidence.astro';
 import PageMeta from '../components/PageMeta.astro';
 import ThemePreference from '../components/ThemePreference.astro';
 import infoContact from '../data/info-contact.json';
@@ -23,10 +24,12 @@ const contactNote = infoContact.contactNote?.trim();
     <main>
       <a href={base + '/'}>← Back to work</a>
       <h1>Info</h1>
-      <p>{name} · Production Assistance</p>
-      {bio && <p class="editable-text">{bio}</p>}
-      <ContactLinks name={name} />
-      {contactNote && <p class="editable-text">{contactNote}</p>}
+      <InfoEvidence>
+        <p>{name} · Production Assistance</p>
+        {bio && <p class="editable-text">{bio}</p>}
+        <ContactLinks name={name} />
+        {contactNote && <p class="editable-text">{contactNote}</p>}
+      </InfoEvidence>
     </main>
   </body>
 </html>
