@@ -37,10 +37,9 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
       window.addEventListener('pagereveal', (event) => {
         if (!event.viewTransition) return;
         const root = document.documentElement;
-        root.dataset.projectEntering = '';
+        root.dataset.projectEntering = String(performance.now());
         const finish = () => {
           delete root.dataset.projectEntering;
-          window.dispatchEvent(new Event('project-entered'));
         };
         event.viewTransition.finished.then(finish, finish);
       });
@@ -137,6 +136,28 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
   }
   figcaption { margin-top: .35rem; font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
   .gallery-viewport[data-looping] { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-project-entering]) .story {
+      animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 650ms both;
+    }
+    :global(html[data-project-entering]) .gallery-viewport {
+      animation: gallery-arrive 800ms cubic-bezier(.15,.68,.25,1) 390ms both;
+    }
+    @keyframes story-arrive {
+      from { clip-path: inset(0 0 100%); transform: translateY(.8rem); }
+      to { clip-path: inset(0); transform: translateY(0); }
+    }
+    @keyframes gallery-arrive {
+      from {
+        clip-path: inset(0 round 50% 50% 0 0);
+        transform: translateY(42%);
+      }
+      to {
+        clip-path: inset(0 round 0);
+        transform: translateY(0);
+      }
+    }
+  }
   @media (min-width: 48rem) {
     .description { font-size: .78rem; }
     body {

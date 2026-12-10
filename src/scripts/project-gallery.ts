@@ -2,6 +2,9 @@ const viewport = document.querySelector<HTMLElement>('[data-gallery-viewport]');
 const track = viewport?.querySelector<HTMLElement>('[data-gallery-track]');
 const photos = track?.querySelector<HTMLElement>('[data-gallery-set]');
 const button = document.querySelector<HTMLButtonElement>('[data-gallery-control]');
+const steadySpeed = 9;
+const entranceDelay = 390;
+const slowdownDuration = 1350;
 
 if (viewport && track && photos && button) {
   startGallery(viewport, track, photos, button);
@@ -10,10 +13,8 @@ if (viewport && track && photos && button) {
 function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLElement, button: HTMLButtonElement) {
   const motion = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const copies: HTMLElement[] = [];
-  const initialSpeed = 150;
-  const steadySpeed = 9;
-  const slowdownDuration = 2600;
-  let autoElapsed = 0;
+  let launchAt = 0;
+  let autoElapsed = slowdownDuration;
   let period = 0;
   let offset = 0;
   let pending = 0;
@@ -28,7 +29,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   }
 
   function wake() {
-    if (!frame && period && !document.hidden && !document.documentElement.hasAttribute('data-project-entering')) {
+    if (!frame && period && !document.hidden) {
       frame = requestAnimationFrame(tick);
     }
   }
@@ -45,9 +46,11 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     const step = pending * (1 - Math.exp(-elapsed / 110));
     pending -= step;
     offset += step;
-    if (!paused && now >= resumeAt && !document.documentElement.hasAttribute('data-project-entering')) {
+    if (!paused && now >= resumeAt && now >= launchAt) {
       const progress = Math.min(1, autoElapsed / slowdownDuration);
-      const speed = steadySpeed + (initialSpeed - steadySpeed) * (1 - progress) ** 3;
+      const acceleration = Math.min(1, (autoElapsed + elapsed) / 100);
+      const peakSpeed = Math.max(550, viewport.clientHeight * 1.65);
+      const speed = steadySpeed + (peakSpeed - steadySpeed) * acceleration * (1 - progress) ** 3;
       offset += speed * elapsed / 1000;
       autoElapsed += elapsed;
     }
@@ -140,10 +143,14 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     if (document.hidden) stop();
     else if (!paused || Math.abs(pending) > .2) wake();
   });
-  window.addEventListener('project-entered', () => {
-    lastFrame = 0;
-    if (!paused || Math.abs(pending) > .2) wake();
-  });
+  function scheduleEntrance() {
+    const entering = document.documentElement.dataset.projectEntering;
+    if (entering === undefined || launchAt) return;
+    launchAt = Number(entering) + entranceDelay;
+    autoElapsed = 0;
+  }
+  window.addEventListener('pagereveal', scheduleEntrance);
+  scheduleEntrance();
   const observer = new ResizeObserver(layout);
   observer.observe(photos);
   observer.observe(viewport);

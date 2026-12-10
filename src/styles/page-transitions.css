@@ -47,20 +47,29 @@ body {
   }
 
   :root[data-page='project']::view-transition-old(root) {
-    animation: 1100ms cubic-bezier(.4,0,.16,1) both project-underlay;
+    animation: 1250ms ease-out both project-underlay;
   }
 
   :root[data-page='project']::view-transition-new(root) {
-    animation: 1100ms cubic-bezier(.4,0,.16,1) both project-enter;
+    transform-origin: center bottom;
+    animation: 1250ms both project-enter;
   }
 
   @keyframes project-underlay {
-    to { opacity: .85; }
+    from { filter: brightness(1); }
+    36%, to { filter: brightness(.46); }
   }
 
   @keyframes project-enter {
-    from { transform: translateX(100%); }
-    to { transform: translateX(0); }
+    0%, 13% {
+      transform: translateY(103%) scaleX(.84);
+      animation-timing-function: cubic-bezier(.53,0,.62,.53);
+    }
+    44% {
+      transform: translateY(49%) scaleX(.94);
+      animation-timing-function: cubic-bezier(.12,.62,.28,1);
+    }
+    to { transform: translateY(0) scaleX(1); }
   }
 
   @keyframes page-out {
