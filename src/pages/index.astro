@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import ContactLinks from '../components/ContactLinks.astro';
 import PageMeta from '../components/PageMeta.astro';
 import ThemePreference from '../components/ThemePreference.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -95,7 +96,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <footer id="contact">
       <div>
         <h2>Contact</h2>
-        <a href={'mailto:' + email}>{email}</a>
+        <ContactLinks name={name} />
         {contactNote && <p>{contactNote}</p>}
       </div>
       <small>© {year} {name}</small>
@@ -282,7 +283,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   footer { gap: .75rem 1rem; padding-block: 1rem; font-size: .875rem; }
   footer > div { min-width: 0; }
   footer h2 { margin-bottom: .3rem; font-size: .875rem; }
-  footer a { overflow-wrap: anywhere; }
   footer p { margin-top: .35rem; }
   @media (max-width: 760px) {
     .overview { grid-template-columns: 1fr; padding-block: 2rem; }

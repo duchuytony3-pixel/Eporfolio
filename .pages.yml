@@ -15,6 +15,15 @@ content:
         label: Contact email
         type: string
         required: true
+      - name: linkedinUrl
+        label: LinkedIn profile URL
+        type: string
+      - name: linkedinName
+        label: Name shown on the LinkedIn link
+        type: string
+      - name: phone
+        label: Phone number
+        type: string
       - name: contactNote
         label: Contact note (optional)
         type: text

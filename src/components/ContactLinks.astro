@@ -1,0 +1,42 @@
+---
+import infoContact from '../data/info-contact.json';
+
+const { name } = Astro.props as { name: string };
+const email = infoContact.email.trim();
+const linkedinName = infoContact.linkedinName?.trim() || name;
+const linkedinInput = infoContact.linkedinUrl?.trim() ?? '';
+const linkedinUrl = parseLinkedInUrl(linkedinInput);
+const phone = infoContact.phone?.trim();
+const dialNumber = phone?.replace(/[\s().-]/g, '');
+const phoneHref = dialNumber && /^\+?\d+$/.test(dialNumber) ? 'tel:' + dialNumber : undefined;
+
+function parseLinkedInUrl(value: string) {
+  if (!value) return;
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+    if (!/(^|\.)linkedin\.com$/i.test(url.hostname) || url.username || url.password) return;
+    return url.href;
+  } catch {
+    return;
+  }
+}
+---
+
+<ul>
+  <li><a href={'mailto:' + email}>{email}</a></li>
+  {linkedinUrl && <li><a href={linkedinUrl}>{linkedinName} on LinkedIn</a></li>}
+  {phone && <li>{phoneHref ? <a href={phoneHref}>{phone}</a> : phone}</li>}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li { min-width: 0; overflow-wrap: anywhere; }
+  a { color: inherit; text-underline-offset: .25em; }
+</style>
