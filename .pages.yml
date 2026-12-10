@@ -3,6 +3,22 @@ media:
   output: /images
 
 content:
+  - name: info-contact
+    label: Info & Contact
+    type: file
+    path: src/data/info-contact.json
+    fields:
+      - name: bio
+        label: Bio
+        type: text
+      - name: email
+        label: Contact email
+        type: string
+        required: true
+      - name: contactNote
+        label: Contact note (optional)
+        type: text
+
   - name: projects
     label: Projects
     type: collection

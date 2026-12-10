@@ -2,9 +2,12 @@
 import '../styles/page-transitions.css';
 import PageMeta from '../components/PageMeta.astro';
 import ThemePreference from '../components/ThemePreference.astro';
+import infoContact from '../data/info-contact.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const name = 'Bui Duc Huy';
-const email = 'bdhuy.forwork@gmail.com';
+const email = infoContact.email.trim();
+const bio = infoContact.bio?.trim();
+const contactNote = infoContact.contactNote?.trim();
 ---
 
 <!doctype html>
@@ -21,7 +24,9 @@ const email = 'bdhuy.forwork@gmail.com';
       <a href={base + '/'}>← Back to work</a>
       <h1>Info</h1>
       <p>{name} · Production Assistance</p>
-      <a href={'mailto:' + email}>{email}</a>
+      {bio && <p class="editable-text">{bio}</p>}
+      <a class="email" href={'mailto:' + email}>{email}</a>
+      {contactNote && <p class="editable-text">{contactNote}</p>}
     </main>
   </body>
 </html>
@@ -31,6 +36,8 @@ const email = 'bdhuy.forwork@gmail.com';
   header { padding: 1.25rem 0; border-bottom: 1px solid var(--page-line); }
   main { padding: 3rem 0; }
   a { color: inherit; text-underline-offset: .25em; }
+  .email { overflow-wrap: anywhere; }
+  .editable-text { max-width: 65ch; white-space: pre-line; overflow-wrap: anywhere; }
   h1 { font-size: clamp(2.5rem, 8vw, 7rem); letter-spacing: -.07em; line-height: .95; }
 </style>
 
