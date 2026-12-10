@@ -33,6 +33,18 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemePreference />
     <PageMeta title={title + ' | Bui Duc Huy'} description={title + ' in Bui Duc Huy’s production assistance portfolio.'} />
+    <script is:inline>
+      window.addEventListener('pagereveal', (event) => {
+        if (!event.viewTransition) return;
+        const root = document.documentElement;
+        root.dataset.projectEntering = '';
+        const finish = () => {
+          delete root.dataset.projectEntering;
+          window.dispatchEvent(new Event('project-entered'));
+        };
+        event.viewTransition.finished.then(finish, finish);
+      });
+    </script>
   </head>
   <body>
     <header>

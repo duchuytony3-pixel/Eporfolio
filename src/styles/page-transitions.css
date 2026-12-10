@@ -47,15 +47,15 @@ body {
   }
 
   :root[data-page='project']::view-transition-old(root) {
-    animation: 740ms cubic-bezier(.62,.04,.2,1) both project-underlay;
+    animation: 1100ms cubic-bezier(.4,0,.16,1) both project-underlay;
   }
 
   :root[data-page='project']::view-transition-new(root) {
-    animation: 740ms cubic-bezier(.62,.04,.2,1) both project-enter;
+    animation: 1100ms cubic-bezier(.4,0,.16,1) both project-enter;
   }
 
   @keyframes project-underlay {
-    to { transform: translateX(-12%); opacity: .8; }
+    to { opacity: .85; }
   }
 
   @keyframes project-enter {

@@ -10,7 +10,10 @@ if (viewport && track && photos && button) {
 function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLElement, button: HTMLButtonElement) {
   const motion = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const copies: HTMLElement[] = [];
-  const pixelsPerSecond = 14;
+  const initialSpeed = 150;
+  const steadySpeed = 9;
+  const slowdownDuration = 2600;
+  let autoElapsed = 0;
   let period = 0;
   let offset = 0;
   let pending = 0;
@@ -25,7 +28,9 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   }
 
   function wake() {
-    if (!frame && period && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && period && !document.hidden && !document.documentElement.hasAttribute('data-project-entering')) {
+      frame = requestAnimationFrame(tick);
+    }
   }
 
   function stop() {
@@ -37,10 +42,15 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     frame = 0;
     const elapsed = lastFrame ? Math.min(now - lastFrame, 50) : 0;
     lastFrame = now;
-    const step = pending * (1 - Math.exp(-elapsed / 85));
+    const step = pending * (1 - Math.exp(-elapsed / 110));
     pending -= step;
     offset += step;
-    if (!paused && now >= resumeAt) offset += pixelsPerSecond * elapsed / 1000;
+    if (!paused && now >= resumeAt && !document.documentElement.hasAttribute('data-project-entering')) {
+      const progress = Math.min(1, autoElapsed / slowdownDuration);
+      const speed = steadySpeed + (initialSpeed - steadySpeed) * (1 - progress) ** 3;
+      offset += speed * elapsed / 1000;
+      autoElapsed += elapsed;
+    }
     moveTrack();
     if (!paused || Math.abs(pending) > .2) wake();
     else lastFrame = 0;
@@ -89,6 +99,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   function queueScroll(distance: number) {
     pending = Math.max(-period * 2, Math.min(period * 2, pending + distance));
     resumeAt = performance.now() + 1200;
+    autoElapsed = slowdownDuration;
     wake();
   }
 
@@ -120,6 +131,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     button.textContent = paused ? 'Resume auto-scroll' : 'Pause auto-scroll';
     if (paused) {
       pending = 0;
+      autoElapsed = slowdownDuration;
       stop();
     }
     else wake();
@@ -127,6 +139,10 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
     else if (!paused || Math.abs(pending) > .2) wake();
+  });
+  window.addEventListener('project-entered', () => {
+    lastFrame = 0;
+    if (!paused || Math.abs(pending) > .2) wake();
   });
   const observer = new ResizeObserver(layout);
   observer.observe(photos);
