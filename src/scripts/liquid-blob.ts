@@ -8,14 +8,8 @@ let lastThemeChange = -Infinity;
 function isDarkMode() {
   return root.dataset.theme === 'dark';
 }
-themeToggle?.setAttribute('aria-pressed', String(isDarkMode()));
 themeToggle?.addEventListener('click', () => {
   lastThemeChange = performance.now();
-  const dark = !isDarkMode();
-  if (dark) root.dataset.theme = 'dark';
-  else delete root.dataset.theme;
-  themeToggle.setAttribute('aria-pressed', String(dark));
-  try { localStorage.setItem('portfolio-inverted', String(dark)); } catch {}
 });
 
 if (surface && motion.matches) {

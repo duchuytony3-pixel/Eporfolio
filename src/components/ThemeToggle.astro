@@ -1,0 +1,58 @@
+<button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+  <span class="moon-icon" aria-hidden="true"></span>
+</button>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const root = document.documentElement;
+
+  function setDarkMode(dark: boolean) {
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    toggle?.setAttribute('aria-pressed', String(dark));
+  }
+
+  setDarkMode(root.dataset.theme === 'dark');
+  toggle?.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    setDarkMode(dark);
+    try { localStorage.setItem('portfolio-inverted', String(dark)); } catch {}
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    try { setDarkMode(localStorage.getItem('portfolio-inverted') === 'true'); } catch {}
+  });
+</script>
+
+<style>
+  #theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  #theme-toggle:hover { background: var(--page-line); }
+  #theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .moon-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: currentColor;
+    mask-image: radial-gradient(circle 7px at 75% 25%, transparent 6.6px, #000 7px);
+  }
+  :global(html[data-theme='dark']) .moon-icon { transform: rotate(34deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    #theme-toggle { transition: background-color var(--theme-duration) ease; }
+    .moon-icon { transition: transform var(--theme-duration) cubic-bezier(.2,.75,.25,1); }
+  }
+  @media (max-width: 760px) {
+    #theme-toggle { width: 44px; min-height: 44px; }
+  }
+</style>

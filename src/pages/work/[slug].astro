@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import PageMeta from '../../components/PageMeta.astro';
 import ThemePreference from '../../components/ThemePreference.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import '../../styles/page-transitions.css';
 
 export async function getStaticPaths() {
@@ -37,7 +38,10 @@ const sharedPoster = project.id === 'elegant-war' ? projectPhotos.findIndex((pho
   <body>
     <header>
       <a href={base + '/'}>Bui Duc Huy</a>
-      <a href={base + '/#' + project.id}>← Back to work</a>
+      <nav aria-label="Project navigation">
+        <a class="back-link" href={base + '/#' + project.id}>← Back to work</a>
+        <ThemeToggle />
+      </nav>
     </header>
     <main class="project">
       <section class="story" aria-labelledby="project-title" tabindex="0">
@@ -73,33 +77,38 @@ const sharedPoster = project.id === 'elegant-war' ? projectPhotos.findIndex((pho
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: .5rem 1.5rem;
-    padding: 1.25rem 0;
+    padding: .55rem 0 .65rem;
     border-bottom: 1px solid var(--page-line);
+    font-size: .875rem;
   }
+  header nav { display: flex; align-items: center; gap: .9rem; }
+  .back-link { font-size: .8125rem; white-space: nowrap; }
   a { color: inherit; text-underline-offset: .25em; }
   .project { display: grid; align-items: start; gap: 2rem; padding: 1.75rem 0; }
   h1 {
-    margin: 0 0 .8em;
-    font: 700 clamp(2.65rem, 6vw, 5.5rem)/.96 Georgia, serif;
+    margin: 0 0 .7em;
+    font: 700 clamp(2.2rem, 4.8vw, 4.5rem)/1 Georgia, serif;
     letter-spacing: -.055em;
     overflow-wrap: anywhere;
   }
-  .description { max-width: 65ch; overflow-wrap: anywhere; }
+  .description { max-width: 65ch; font-size: .9rem; overflow-wrap: anywhere; }
   .description > :global(:first-child) { margin-top: 0; }
   .description :global(h2), .description :global(h3) { line-height: 1.2; margin-block: 1.5em .4em; }
   .description :global(img) { max-width: 100%; height: auto; }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery-control {
     justify-self: end;
-    margin-block-end: .85rem;
-    padding: .3rem .65rem;
+    margin-block-end: .7rem;
+    min-height: 24px;
+    padding: .15rem .5rem;
     border: 1px solid var(--page-line);
     border-radius: 100px;
     background: var(--page-bg);
     color: inherit;
     font: inherit;
-    font-size: .75rem;
+    font-size: .675rem;
     cursor: pointer;
   }
   .gallery-viewport:focus-visible, .story:focus-visible, .gallery-control:focus-visible {
@@ -140,7 +149,11 @@ const sharedPoster = project.id === 'elegant-war' ? projectPhotos.findIndex((pho
       overscroll-behavior-y: contain;
     }
     .story { padding: .15rem .7rem 2rem .15rem; }
-    .gallery { grid-template-rows: auto minmax(0, 1fr); }
+    .gallery {
+      position: relative;
+      inset-inline-start: clamp(.55rem, 1.25vw, 1.25rem);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
     .gallery-viewport { grid-row: 2; }
   }
 </style>
