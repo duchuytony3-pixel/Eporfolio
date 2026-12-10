@@ -32,11 +32,13 @@ function startBlob(canvas: HTMLCanvasElement) {
   gl.clearColor(0, 0, 0, 0);
 
   const center = [0, 0];
+  const headVelocity = [0, 0];
   const target = [0, 0];
   const controlPoints = 14;
   const brushPoints = controlPoints * 2 - 1;
   const path = Array<number>(controlPoints * 2).fill(0);
   const brushPath = Array<number>(brushPoints * 2).fill(0);
+  const brushSamples = Array<number>(brushPoints * 4).fill(0);
   const brushBounds = [0, 0, 0, 0];
   const brushScale = .8;
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
@@ -53,7 +55,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     return [photo, texture] as const;
   }));
   const uniforms = {
-    brushPath: { value: brushPath },
+    brushSamples: { value: brushSamples },
     brushBounds: { value: brushBounds },
     viewport: { value: [innerWidth, innerHeight] },
     photoBounds: { value: [-1, -1, -1, -1] },
@@ -81,7 +83,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     fragment: `
       precision highp float;
       varying vec2 vUv;
-      uniform vec2 brushPath[${brushPoints}];
+      uniform vec4 brushSamples[${brushPoints}];
       uniform vec4 brushBounds;
       uniform vec2 viewport;
       uniform vec4 photoBounds;
@@ -123,28 +125,29 @@ function startBlob(canvas: HTMLCanvasElement) {
         bool inTitle = all(greaterThanEqual(pixel, titleBounds.xy)) &&
           all(lessThanEqual(pixel, titleBounds.zw));
         if (darkMode > .5 && !inPhoto && !inTitle) discard;
-        vec2 fromPointer = pixel - brushPath[0];
+        vec2 fromPointer = pixel - brushSamples[0].xy;
         // The first segment's rounded cap has the same radius as its body.
         const float brushRadius = 48.0 * brushScale;
         float coverage = 0.0;
-        float closest = 1.0e6;
-        float trailAge = 0.0;
+        float ageWeight = 0.0;
+        float weightedAge = 0.0;
         for (int i = 0; i < ${brushPoints - 1}; i++) {
-          vec2 start = brushPath[i];
-          vec2 segment = brushPath[i + 1] - start;
+          vec4 start = brushSamples[i];
+          vec4 end = brushSamples[i + 1];
+          vec2 segment = end.xy - start.xy;
           float span = max(dot(segment, segment), .25);
-          vec2 offset = pixel - start;
+          vec2 offset = pixel - start.xy;
           float along = clamp(dot(offset, segment) / span, 0.0, 1.0);
           float age = (float(i) + along) / ${(brushPoints - 1).toFixed(1)};
           vec2 local = offset - segment * along;
           float distanceToPath = dot(local, local);
           if (distanceToPath > (brushRadius + 2.0) * (brushRadius + 2.0)) continue;
-          float score = distanceToPath + 6.0 * age;
-          if (score < closest) {
-            closest = score;
-            trailAge = age;
-          }
-          vec2 crosswise = vec2(-segment.y, segment.x) * inversesqrt(span);
+          // Blend the fade across neighbouring segments instead of switching at their edges.
+          float proximity = 1.0 / (1.0 + distanceToPath * .035);
+          float weight = sqrt(span) * proximity * proximity * proximity;
+          ageWeight += weight;
+          weightedAge += age * weight;
+          vec2 crosswise = mix(start.zw, end.zw, along);
           float taper = 1.0 - smoothstep(.12, 1.0, age);
           float width = brushRadius * mix(.035, .86, taper);
           float mainStroke = inkMask(local, width);
@@ -160,6 +163,7 @@ function startBlob(canvas: HTMLCanvasElement) {
           coverage = max(coverage, max(mainStroke, bristles * split));
         }
         // Fade the finished stroke along the path so overlapping segments share one gradient.
+        float trailAge = weightedAge / max(ageWeight, .000001);
         float edge = coverage * (1.0 - smoothstep(.52, 1.0, trailAge));
         if (edge < .003) discard;
         vec2 flow = pixel * .047 + vec2(-time * .65, time * .9);
@@ -245,11 +249,48 @@ function startBlob(canvas: HTMLCanvasElement) {
       brushBounds[2] = Math.max(brushBounds[2], x);
       brushBounds[3] = Math.max(brushBounds[3], y);
     }
+    // Use the same normal on either side of each join, so the bristles bend together.
+    for (let index = 0; index < brushPath.length; index += 2) {
+      const before = Math.max(0, index - 2);
+      const after = Math.min(brushPath.length - 2, index + 2);
+      const dx = brushPath[after] - brushPath[before];
+      const dy = brushPath[after + 1] - brushPath[before + 1];
+      const length = Math.max(.5, Math.hypot(dx, dy));
+      brushSamples[index * 2] = brushPath[index];
+      brushSamples[index * 2 + 1] = brushPath[index + 1];
+      brushSamples[index * 2 + 2] = -dy / length;
+      brushSamples[index * 2 + 3] = dx / length;
+    }
     const padding = 42;
     brushBounds[0] -= padding;
     brushBounds[1] -= padding;
     brushBounds[2] += padding;
     brushBounds[3] += padding;
+  }
+
+  function advanceTrail(elapsed: number) {
+    // Smaller steps keep the same bend when frames arrive at different rates.
+    const steps = Math.max(1, Math.ceil(elapsed / 8.33));
+    const step = elapsed / steps;
+    const response = 1 / 14;
+    const damping = Math.exp(-step * response);
+    for (let tick = 0; tick < steps; tick++) {
+      for (let axis = 0; axis < 2; axis++) {
+        const offset = center[axis] - target[axis];
+        const velocity = headVelocity[axis] + offset * response;
+        center[axis] = target[axis] + (offset + velocity * step) * damping;
+        headVelocity[axis] = (headVelocity[axis] - velocity * step * response) * damping;
+        path[axis] = center[axis];
+      }
+      for (let index = 2; index < path.length; index += 2) {
+        const dx = path[index - 2] - path[index];
+        const dy = path[index - 1] - path[index + 1];
+        const stretch = 1 - Math.exp(-Math.hypot(dx, dy) / 90);
+        const follow = 1 - Math.exp(-step * (1 + 3.8 * stretch * stretch) / 47);
+        path[index] += dx * follow;
+        path[index + 1] += dy * follow;
+      }
+    }
   }
 
   function updatePhotoMask() {
@@ -322,19 +363,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     }
     const idle = Math.min(1, Math.max(0, (timestamp - lastMove - 55) / 370));
     const opacityTarget = 1 - idle * idle * (3 - 2 * idle);
-    const headFollow = 1 - Math.exp(-elapsed / 22);
-    center[0] += (target[0] - center[0]) * headFollow;
-    center[1] += (target[1] - center[1]) * headFollow;
-    path[0] = center[0];
-    path[1] = center[1];
-    for (let index = 2; index < path.length; index += 2) {
-      const dx = path[index - 2] - path[index];
-      const dy = path[index - 1] - path[index + 1];
-      const stretch = 1 - Math.exp(-Math.hypot(dx, dy) / 90);
-      const blend = 1 - Math.exp(-elapsed * (1 + 3.8 * stretch * stretch) / 52);
-      path[index] += dx * blend;
-      path[index + 1] += dy * blend;
-    }
+    advanceTrail(elapsed);
     updateBrushPath();
     const fadeTime = opacityTarget > uniforms.opacity.value ? 48 : 80;
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (1 - Math.exp(-elapsed / fadeTime));
@@ -373,6 +402,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     if (canvas.hidden) {
       center[0] = event.clientX;
       center[1] = event.clientY;
+      headVelocity[0] = headVelocity[1] = 0;
       for (let index = 0; index < path.length; index += 2) {
         path[index] = event.clientX;
         path[index + 1] = event.clientY;
