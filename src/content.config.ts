@@ -9,6 +9,11 @@ const projects = defineCollection({
     order: z.number(),
     image: z.string().optional(),
     alt: z.string().optional(),
+    gallery: z.array(z.object({
+      image: z.string().min(1),
+      caption: z.string().nullish(),
+      alt: z.string().nullish(),
+    })).nullish(),
   }),
 });
 

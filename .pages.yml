@@ -23,6 +23,21 @@ content:
       - name: alt
         label: Image description
         type: string
+      - name: gallery
+        label: Gallery images
+        type: object
+        list: true
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: caption
+            label: Caption shown below image
+            type: string
+          - name: alt
+            label: Image description
+            type: string
       - name: body
         label: Project description
         type: rich-text
