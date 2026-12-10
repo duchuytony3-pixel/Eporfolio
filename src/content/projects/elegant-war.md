@@ -1,5 +1,5 @@
 ---
-title: Elegant War
+title: Project
 order: 1
 image: /images/elegant-war.webp
 alt: “Maybe…maybe we can go hash it out at our favorite spot?”
@@ -11,4 +11,6 @@ gallery:
   - image: /images/741523643_17954767791214480_9068794595773207033_n.jpg
   - image: /images/742489568_17954767761214480_8191378560166115423_n.jpg
 ---
+ELEGANT WAR
+
 I participated in the project as a lighting assistant, my job was managing lighting devices and plan when, where is the best place to take picture at.
