@@ -42,12 +42,26 @@ body {
     animation: 480ms cubic-bezier(.2,.75,.25,1) both page-in;
   }
 
-  ::view-transition-group(elegant-poster) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(.2,.75,.25,1);
+  :root[data-page='project']::view-transition {
+    overflow: clip;
   }
 
-  .elegant-poster { view-transition-name: elegant-poster; }
+  :root[data-page='project']::view-transition-old(root) {
+    animation: 740ms cubic-bezier(.62,.04,.2,1) both project-underlay;
+  }
+
+  :root[data-page='project']::view-transition-new(root) {
+    animation: 740ms cubic-bezier(.62,.04,.2,1) both project-enter;
+  }
+
+  @keyframes project-underlay {
+    to { transform: translateX(-12%); opacity: .8; }
+  }
+
+  @keyframes project-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
 
   @keyframes page-out {
     0%, 65% { opacity: 1; }

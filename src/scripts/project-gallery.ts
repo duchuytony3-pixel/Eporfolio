@@ -78,7 +78,6 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
       const copy = photos.cloneNode(true) as HTMLElement;
       copy.setAttribute('aria-hidden', 'true');
       copy.inert = true;
-      copy.querySelector('.elegant-poster')?.classList.remove('elegant-poster');
       copies.push(copy);
       track.append(copy);
     }

@@ -49,7 +49,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <h2>Index</h2>
             <ul>
               {projects.map((project) => (
-                <li><a href={base + '/work/' + project.id + '/'}>{project.data.title}</a></li>
+                <li>
+                  <a href={base + '/work/' + project.id + '/'}>{project.data.title}</a>
+                  {project.data.image && (
+                    <div class="index-preview" aria-hidden="true">
+                      <div><img src={base + project.data.image} alt="" decoding="async" /></div>
+                    </div>
+                  )}
+                </li>
               ))}
             </ul>
           </nav>
@@ -67,7 +74,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <a class="cover" href={base + '/work/' + project.id + '/'} aria-label={'Open ' + project.data.title}>
                 {project.data.image
                   ? <>
-                      <img class:list={['project-image', { 'elegant-poster': project.id === 'elegant-war' }]}
+                      <img class="project-image"
                         src={base + project.data.image} alt={project.data.alt ?? ''}
                         decoding="async" loading={project === projects[0] ? 'eager' : 'lazy'} />
                       <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" decoding="async" />
@@ -212,7 +219,40 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .index { margin-top: 2.5rem; }
   .index ul { list-style: none; padding: 0; margin: .6rem 0 0; }
+  .index li { width: fit-content; max-width: 100%; }
   .index li + li { margin-top: .3rem; }
+  .index-preview {
+    display: grid;
+    grid-template-rows: var(--index-preview-rows, 0fr);
+    width: clamp(6.5rem, 10vw, 9rem);
+  }
+  .index-preview > div { min-height: 0; overflow: hidden; }
+  .index-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    margin-block: .5rem .25rem;
+    border-radius: .35rem;
+    opacity: var(--index-preview-opacity, 0);
+    transform: translateY(var(--index-preview-offset, -5px));
+  }
+  .index li:has(> a:focus-visible) {
+    --index-preview-rows: 1fr;
+    --index-preview-opacity: 1;
+    --index-preview-offset: 0px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .index li:hover {
+      --index-preview-rows: 1fr;
+      --index-preview-opacity: 1;
+      --index-preview-offset: 0px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .index-preview { transition: grid-template-rows 350ms cubic-bezier(.24,.7,.25,1); }
+    .index-preview img { transition: opacity 230ms ease-out, transform 350ms cubic-bezier(.24,.7,.25,1); }
+  }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
   .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
   article { justify-self: end; width: 50%; scroll-margin-top: 1rem; }
