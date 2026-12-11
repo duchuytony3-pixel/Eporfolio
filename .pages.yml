@@ -72,6 +72,33 @@ content:
           - name: alt
             label: Image description
             type: string
+      - name: sections
+        label: Expandable bullet points
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Bullet title
+            type: string
+            required: true
+          - name: description
+            label: Text shown when opened
+            type: text
+          - name: gallery
+            label: Photos for this bullet
+            type: object
+            list: true
+            fields:
+              - name: image
+                label: Image
+                type: image
+                required: true
+              - name: caption
+                label: Caption
+                type: string
+              - name: alt
+                label: Image description
+                type: string
       - name: body
         label: Project description
         type: rich-text

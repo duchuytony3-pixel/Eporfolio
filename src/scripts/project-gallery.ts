@@ -2,17 +2,24 @@ const viewport = document.querySelector<HTMLElement>('[data-gallery-viewport]');
 const track = viewport?.querySelector<HTMLElement>('[data-gallery-track]');
 const photos = track?.querySelector<HTMLElement>('[data-gallery-set]');
 const button = document.querySelector<HTMLButtonElement>('[data-gallery-control]');
+const gallery = viewport?.closest<HTMLElement>('[data-project-gallery]');
+const bullets = document.querySelector<HTMLElement>('[data-project-bullets]');
 const steadySpeed = 9;
 const entranceDelay = 390;
 const slowdownDuration = 1350;
 
-if (viewport && track && photos && button) {
-  startGallery(viewport, track, photos, button);
+if (viewport && track && photos && button && gallery) {
+  startGallery(viewport, track, photos, button, gallery);
 }
 
-function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLElement, button: HTMLButtonElement) {
+function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLElement, button: HTMLButtonElement, gallery: HTMLElement) {
   const motion = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const copies: HTMLElement[] = [];
+  const overview = photos.cloneNode(true) as HTMLElement;
+  let currentSet = overview;
+  let requestedSet = overview;
+  let spin: Animation | undefined;
   let launchAt = 0;
   let autoElapsed = slowdownDuration;
   let period = 0;
@@ -72,6 +79,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
       return;
     }
 
+    if (gallery.hidden) return;
     const nextPeriod = photos.getBoundingClientRect().height;
     if (!nextPeriod || !viewport.clientHeight ||
         !Array.from(photos.querySelectorAll('img')).some((image) => image.naturalWidth)) return;
@@ -97,6 +105,52 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     copies.splice(needed).forEach((copy) => copy.remove());
     moveTrack();
     if (!paused) wake();
+  }
+
+  function showSet(set: HTMLElement) {
+    stop();
+    observer.unobserve(photos);
+    photos.removeEventListener('load', layout, true);
+    period = offset = pending = resumeAt = 0;
+    autoElapsed = slowdownDuration;
+    copies.length = 0;
+    photos = set.cloneNode(true) as HTMLElement;
+    currentSet = set;
+    track.replaceChildren(photos);
+    track.style.removeProperty('transform');
+    viewport.removeAttribute('data-looping');
+    viewport.scrollTop = 0;
+    button.hidden = true;
+    gallery.hidden = !photos.childElementCount;
+    photos.addEventListener('load', layout, true);
+    observer.observe(photos);
+    layout();
+  }
+
+  async function switchSet(set: HTMLElement) {
+    if (set === requestedSet) return;
+    requestedSet = set;
+    spin?.cancel();
+    if (set === currentSet) return;
+
+    if (!gallery.hidden && !reduceMotion.matches && set.childElementCount) {
+      const distance = Math.max(160, viewport.clientHeight * .45);
+      const outgoing = track.animate([
+        { translate: '0 0', filter: 'blur(0)', opacity: 1 },
+        { translate: `0 ${-distance}px`, filter: 'blur(26px)', opacity: 0 },
+      ], { duration: 260, easing: 'cubic-bezier(.6,0,.84,.24)', fill: 'forwards' });
+      spin = outgoing;
+      try { await outgoing.finished; } catch { return; }
+      if (spin !== outgoing) return;
+      showSet(set);
+      outgoing.cancel();
+      spin = track.animate([
+        { translate: `0 ${distance}px`, filter: 'blur(26px)', opacity: 0 },
+        { translate: '0 0', filter: 'blur(0)', opacity: 1 },
+      ], { duration: 450, easing: 'cubic-bezier(.12,.76,.24,1)' });
+    } else {
+      showSet(set);
+    }
   }
 
   function queueScroll(distance: number) {
@@ -156,5 +210,15 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   observer.observe(viewport);
   photos.addEventListener('load', layout, true);
   motion.addEventListener('change', layout);
+  const sets = new Map(
+    Array.from(gallery.querySelectorAll<HTMLTemplateElement>('template[data-bullet-gallery]'), (template) => [
+      template.dataset.bulletGallery,
+      template.content.querySelector<HTMLElement>('[data-gallery-set]'),
+    ] as const),
+  );
+  bullets?.addEventListener('toggle', () => {
+    const open = bullets.querySelector<HTMLDetailsElement>('details[open]');
+    void switchSet(sets.get(open?.dataset.bullet) ?? overview);
+  }, true);
   layout();
 }

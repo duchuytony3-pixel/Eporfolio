@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import PageMeta from '../../components/PageMeta.astro';
+import ProjectGallerySet from '../../components/ProjectGallerySet.astro';
 import ThemePreference from '../../components/ThemePreference.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import '../../styles/page-transitions.css';
@@ -19,11 +20,12 @@ interface Props {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, image, alt, gallery } = project.data;
+const { title, image, alt, gallery, sections = [] } = project.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const photos = gallery ?? [];
 const includeCover = image && !photos.some((photo) => photo.image === image);
 const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...photos] : photos;
+const bullets = sections ?? [];
 ---
 
 <!doctype html>
@@ -57,22 +59,31 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
       <section class="story" aria-labelledby="project-title" tabindex="0">
         <h1 id="project-title">{title}</h1>
         <div class="description"><Content /></div>
+        {bullets.length > 0 && (
+          <div class="project-bullets" data-project-bullets>
+            {bullets.map((bullet, index) => (
+              <details name="project-bullets" data-bullet={index}>
+                <summary>{bullet.title}</summary>
+                <div class="bullet-copy">
+                  {bullet.description && <p>{bullet.description}</p>}
+                  {bullet.gallery?.length ? <a class="bullet-photos" href="#project-photos">View photos</a> : null}
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
       </section>
-      {projectPhotos.length > 0 && (
-        <section class="gallery" aria-label="Project photos" data-project-gallery>
+      {(projectPhotos.length > 0 || bullets.some((bullet) => bullet.gallery?.length)) && (
+        <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery hidden={!projectPhotos.length}>
           <button class="gallery-control" type="button" data-gallery-control hidden>Pause auto-scroll</button>
           <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport>
             <div class="gallery-track" data-gallery-track>
-              <div class="gallery-set" data-gallery-set>
-                {projectPhotos.map((photo) => (
-                  <figure>
-                    <img src={base + photo.image} alt={photo.alt ?? ''} decoding="async" />
-                    {photo.caption && <figcaption>{photo.caption}</figcaption>}
-                  </figure>
-                ))}
-              </div>
+              <ProjectGallerySet photos={projectPhotos} />
             </div>
           </div>
+          {bullets.map((bullet, index) => bullet.gallery?.length ? (
+            <template data-bullet-gallery={index}><ProjectGallerySet photos={bullet.gallery} /></template>
+          ) : null)}
         </section>
       )}
     </main>
@@ -106,7 +117,24 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
   .description > :global(:first-child) { margin-top: 0; }
   .description :global(h2), .description :global(h3) { line-height: 1.2; margin-block: 1.5em .4em; }
   .description :global(img) { max-width: 100%; height: auto; }
+  .description:empty { display: none; }
+  .project-bullets { max-width: 56ch; font-size: .875rem; }
+  .project-bullets details { border-bottom: 1px solid var(--page-line); }
+  .project-bullets summary { cursor: pointer; padding: .55rem .1rem; font-weight: 600; }
+  .project-bullets summary::marker { content: '•  '; }
+  .project-bullets details[open] > summary::marker { content: '−  '; }
+  .bullet-copy { padding: 0 .2rem .85rem 1.05rem; overflow-wrap: anywhere; }
+  .bullet-copy p { margin: 0; white-space: pre-wrap; }
+  .bullet-photos { display: inline-block; margin-top: .4rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] > .bullet-copy { animation: bullet-reveal 360ms cubic-bezier(.2,.65,.25,1) both; }
+    @keyframes bullet-reveal {
+      from { clip-path: inset(0 0 100%); transform: translateY(-.35rem); opacity: 0; }
+      to { clip-path: inset(0); transform: translateY(0); opacity: 1; }
+    }
+  }
   .gallery { display: grid; min-width: 0; min-height: 0; }
+  .gallery[hidden] { display: none; }
   .gallery-control {
     justify-self: end;
     margin-block-end: .7rem;
@@ -124,17 +152,6 @@ const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...pho
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
-  .gallery-set { display: grid; gap: 1.25rem; padding-bottom: 1.25rem; }
-  .gallery figure { margin: 0; }
-  .gallery img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: min(65dvh, 34rem);
-    object-fit: contain;
-    object-position: center;
-  }
-  figcaption { margin-top: .35rem; font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
   .gallery-viewport[data-looping] { overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html[data-project-entering]) .story {
