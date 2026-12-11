@@ -141,10 +141,10 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
       filter: 'blur(32px)',
       opacity: 0,
     };
-    spinTurns = outgoing ? 4 : 3;
+    spinTurns = outgoing ? 4 : 5;
     spin = track.animate(outgoing ? [sharp, blurred] : [blurred, sharp], {
-      duration: outgoing ? 200 : 350,
-      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.16,.72,.3,1)',
+      duration: outgoing ? 330 : 770,
+      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.18,.60,.34,1)',
       fill: outgoing ? 'forwards' : 'none',
     });
     wake();
