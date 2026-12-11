@@ -20,6 +20,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   let currentSet = overview;
   let requestedSet = overview;
   let spin: Animation | undefined;
+  let spinTurns = 0;
   let launchAt = 0;
   let autoElapsed = slowdownDuration;
   let period = 0;
@@ -30,9 +31,14 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
   let resumeAt = 0;
   let paused = false;
 
+  function reelOffset() {
+    return period * spinTurns * (spin?.effect?.getComputedTiming().progress ?? 0);
+  }
+
   function moveTrack() {
     offset = ((offset % period) + period) % period;
-    track.style.transform = `translate3d(0, ${-offset}px, 0)`;
+    const position = (offset + reelOffset()) % period;
+    track.style.transform = `translate3d(0, ${-position}px, 0)`;
   }
 
   function wake() {
@@ -62,7 +68,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
       autoElapsed += elapsed;
     }
     moveTrack();
-    if (!paused || Math.abs(pending) > .2) wake();
+    if (!paused || Math.abs(pending) > .2 || spin?.playState === 'running') wake();
     else lastFrame = 0;
   }
 
@@ -104,7 +110,7 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     }
     copies.splice(needed).forEach((copy) => copy.remove());
     moveTrack();
-    if (!paused) wake();
+    if (!paused || spin?.playState === 'running') wake();
   }
 
   function showSet(set: HTMLElement) {
@@ -127,27 +133,44 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     layout();
   }
 
+  function spinTrack(outgoing: boolean) {
+    const distance = Math.max(160, viewport.clientHeight * .65);
+    const sharp = { translate: '0 0', filter: 'blur(0)', opacity: 1 };
+    const blurred = {
+      translate: motion.matches ? '0 0' : `0 ${outgoing ? -distance : distance}px`,
+      filter: 'blur(32px)',
+      opacity: 0,
+    };
+    spinTurns = outgoing ? 4 : 3;
+    spin = track.animate(outgoing ? [sharp, blurred] : [blurred, sharp], {
+      duration: outgoing ? 200 : 350,
+      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.16,.72,.3,1)',
+      fill: outgoing ? 'forwards' : 'none',
+    });
+    wake();
+    return spin;
+  }
+
   async function switchSet(set: HTMLElement) {
     if (set === requestedSet) return;
     requestedSet = set;
+    offset += reelOffset();
     spin?.cancel();
-    if (set === currentSet) return;
+    spin = undefined;
+    spinTurns = 0;
+    if (set === currentSet) {
+      if (period) moveTrack();
+      return;
+    }
 
     if (!gallery.hidden && !reduceMotion.matches && set.childElementCount) {
-      const distance = Math.max(160, viewport.clientHeight * .45);
-      const outgoing = track.animate([
-        { translate: '0 0', filter: 'blur(0)', opacity: 1 },
-        { translate: `0 ${-distance}px`, filter: 'blur(26px)', opacity: 0 },
-      ], { duration: 260, easing: 'cubic-bezier(.6,0,.84,.24)', fill: 'forwards' });
-      spin = outgoing;
+      const outgoing = spinTrack(true);
       try { await outgoing.finished; } catch { return; }
       if (spin !== outgoing) return;
+      spinTurns = 0;
       showSet(set);
       outgoing.cancel();
-      spin = track.animate([
-        { translate: `0 ${distance}px`, filter: 'blur(26px)', opacity: 0 },
-        { translate: '0 0', filter: 'blur(0)', opacity: 1 },
-      ], { duration: 450, easing: 'cubic-bezier(.12,.76,.24,1)' });
+      spinTrack(false);
     } else {
       showSet(set);
     }
@@ -189,13 +212,13 @@ function startGallery(viewport: HTMLElement, track: HTMLElement, photos: HTMLEle
     if (paused) {
       pending = 0;
       autoElapsed = slowdownDuration;
-      stop();
+      if (spin?.playState !== 'running') stop();
     }
     else wake();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
-    else if (!paused || Math.abs(pending) > .2) wake();
+    else if (!paused || Math.abs(pending) > .2 || spin?.playState === 'running') wake();
   });
   function scheduleEntrance() {
     const entering = document.documentElement.dataset.projectEntering;
