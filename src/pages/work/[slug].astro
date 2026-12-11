@@ -65,7 +65,7 @@ const bullets = sections ?? [];
               <details name="project-bullets" data-bullet={index}>
                 <summary>{bullet.title}</summary>
                 <div class="bullet-copy">
-                  {bullet.description && <p>{bullet.description}</p>}
+                  {bullet.description?.trim().split(/\r?\n(?:[ \t]*\r?\n)+|\r?\n(?=[ \t]*[-*] )/).filter(Boolean).map((paragraph) => <p>{paragraph}</p>)}
                   {bullet.gallery?.length ? <a class="bullet-photos" href="#project-photos">View photos</a> : null}
                 </div>
               </details>
@@ -107,25 +107,29 @@ const bullets = sections ?? [];
   .back-link { font-size: .8125rem; white-space: nowrap; }
   a { color: inherit; text-underline-offset: .25em; }
   .project { display: grid; align-items: start; gap: 2rem; padding: 1.75rem 0; }
+  .story { font-size: .8125rem; line-height: 1.8; }
   h1 {
     margin: 0 0 .7em;
-    font: 700 clamp(2rem, 4.1vw, 3.9rem)/1 Georgia, serif;
+    font: 700 clamp(1.85rem, 3.5vw, 3.2rem)/1.08 Georgia, serif;
     letter-spacing: -.055em;
     overflow-wrap: anywhere;
   }
-  .description { max-width: 65ch; font-size: .85rem; overflow-wrap: anywhere; }
+  .description { max-width: 65ch; overflow-wrap: anywhere; }
   .description > :global(:first-child) { margin-top: 0; }
   .description :global(h2), .description :global(h3) { line-height: 1.2; margin-block: 1.5em .4em; }
   .description :global(img) { max-width: 100%; height: auto; }
+  .description :global(p) { margin-block: 0 1.05em; }
+  .description :global(li + li) { margin-block-start: .45em; }
   .description:empty { display: none; }
-  .project-bullets { max-width: 56ch; font-size: .875rem; }
+  .project-bullets { max-width: 61ch; }
   .project-bullets details { border-bottom: 1px solid var(--page-line); }
   .project-bullets summary { cursor: pointer; padding: .55rem .1rem; font-weight: 600; }
   .project-bullets summary::marker { content: '•  '; }
   .project-bullets details[open] > summary::marker { content: '−  '; }
-  .bullet-copy { padding: 0 .2rem .85rem 1.05rem; overflow-wrap: anywhere; }
+  .bullet-copy { padding: .35rem .2rem .95rem 1.05rem; overflow-wrap: anywhere; }
   .bullet-copy p { margin: 0; white-space: pre-wrap; }
-  .bullet-photos { display: inline-block; margin-top: .4rem; }
+  .bullet-copy p + p { margin-block-start: .9em; }
+  .bullet-photos { display: inline-block; margin-top: .65rem; }
   @media (prefers-reduced-motion: no-preference) {
     details[open] > .bullet-copy { animation: bullet-reveal 360ms cubic-bezier(.2,.65,.25,1) both; }
     @keyframes bullet-reveal {
@@ -176,7 +180,7 @@ const bullets = sections ?? [];
     }
   }
   @media (min-width: 48rem) {
-    .description { font-size: .78rem; }
+    .story { font-size: .75rem; }
     body {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
