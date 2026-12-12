@@ -56,36 +56,62 @@ sections:
         caption: budget plan for Implementation
   - title: Consumer Psychology
     description: >-
-      In my Situational Influences on Consumer Behaviour assignment, I looked at a store from a shopper’s point of view. I paid attention to the order in which people encountered displays and how the layout could affect what they noticed or walked past.
+      Lách Ca Lách Cách Consumer Psychology Report
 
-      That exercise gave me a way to think about audience experience on a production team. When I walk through an event space, I can look at what a guest sees first and where they might need clearer directions.
-    gallery:
-      - image: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=max&w=1200&q=85"
-        alt: "A grocery aisle lined with cereal boxes and cartons"
-        caption: "Reference photo of a retail aisle by Nathália Rosa on Unsplash"
+      For this individual RMIT assignment, I visited the Cao Thắng branch of Lách Ca Lách Cách twice in District 10. I went once with friends trying a new place and again for a family birthday. Comparing the two visits helped me see how the purpose of a meal, the crowd and the way food was ordered could shape the same restaurant experience. I photographed details such as the entrance display, seating and menus to support my observations.
+
+      One thing I focused on was how groups chose what to order. The iPad menu split dishes into buffet and à la carte, while set menus were shown separately on paper. I proposed keeping those formats and grouping dishes by Northern, Central and Southern Vietnamese cuisine within each one. I also suggested a set with dishes from all three regions so groups could try the concept without going through the full menu.
+
+      What I Learned
+
+      - Comparing the same place under different conditions. Visiting for two different occasions showed me how much the purpose of a visit can change what people need. For an event, I’d walk through the space with different guests in mind and check where their needs differ.
+      - Paying attention to how a space guides people. The entrance display and shared tables helped me see how what people encounter first can shape what they do next. On a production team, I can use that when checking signs, queues or the way guests move through a venue.
+      - Making a choice easier. I learned that the way information is grouped can save people time. I can apply that to signage, schedules or crew instructions by putting the next decision where people can find it quickly.
   - title: Innovation Management
     description: >-
-      For our group project on tutoring, we explored how families could decide whether to trust a tutor. Turning that question into a prototype made us think through what someone would need to see before feeling ready to book.
+      Choosing a Direction for an Online Tutoring Project
 
-      I learned to sketch the uncertain part of an idea early. On a shoot or event, a rough storyboard or mock-up can help the team spot missing steps before we spend time building the final version.
+      In this RMIT group project, our early discussions kept returning to two ideas: addressing a flooding problem and developing an online tutoring concept. I helped the group compare the ideas by asking who would use each solution, what problem they were facing and whether our idea addressed the cause of that problem. I used customer personas and problem analysis to help the team settle on a direction for the assignment.
+
+      Once we had chosen online tutoring, I completed my own section and checked how it connected with the rest of the team’s work. I also followed up on progress before the deadline so we could finish the separate parts and bring them together into one submission.
+
+      What I Learned
+
+      - Giving an open discussion a clear next step. Comparing both ideas against the same questions helped us decide what to work on. I can use that approach when a production team has several creative ideas and limited time to choose one.
+      - Starting with the person using the idea. Customer personas made our discussion more concrete. On a shoot or event, I can use the same habit to think through what a guest, performer or crew member will need at each step.
+      - Checking how everyone’s work fits together. Finishing my own section gave me time to check where our work overlapped or depended on someone else. On a production team, I can apply that by following up on handoffs before they affect the schedule.
     gallery:
       - image: "https://images.unsplash.com/photo-1634245482394-1bcf5ccffcc0?auto=format&fit=max&w=1200&q=85"
         alt: "Hands sketching a wireframe in a notebook beside a keyboard"
         caption: "Reference photo of a paper wireframe by Kelly Sikkema on Unsplash"
   - title: Business Decision Making
     description: >-
-      In our team assignment, we used Excel to compare options by cost, potential benefit and risk. Putting those factors side by side helped me see which assumptions mattered most and explain the trade-offs behind a recommendation.
+      Comparing Project Options in Excel
 
-      I can use that approach when pricing equipment or choosing a location. I’d compare the quote alongside setup time, transport and the effect of a delay on the rest of the schedule.
+      In this RMIT team assignment, we used Excel to compare project options. We looked at the financial information alongside potential benefits, risks and practical factors. Putting those considerations next to each other helped me think through what made one option more suitable and how I would explain that choice to someone else.
+
+      What I Learned
+
+      - Comparing options on the same terms. A side-by-side comparison helps me explain why an option looks better for the job. I can use this when comparing equipment quotes or possible shoot locations.
+      - Checking what a recommendation depends on. I learned to pay attention to the assumptions behind a comparison. In production, that could mean checking whether a quote includes transport, setup or enough time for the crew.
+      - Making trade-offs clear. I can use a short comparison to show the team what an option saves and what it asks of the schedule, budget or crew.
     gallery:
       - image: "https://images.unsplash.com/photo-1635236198091-33d5aa8466cc?auto=format&fit=max&w=1200&q=85"
         alt: "A person working at a laptop with a chart on the screen"
         caption: "Reference photo of data analysis by rc.xyz NFT gallery on Unsplash"
   - title: Negotiation and Conflict Resolution
     description: >-
-      In a class case about planning a group trip, a suggestion to swap bowling for biking raised questions about cost, safety and whether the group could stay together. I wanted to ask about the rental price, insurance and planned route before agreeing to the change.
+      Negotiating a Basketball Training Camp
 
-      I learned to ask what matters to each person and where there’s room to adjust. That gives me a way to handle changes to a shoot plan when different people are trying to protect their time, budget or part of the work.
+      For this individual RMIT case essay, I looked at a negotiation between Michelle Barry, a teacher organising a basketball training camp, and John Cotso, the travel agent handling the booking. I focused on the proposed swap from bowling to cycling. The change raised questions about the cost, the route and whether the students could stay together safely.
+
+      In my reflection, I considered what I would ask before agreeing to the change. I wanted to know the bike rental price, how many bikes were available, what the insurance covered and which route the group would take. Those answers would help me compare the two activities and see whether cycling could meet the group’s needs within the budget.
+
+      What I Learned
+
+      - Asking questions that help me make a decision. A general question about whether cycling would work would be hard to act on. Asking about bikes, insurance and the route gave me specific things to check. I can do the same when a supplier or venue proposes a change.
+      - Understanding what a request is protecting. The proposed swap made me think about the reasons behind the activity choice, including safety, cost and keeping the group together. On a production team, knowing what each person needs can help me suggest a workable compromise.
+      - Leaving room to review a change. I learned to check the details before committing. If a shoot plan changes, I can confirm what the change means for travel, crew time and equipment before passing it on as final.
     gallery:
       - image: "https://images.unsplash.com/photo-1624555130581-1d9cca783bc0?auto=format&fit=max&w=1200&q=85"
         alt: "Colleagues sitting around a table in a meeting room"
