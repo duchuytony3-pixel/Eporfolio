@@ -54,6 +54,42 @@ sections:
         caption: Implementation plan justification
       - image: /images/download (5).png
         caption: budget plan for Implementation
+  - title: Consumer Psychology
+    description: >-
+      In my Situational Influences on Consumer Behaviour assignment, I looked at a store from a shopper’s point of view. I paid attention to the order in which people encountered displays and how the layout could affect what they noticed or walked past.
+
+      That exercise gave me a way to think about audience experience on a production team. When I walk through an event space, I can look at what a guest sees first and where they might need clearer directions.
+    gallery:
+      - image: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=max&w=1200&q=85"
+        alt: "A grocery aisle lined with cereal boxes and cartons"
+        caption: "Reference photo of a retail aisle by Nathália Rosa on Unsplash"
+  - title: Innovation Management
+    description: >-
+      For our group project on tutoring, we explored how families could decide whether to trust a tutor. Turning that question into a prototype made us think through what someone would need to see before feeling ready to book.
+
+      I learned to sketch the uncertain part of an idea early. On a shoot or event, a rough storyboard or mock-up can help the team spot missing steps before we spend time building the final version.
+    gallery:
+      - image: "https://images.unsplash.com/photo-1634245482394-1bcf5ccffcc0?auto=format&fit=max&w=1200&q=85"
+        alt: "Hands sketching a wireframe in a notebook beside a keyboard"
+        caption: "Reference photo of a paper wireframe by Kelly Sikkema on Unsplash"
+  - title: Business Decision Making
+    description: >-
+      In our team assignment, we used Excel to compare options by cost, potential benefit and risk. Putting those factors side by side helped me see which assumptions mattered most and explain the trade-offs behind a recommendation.
+
+      I can use that approach when pricing equipment or choosing a location. I’d compare the quote alongside setup time, transport and the effect of a delay on the rest of the schedule.
+    gallery:
+      - image: "https://images.unsplash.com/photo-1635236198091-33d5aa8466cc?auto=format&fit=max&w=1200&q=85"
+        alt: "A person working at a laptop with a chart on the screen"
+        caption: "Reference photo of data analysis by rc.xyz NFT gallery on Unsplash"
+  - title: Negotiation and Conflict Resolution
+    description: >-
+      In a class case about planning a group trip, a suggestion to swap bowling for biking raised questions about cost, safety and whether the group could stay together. I wanted to ask about the rental price, insurance and planned route before agreeing to the change.
+
+      I learned to ask what matters to each person and where there’s room to adjust. That gives me a way to handle changes to a shoot plan when different people are trying to protect their time, budget or part of the work.
+    gallery:
+      - image: "https://images.unsplash.com/photo-1624555130581-1d9cca783bc0?auto=format&fit=max&w=1200&q=85"
+        alt: "Colleagues sitting around a table in a meeting room"
+        caption: "Reference photo of a team discussion by Memento Media on Unsplash"
   - title: Projects
     description: >-
       A sample section for project work. Add your role and the part of the

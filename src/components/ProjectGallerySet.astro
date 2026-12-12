@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   {photos.map((photo) => (
     <figure>
       <div class="photo-slot">
-        <img src={base + photo.image} alt={photo.alt ?? ''} decoding="async" />
+        <img src={photo.image.startsWith('https://') ? photo.image : base + photo.image} alt={photo.alt ?? ''} decoding="async" />
       </div>
       {photo.caption && <figcaption>{photo.caption}</figcaption>}
     </figure>
