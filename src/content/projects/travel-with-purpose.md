@@ -55,7 +55,7 @@ sections:
       - image: /images/download (5).png
         caption: budget plan for Implementation
   - title: Consumer Psychology
-    description: >-
+    description: |-
       Lách Ca Lách Cách Consumer Psychology Report
 
       For this individual RMIT assignment, I visited the Cao Thắng branch of Lách Ca Lách Cách twice in District 10. I went once with friends trying a new place and again for a family birthday. Comparing the two visits helped me see how the purpose of a meal, the crowd and the way food was ordered could shape the same restaurant experience. I photographed details such as the entrance display, seating and menus to support my observations.
@@ -68,10 +68,10 @@ sections:
       - Paying attention to how a space guides people. The entrance display and shared tables helped me see how what people encounter first can shape what they do next. On a production team, I can use that when checking signs, queues or the way guests move through a venue.
       - Making a choice easier. I learned that the way information is grouped can save people time. I can apply that to signage, schedules or crew instructions by putting the next decision where people can find it quickly.
   - title: Innovation Management
-    description: >-
+    description: |-
       Choosing a Direction for an Online Tutoring Project
 
-      In this RMIT group project, our early discussions kept returning to two ideas: addressing a flooding problem and developing an online tutoring concept. I helped the group compare the ideas by asking who would use each solution, what problem they were facing and whether our idea addressed the cause of that problem. I used customer personas and problem analysis to help the team settle on a direction for the assignment.
+      In this RMIT group project, we kept coming back to two ideas. One addressed a flooding problem and the other explored online tutoring. I helped the group compare the ideas by asking who would use each solution, what problem they were facing and whether our idea addressed the cause of that problem. I used customer personas and problem analysis to help the team settle on a direction for the assignment.
 
       Once we had chosen online tutoring, I completed my own section and checked how it connected with the rest of the team’s work. I also followed up on progress before the deadline so we could finish the separate parts and bring them together into one submission.
 
@@ -85,7 +85,7 @@ sections:
         alt: "Hands sketching a wireframe in a notebook beside a keyboard"
         caption: "Reference photo of a paper wireframe by Kelly Sikkema on Unsplash"
   - title: Business Decision Making
-    description: >-
+    description: |-
       Comparing Project Options in Excel
 
       In this RMIT team assignment, we used Excel to compare project options. We looked at the financial information alongside potential benefits, risks and practical factors. Putting those considerations next to each other helped me think through what made one option more suitable and how I would explain that choice to someone else.
@@ -100,7 +100,7 @@ sections:
         alt: "A person working at a laptop with a chart on the screen"
         caption: "Reference photo of data analysis by rc.xyz NFT gallery on Unsplash"
   - title: Negotiation and Conflict Resolution
-    description: >-
+    description: |-
       Negotiating a Basketball Training Camp
 
       For this individual RMIT case essay, I looked at a negotiation between Michelle Barry, a teacher organising a basketball training camp, and John Cotso, the travel agent handling the booking. I focused on the proposed swap from bowling to cycling. The change raised questions about the cost, the route and whether the students could stay together safely.
