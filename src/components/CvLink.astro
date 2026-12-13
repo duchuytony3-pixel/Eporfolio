@@ -1,0 +1,19 @@
+---
+import info from '../data/info-contact.json';
+const value = (info as { cvUrl?: string }).cvUrl?.trim();
+let href: string | undefined;
+if (value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) href = url.href;
+  } catch { /* Leave invalid or unfinished links hidden. */ }
+}
+---
+{href && <a href={href} target="_blank" rel="noopener noreferrer">View my CV <span aria-hidden="true">↗</span></a>}
+<style>
+  a { display: inline-flex; gap: .45em; align-items: center; min-height: 44px; margin-top: 1rem; color: inherit; text-underline-offset: .25em; }
+  @media (prefers-reduced-motion: no-preference) {
+    span { transition: transform .3s ease; }
+    a:is(:hover,:focus-visible) span { transform: translate(3px,-3px); }
+  }
+</style>

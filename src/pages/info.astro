@@ -1,4 +1,5 @@
 ---
+import CvLink from '../components/CvLink.astro';
 import '../styles/page-transitions.css';
 import ContactLinks from '../components/ContactLinks.astro';
 import InfoEvidence from '../components/InfoEvidence.astro';
@@ -27,6 +28,7 @@ const contactNote = infoContact.contactNote?.trim();
       <InfoEvidence>
         <p>{name} · Production Assistance</p>
         {bio && <p class="editable-text">{bio}</p>}
+        <CvLink />
         <ContactLinks name={name} />
         {contactNote && <p class="editable-text">{contactNote}</p>}
       </InfoEvidence>

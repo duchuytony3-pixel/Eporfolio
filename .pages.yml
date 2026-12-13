@@ -11,6 +11,10 @@ content:
       - name: bio
         label: Bio
         type: text
+      - name: cvUrl
+        label: CV link (View my CV)
+        type: string
+        description: Paste a public https:// link to your CV. Leave blank to hide the link.
       - name: chartImage
         label: Chart image
         type: image

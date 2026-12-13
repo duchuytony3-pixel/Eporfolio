@@ -1,4 +1,6 @@
 ---
+import Journey from '../components/Journey.astro';
+import CvLink from '../components/CvLink.astro';
 import { getCollection } from 'astro:content';
 import ContactLinks from '../components/ContactLinks.astro';
 import InfoEvidence from '../components/InfoEvidence.astro';
@@ -95,15 +97,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <InfoEvidence>
           <h2>Info</h2>
           {bio && <p>{bio}</p>}
+          <CvLink />
         </InfoEvidence>
       </section>
       <section class="timeline" id="timeline" tabindex="-1">
         <h2>Timeline</h2>
-        <ol>
-          <li><span>Early years</span>Watercolour and acrylic painting</li>
-          <li><span>Now</span>Global Business at RMIT</li>
-          <li><span>Next</span>Production assistance in music, film and fashion</li>
-        </ol>
+        <Journey />
       </section>
     </main>
     <footer id="contact" tabindex="-1">
@@ -247,11 +246,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .timeline { border-top: 1px solid var(--page-line); min-height: 58svh; }
   .info, .timeline { padding-block: clamp(2rem, 5vw, 5rem); }
   .timeline h2, .info h2, footer h2 { margin: 0 0 1.5rem; font-size: 1rem; }
-  .timeline ol { margin: 0; padding: 0; list-style: none; }
-  .timeline li { display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding: 1em 0; }
-  .timeline li + li { border-top: 1px solid var(--page-line); }
-  .timeline span { font-size: .875rem; letter-spacing: 0; }
-  .info p, .timeline li { font-size: clamp(1.125rem, 1.85vw, 2rem); line-height: 1.38; letter-spacing: -.025em; }
+
+  .info p { font-size: clamp(1.125rem, 1.85vw, 2rem); line-height: 1.38; letter-spacing: -.025em; }
   .work { min-width: 0; }
   .work-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
   .work-group[data-work-copy] { display: none; }
@@ -302,7 +298,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     h1 { font-size: clamp(2.4rem, 11vw, 5rem); }
     header { align-items: center; gap: .5rem 1rem; }
     header nav { gap: .85rem; margin-left: auto; }
-    .timeline li { grid-template-columns: 30% 1fr; }
+
     .hero { padding-bottom: 0; }
     @media (max-width: 510px) {
       header { gap: 0; padding-block: 0; }

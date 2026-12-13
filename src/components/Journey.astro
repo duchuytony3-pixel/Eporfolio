@@ -1,0 +1,96 @@
+---
+const paths = ['Creative production', 'HR & onboarding', 'Oil painting'];
+const years = [
+  ["After graduation, I’ll ask friends working on music projects if I can help on set and start rebuilding my portfolio.",
+   "I plan to finish my internship in March and apply for HR Coordinator roles where I can help new hires settle in.",
+   "I’d like to pick up a brush again. After six years of watercolour and acrylic lessons, I want to try small studies in oil."],
+  ["I’ll help with props, scheduling and styling on shoots to find out which part of the process I enjoy most.",
+   "I’d like to coordinate onboarding sessions and keep employee records up to date.",
+   "I’ll paint landscapes from my imagination and share a few with other artists for feedback."],
+  ["I want to find a role that crews ask me back for and see whether I can rely on project work for a steady income.",
+   "I’ll work towards an HR Executive role and decide which part of onboarding I want to specialise in.",
+   "I’d like to make a series of related paintings and offer one for sale to see how that changes the way I paint."],
+  ["I’d like to take charge of one part of a shoot and start developing a concept of my own.",
+   "I want to lead a change in how we welcome new employees and work out what it would cost to live on my own.",
+   "If I can afford a studio in Da Lat, I’d like to spend four or five hours a day there painting."],
+  ["I hope to join a regular crew making music videos or bring a personal project to life with people I’ve worked with.",
+   "If the right opportunity comes up, I’d like to move into HR management and live independently.",
+   "I want to keep building a body of work, sell a painting occasionally and leave time for friends and myself."]
+];
+---
+<div class="journey">
+  <p>Three possible paths</p>
+  <div class="years" hidden>
+    {years.map((_, i) => <button type="button" id={'year-' + i} aria-controls={'plan-' + i}>{2027 + i}</button>)}
+  </div>
+  {years.map((items, i) => (
+    <div class="plan" id={'plan-' + i}>
+      <h3>{2027 + i}</h3>
+      <div class="paths">
+        {items.map((item, j) => (
+          <div><h4>{paths[j]}</h4><p>{item}</p></div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+<script>
+  const row = document.querySelector<HTMLElement>('.journey .years')!;
+  const buttons = [...row.querySelectorAll('button')];
+  const plans = [...document.querySelectorAll<HTMLElement>('.journey .plan')];
+  row.setAttribute('role','tablist');
+  row.setAttribute('aria-label','Year');
+  row.hidden = false;
+  function choose(index: number, focus = true) {
+    buttons.forEach((button, i) => {
+      const active = i === index;
+      button.tabIndex = active ? 0 : -1;
+      button.setAttribute('aria-selected', String(active));
+      plans[i].setAttribute('aria-hidden', String(!active));
+      plans[i].tabIndex = active ? 0 : -1;
+    });
+    row.style.setProperty('--step', String(index));
+    if (focus) buttons[index].focus({preventScroll:true});
+  }
+  buttons.forEach((button, i) => {
+    button.setAttribute('role','tab');
+    plans[i].setAttribute('role','tabpanel');
+    plans[i].setAttribute('aria-labelledby', button.id);
+    button.addEventListener('click', () => choose(i));
+    button.addEventListener('keydown', e => {
+      const n = buttons.length;
+      const next = ({ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1} as Record<string,number>)[e.key];
+      if (typeof next !== 'number') return;
+      e.preventDefault();
+      choose(next);
+    });
+  });
+  choose(0,false);
+</script>
+<style>
+  .journey { display:grid; grid-template-columns:minmax(0,1fr); }
+  .journey > p { margin:0; font-size:clamp(2rem,4.6vw,5rem); letter-spacing:-.065em; line-height:1.1; }
+  .years:not([hidden]) { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin:clamp(1.4rem,4vw,4rem) 0 2rem; border-bottom:1px solid var(--page-line); }
+  .years::after { content:''; position:absolute; bottom:-1px; width:20%; height:2px; background:currentColor; transform:translateX(calc(100% * var(--step,0))); }
+  button { font:inherit; font-size:clamp(1rem,2.3vw,2.6rem); letter-spacing:-.045em; color:inherit; background:none; border:0; padding:.55em 0; min-height:48px; cursor:pointer; opacity:.6; }
+  button:is([aria-selected=true],:hover,:focus-visible) { opacity:1; }
+  button[aria-selected=true] { font-weight:bold; }
+  .plan[role] { grid-area:3/1; }
+  .plan[role] h3 { display:none; }
+  .plan[aria-hidden=true] { visibility:hidden; opacity:0; pointer-events:none; }
+  .paths { display:grid; grid-template-columns:repeat(3,1fr); gap:4vw; }
+  h4 { font-size:clamp(1.25rem,2vw,2rem); margin:0 0 .6em; line-height:1.15; letter-spacing:-.045em; }
+  .paths p { margin:0; font-size:clamp(1rem,1.35vw,1.35rem); line-height:1.5; }
+  @media(max-width:760px) {
+    .paths { grid-template-columns:1fr; gap:1.5rem; }
+    h4 { margin-bottom:.35em; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .years::after { transition:transform .52s cubic-bezier(.22,1,.36,1); }
+    button { transition:opacity .25s; }
+    .plan[aria-hidden=false] .paths > div { animation:arrive .5s cubic-bezier(.22,1,.36,1) both; }
+    .paths > div:nth-child(2) { animation-delay:55ms !important; }
+    .paths > div:nth-child(3) { animation-delay:110ms !important; }
+    @keyframes arrive { from { opacity:0; transform:translateY(12px); } }
+  }
+</style>
