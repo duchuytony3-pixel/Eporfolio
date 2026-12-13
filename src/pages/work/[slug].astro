@@ -61,7 +61,7 @@ const bullets = sections ?? [];
         <div class="description"><Content /></div>
         {bullets.length > 0 && (
           <div class="project-bullets" data-project-bullets>
-            {bullets.map((bullet, index) => (
+            {bullets.map((bullet, index) => bullet.description?.trim() || bullet.gallery?.length ? (
               <details name="project-bullets" data-bullet={index}>
                 <summary>{bullet.title}</summary>
                 <div class="bullet-copy">
@@ -69,6 +69,8 @@ const bullets = sections ?? [];
                   {bullet.gallery?.length ? <a class="bullet-photos" href="#project-photos">View photos</a> : null}
                 </div>
               </details>
+            ) : (
+              <p class="project-item-title">{bullet.title}</p>
             ))}
           </div>
         )}
@@ -120,8 +122,11 @@ const bullets = sections ?? [];
   .description :global(p) { margin-block: 0 1.05em; }
   .description :global(li + li) { margin-block-start: .45em; }
   .description:empty { display: none; }
-  .project-bullets details { border-bottom: 1px solid var(--page-line); }
-  .project-bullets summary { cursor: pointer; padding: .55rem .1rem; font-size: 1rem; font-weight: 600; }
+  .project-bullets details, .project-item-title { border-bottom: 1px solid var(--page-line); }
+  .project-bullets summary, .project-item-title { padding: .55rem .1rem; font-size: 1rem; font-weight: 600; }
+  .project-bullets summary { cursor: pointer; }
+  .project-item-title { margin: 0; }
+  .project-item-title::before { content: '•  '; }
   .project-bullets summary::marker { content: '•  '; }
   .project-bullets details[open] > summary::marker { content: '−  '; }
   .bullet-copy { padding: .35rem .2rem .95rem 1.05rem; overflow-wrap: anywhere; }
