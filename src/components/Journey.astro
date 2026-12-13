@@ -1,27 +1,20 @@
 ---
 const root = import.meta.env.BASE_URL.replace(/\/$/, '') + '/images/odyssey/';
 const pictures = [['mic.webp','light.png'],['backing.webp','paper.png'],['painting.png']];
-const paths = ['Creative production', 'HR & onboarding', 'Oil painting'];
-const years = [
-  ["After graduation, I’ll ask friends working on music projects if I can help on set and start rebuilding my portfolio.",
-   "I plan to finish my internship in March and apply for HR Coordinator roles where I can help new hires settle in.",
-   "I’d like to pick up a brush again. After six years of watercolour and acrylic lessons, I want to try small studies in oil."],
-  ["I’ll help with props, scheduling and styling on shoots to find out which part of the process I enjoy most.",
-   "I’d like to coordinate onboarding sessions and keep employee records up to date.",
-   "I’ll paint landscapes from my imagination and share a few with other artists for feedback."],
-  ["I want to find a role that crews ask me back for and see whether I can rely on project work for a steady income.",
-   "I’ll work towards an HR Executive role and decide which part of onboarding I want to specialise in.",
-   "I’d like to make a series of related paintings and offer one for sale to see how that changes the way I paint."],
-  ["I’d like to take charge of one part of a shoot and start developing a concept of my own.",
-   "I want to lead a change in how we welcome new employees and work out what it would cost to live on my own.",
-   "If I can afford a studio in Da Lat, I’d like to spend four or five hours a day there painting."],
-  ["I hope to join a regular crew making music videos or bring a personal project to life with people I’ve worked with.",
-   "If the right opportunity comes up, I’d like to move into HR management and live independently.",
-   "I want to keep building a body of work, sell a painting occasionally and leave time for friends and myself."]
-];
+import timeline from '../data/timeline.json';
+const paths: Record<string,string>[] = [timeline.creative,timeline.hr,timeline.painting];
+const years = [2027,2028,2029,2030,2031].map(year => paths.map(path => {
+  const image = path['image'+year] || path.image;
+  return { text: path['text'+year], src: image ? import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + image.replace(/^\/+/, '') : '' };
+}));
 ---
 <div class="journey">
-  <p>My Odyssey Plans · Three possible futures</p>
+  <div class="origin">
+    <span class="start">{timeline.start}</span>
+    <div><h3>{timeline.heading}</h3>
+      <ul>{paths.map(path => <li>{path.title}</li>)}</ul>
+    </div>
+  </div>
   <div class="years" hidden>
     {years.map((_, i) => <button type="button" id={'year-' + i} aria-controls={'plan-' + i}>{2027 + i}</button>)}
   </div>
@@ -31,12 +24,13 @@ const years = [
       <div class="paths">
         {items.map((item, j) => (
           <div>
+            {item.src ? <div class="art custom"><img src={item.src} alt="" loading="lazy" decoding="async" /></div> :
             <div class:list={['art', ['studio','paper','paint'][j]]} aria-hidden="true">
               {pictures[j].map(file => <img src={root + file} alt="" loading="lazy" decoding="async" />)}
               {j === 1 && <b>HR</b>}
-            </div>
-            <h4>{paths[j]}</h4>
-            <p>{item}</p>
+            </div>}
+            <h4>{paths[j].title}</h4>
+            <p>{item.text}</p>
           </div>
         ))}
       </div>
@@ -78,7 +72,13 @@ const years = [
 </script>
 <style>
   .journey { display:grid; grid-template-columns:minmax(0,1fr); }
-  .journey > p { margin:0; font-size:clamp(1rem,1.5vw,1.4rem); letter-spacing:-.025em; line-height:1.1; }
+  .origin { display:flex; align-items:center; gap:1.6rem; margin:.6rem 0 1rem; }
+  .start { font-variant-numeric:tabular-nums; display:grid; justify-items:center; gap:.55rem; font-size:.95rem; }
+  .start::before { content:''; width:10px; height:10px; border:1px solid currentColor; border-radius:50%; box-shadow:inset 0 0 0 3px var(--page-bg); background:currentColor; }
+  .origin > div { border-left:1px solid var(--page-line); padding-left:1.5rem; }
+  .origin h3 { margin:0 0 .35rem; font-size:1.15rem; letter-spacing:-.025em; }
+  .origin ul { margin:0; padding:0; list-style:none; line-height:1.55; }
+  .art.custom img { inset:0; width:100%; height:100%; object-fit:cover; }
   .years:not([hidden]) { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin:1.2rem 0 1.5rem; border-bottom:1px solid var(--page-line); }
   .years::after { content:''; position:absolute; bottom:-1px; width:20%; height:2px; background:currentColor; transform:translateX(calc(100% * var(--step,0))); }
   button { font:inherit; font-size:clamp(1rem,2.3vw,2.6rem); letter-spacing:-.045em; color:inherit; background:none; border:0; padding:.55em 0; min-height:48px; cursor:pointer; opacity:.6; }

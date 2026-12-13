@@ -41,6 +41,62 @@ content:
         label: Contact note (optional)
         type: text
 
+  - name: timeline
+    label: Timeline
+    type: file
+    path: src/data/timeline.json
+    fields:
+      - { name: heading, label: Section label, type: string, required: true }
+      - { name: start, label: Starting year, type: string, required: true }
+      - name: creative
+        label: Creative production
+        type: object
+        fields:
+          - { name: title, label: Path title, type: string, required: true }
+          - { name: image, label: Default image for all years, type: image }
+          - { name: text2027, label: "2027 description", type: text }
+          - { name: image2027, label: "2027 image (optional override)", type: image }
+          - { name: text2028, label: "2028 description", type: text }
+          - { name: image2028, label: "2028 image (optional override)", type: image }
+          - { name: text2029, label: "2029 description", type: text }
+          - { name: image2029, label: "2029 image (optional override)", type: image }
+          - { name: text2030, label: "2030 description", type: text }
+          - { name: image2030, label: "2030 image (optional override)", type: image }
+          - { name: text2031, label: "2031 description", type: text }
+          - { name: image2031, label: "2031 image (optional override)", type: image }
+      - name: hr
+        label: HR & onboarding
+        type: object
+        fields:
+          - { name: title, label: Path title, type: string, required: true }
+          - { name: image, label: Default image for all years, type: image }
+          - { name: text2027, label: "2027 description", type: text }
+          - { name: image2027, label: "2027 image (optional override)", type: image }
+          - { name: text2028, label: "2028 description", type: text }
+          - { name: image2028, label: "2028 image (optional override)", type: image }
+          - { name: text2029, label: "2029 description", type: text }
+          - { name: image2029, label: "2029 image (optional override)", type: image }
+          - { name: text2030, label: "2030 description", type: text }
+          - { name: image2030, label: "2030 image (optional override)", type: image }
+          - { name: text2031, label: "2031 description", type: text }
+          - { name: image2031, label: "2031 image (optional override)", type: image }
+      - name: painting
+        label: Oil painting
+        type: object
+        fields:
+          - { name: title, label: Path title, type: string, required: true }
+          - { name: image, label: Default image for all years, type: image }
+          - { name: text2027, label: "2027 description", type: text }
+          - { name: image2027, label: "2027 image (optional override)", type: image }
+          - { name: text2028, label: "2028 description", type: text }
+          - { name: image2028, label: "2028 image (optional override)", type: image }
+          - { name: text2029, label: "2029 description", type: text }
+          - { name: image2029, label: "2029 image (optional override)", type: image }
+          - { name: text2030, label: "2030 description", type: text }
+          - { name: image2030, label: "2030 image (optional override)", type: image }
+          - { name: text2031, label: "2031 description", type: text }
+          - { name: image2031, label: "2031 image (optional override)", type: image }
+
   - name: projects
     label: Projects
     type: collection
