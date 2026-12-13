@@ -9,7 +9,7 @@ import infoContact from '../data/info-contact.json';
 import '../styles/page-transitions.css';
 
 const name = 'Bui Duc Huy';
-const email = infoContact.email.trim();
+
 const bio = infoContact.bio?.trim();
 const contactNote = infoContact.contactNote?.trim();
 const intro = '';
@@ -37,9 +37,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <header>
       <a href="#content">{name}</a>
       <nav aria-label="Main navigation">
-        <a href={base + '/info/'}>Info</a>
-        <a href="#contact" data-copy-email={email}>Contact</a>
-        <span id="copy-status" role="status"></span>
+        <a href="#artefacts">Artefact</a>
+        <a href="#info">Info</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#contact">Contact</a>
         <ThemeToggle />
       </nav>
     </header>
@@ -55,7 +56,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <img class="project-color" src={base + '/images/huy-portrait.webp'}
               alt="" aria-hidden="true" decoding="async" />
           </div>
-          <nav class="index" aria-labelledby="artefacts-heading">
+          <nav class="index" id="artefacts" tabindex="-1" aria-labelledby="artefacts-heading">
             <h2 id="artefacts-heading">Artefacts</h2>
             <ul>
               {projects.map((project) => (
@@ -67,12 +68,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               ))}
             </ul>
           </nav>
-          <section class="info" id="info">
-            <InfoEvidence>
-              <h2>Info</h2>
-              {bio && <p>{bio}</p>}
-            </InfoEvidence>
-          </section>
         </section>
         <section class="work" aria-label="Selected work" data-work>
           {(projects.length > 1 ? [true, false, true] : [false]).map((isCopy) => (
@@ -96,8 +91,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           ))}
         </section>
       </div>
+      <section class="info" id="info" tabindex="-1">
+        <InfoEvidence>
+          <h2>Info</h2>
+          {bio && <p>{bio}</p>}
+        </InfoEvidence>
+      </section>
+      <section class="timeline" id="timeline" tabindex="-1">
+        <h2>Timeline</h2>
+        <ol>
+          <li><span>Early years</span>Watercolour and acrylic painting</li>
+          <li><span>Now</span>Global Business at RMIT</li>
+          <li><span>Next</span>Production assistance in music, film and fashion</li>
+        </ol>
+      </section>
     </main>
-    <footer id="contact">
+    <footer id="contact" tabindex="-1">
       <div>
         <h2>Contact</h2>
         <ContactLinks name={name} />
@@ -108,7 +117,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <script src="../scripts/work-scroll.ts"></script>
     <script src="../scripts/home-motion.ts"></script>
     <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
-    <script src="../scripts/home-interaction.ts"></script>
+
     <script src="../scripts/liquid-blob.ts"></script>
   </body>
 </html>
@@ -153,12 +162,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       mask-image: radial-gradient(circle at center, black 55px, transparent 65px);
     }
   }
-  #copy-status {
-    position: absolute;
-    top: 3rem;
-    right: 4vw;
-    font-size: .85rem;
-  }
+
   #loader:not([hidden]) {
     position: fixed;
     inset: 0;
@@ -229,15 +233,33 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index li + li { margin-top: .3rem; }
   .artefact-count { font-variant-numeric: tabular-nums; }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
-  .info { margin-top: 1.5rem; }
+  header { position: sticky; top: 0; z-index: 4; background: var(--page-bg); }
+  header nav a { text-decoration: none; position: relative; }
+  header nav a::after {
+    content: ''; position: absolute; inset: auto 0 calc(50% - .85rem);
+    height: 1px; background: currentColor; transform: scaleX(0);
+    transform-origin: left; transition: transform .3s ease;
+  }
+  header nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+  :is(#content, #artefacts, #info, #timeline, #contact) { scroll-margin-top: var(--nav-offset, 5rem); }
+  .overview { padding-bottom: 0; }
+  .hero { padding-bottom: 2.5rem; }
+  .timeline { border-top: 1px solid var(--page-line); min-height: 58svh; }
+  .info, .timeline { padding-block: clamp(2rem, 5vw, 5rem); }
+  .timeline h2, .info h2, footer h2 { margin: 0 0 1.5rem; font-size: 1rem; }
+  .timeline ol { margin: 0; padding: 0; list-style: none; }
+  .timeline li { display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding: 1em 0; }
+  .timeline li + li { border-top: 1px solid var(--page-line); }
+  .timeline span { font-size: .875rem; letter-spacing: 0; }
+  .info p, .timeline li { font-size: clamp(1.125rem, 1.85vw, 2rem); line-height: 1.38; letter-spacing: -.025em; }
   .work { min-width: 0; }
   .work-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
   .work-group[data-work-copy] { display: none; }
   @media (min-width: 761px) {
     .work[data-looping] {
       position: sticky;
-      top: 1rem;
-      max-height: min(calc(100dvh - 5rem), var(--work-cycle, 100dvh));
+      top: var(--nav-offset, 5rem);
+      max-height: min(calc(100dvh - 6.25rem), var(--work-cycle, 100dvh));
       overflow-y: auto;
       overscroll-behavior-y: contain;
       overflow-anchor: none;
@@ -263,22 +285,29 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .cover span { min-width: 0; overflow-wrap: anywhere; font-size: clamp(.95rem, 1.5vw, 1.5rem); letter-spacing: -.045em; }
   .cover:has(img) { padding: 0; }
   .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .info, footer { border-top: 1px solid var(--page-line); padding-block: 1.5rem; }
+  .info, footer { border-top: 1px solid var(--page-line); }
   .info p, footer p {
-    max-width: 65ch;
+
     margin: 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
-  footer { gap: .75rem 1rem; padding-block: 1rem; font-size: .875rem; }
+  footer { min-height: 50svh; align-content: space-between; padding-block: clamp(2rem, 5vw, 5rem) 1rem; }
+  footer > div { width: 100%; font-size: clamp(1rem, 1.6vw, 1.65rem); }
   footer > div { min-width: 0; }
-  footer h2 { margin-bottom: .3rem; font-size: .875rem; }
+
   footer p { margin-top: .35rem; }
   @media (max-width: 760px) {
     .overview { grid-template-columns: 1fr; padding-block: 2rem; }
     h1 { font-size: clamp(2.4rem, 11vw, 5rem); }
     header { align-items: center; gap: .5rem 1rem; }
-    header nav { gap: .85rem; }
+    header nav { gap: .85rem; margin-left: auto; }
+    .timeline li { grid-template-columns: 30% 1fr; }
+    .hero { padding-bottom: 0; }
+    @media (max-width: 510px) {
+      header { gap: 0; padding-block: 0; }
+      header nav { width: 100%; justify-content: space-between; gap: .25rem; }
+    }
     header a, .index a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; }
     .index { margin-top: 1.5rem; }
     .index li + li { margin-top: 0; }

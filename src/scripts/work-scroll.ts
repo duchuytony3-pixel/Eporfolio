@@ -9,18 +9,24 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
   let lastFrame = 0;
   let position = 0;
   let target = 0;
+  let velocity = 0;
 
   const stopEasing = () => {
     cancelAnimationFrame(frame);
-    frame = lastFrame = 0;
+    frame = lastFrame = velocity = 0;
   };
 
   const easeWheel = (now: number) => {
     const elapsed = lastFrame ? Math.min(now - lastFrame, 34) : 16;
     lastFrame = now;
     const remaining = target - position;
-    const settled = Math.abs(remaining) <= 0.35;
-    position += settled ? remaining : remaining * (1 - Math.exp(-elapsed / 82));
+    // Critically damped spring, integrated over real frame time.
+    const rate = 1 / 69;
+    const decay = Math.exp(-elapsed * rate);
+    const impulse = velocity - rate * remaining;
+    const settled = Math.abs(remaining) < .25 && Math.abs(velocity) < .005;
+    position = settled ? target : target + (impulse * elapsed - remaining) * decay;
+    velocity = settled ? 0 : (velocity - rate * impulse * elapsed) * decay;
 
     // Recenter on the matching card in the next copy before an edge can clip the motion.
     const shift = Math.floor(position / cycle - 0.5) * cycle;
@@ -78,6 +84,10 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
     const viewportHeight = work.clientHeight;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight : 1;
     const limit = viewportHeight * 1.5;
+    if (velocity * event.deltaY < 0) {
+      target = position;
+      velocity = 0;
+    }
     const movement = target - position + event.deltaY * unit;
     target = position + Math.max(-limit, Math.min(movement, limit));
 
