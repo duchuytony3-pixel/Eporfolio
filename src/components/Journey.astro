@@ -7,65 +7,69 @@ function safe(value?: string) {
 }
 ---
 <div class="journey">
-  <div class="years" role="group" aria-label="Year">
-    {[data.start,...years].map((year,i) => <button type="button" aria-pressed={i===0}>{year}</button>)}
+  <div class="picker">
+    <select aria-label={data.heading} id="path-picker">
+      <option value="" disabled selected>{data.heading}</option>
+      {paths.map((path,i) => <option value={i}>{path.title}</option>)}
+    </select>
   </div>
-  <h3>{data.heading}</h3>
-  <div class="options" role="group" aria-label="Proposed path">
-    {paths.map(path => <button type="button" aria-pressed="false">{path.title}</button>)}
-  </div>
-  <div class="result" aria-live="polite" aria-atomic="true">
-    {paths.map(path => years.map(year => {
-      const url = safe(path['link'+year]) || safe(path.url);
-      return <div hidden>
-        <p>{path['text'+year]}</p>
-        {url && <a href={url} target="_blank" rel="noopener noreferrer">{data.linkLabel || 'Odyssey Plans'} ↗</a>}
+  {paths.map((path,i) => (
+    <section hidden class="track" id={'journey-'+i} aria-label={path.title}>
+      <div class="years" role="group" aria-label={path.title + ' timeline'}>
+        {[data.start,...years].map((year,j) => (
+          <button type="button" aria-pressed={j===1} aria-controls={'step-'+i+'-'+j}>{year}</button>
+        ))}
       </div>
-    }))}
-  </div>
+      <div class="result" aria-live="polite" aria-atomic="true">
+        {[data.start,...years].map((year,j) => {
+          const url = safe(path['link'+year]) || safe(path.url);
+          return <div id={'step-'+i+'-'+j} hidden={j!==1}>
+            <p>{j===0 ? data.heading + ' · ' + path.title : path['text'+year]}</p>
+            {url && <a href={url} target="_blank" rel="noopener noreferrer">{data.linkLabel || 'Odyssey Plans'} ↗</a>}
+          </div>
+        })}
+      </div>
+    </section>
+  ))}
 </div>
 <script>
-  const buttons = (selector:string) => Array.from(document.querySelectorAll<HTMLButtonElement>('.journey '+selector+' button'));
-  const dates = buttons('.years');
-  const paths = buttons('.options');
-  const cards = document.querySelectorAll<HTMLElement>('.journey .result > div');
-  let path = 0, year = 0;
-  function show() {
-    dates.forEach((b,i)=>b.setAttribute('aria-pressed',String(year===i)));
-    paths.forEach((b,i)=>b.setAttribute('aria-pressed',String(year>0 && path===i)));
-    cards.forEach((card,i)=>card.hidden=year===0 || i!==path*(dates.length-1)+year-1);
+  const picker = document.querySelector<HTMLSelectElement>('#path-picker')!;
+  const tracks = document.querySelectorAll<HTMLElement>('.journey .track');
+  function selectPath() {
+    tracks.forEach((track,i) => { track.hidden = picker.value !== String(i); });
   }
-  dates.forEach((b,i)=>b.onclick=()=>{year=i;show()});
-  paths.forEach((b,i)=>b.onclick=()=>{path=i;year ||= 1;show()});
+  picker.addEventListener('change', selectPath);
+  window.addEventListener('pageshow', selectPath);
+  selectPath();
+  tracks.forEach(track => {
+    const buttons = track.querySelectorAll('button');
+    const panels = track.querySelectorAll<HTMLElement>('.result > div');
+    buttons.forEach((button,index) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((b,j) => b.setAttribute('aria-pressed',String(j===index)));
+        panels.forEach((panel,j) => { panel.hidden = j!==index; });
+      });
+    });
+  });
 </script>
 <style>
-  .journey { display:grid; grid-template-columns:minmax(14rem,32%) 1fr; align-items:start; }
-  .years { grid-column:1/-1; display:flex; justify-content:space-between; position:relative; margin-bottom:2rem; }
-  .years::before { content:''; position:absolute; top:10px; left:4%; right:4%; height:1px; background:var(--page-line); }
-  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; min-height:44px; }
-  .years button { position:relative; display:flex; flex-direction:column; align-items:center; width:9%; font-size:clamp(.8rem,1.5vw,1.2rem); font-variant-numeric:tabular-nums; }
-  .years button::before { content:''; display:block; width:9px; height:9px; margin:5px auto 10px; border-radius:50%; background:var(--page-bg); border:1px solid currentColor; box-shadow:0 0 0 4px var(--page-bg); }
-  .years button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.35); }
+  [hidden] { display:none; }
+  .picker { position:relative; width:fit-content; max-width:100%; }
+  .picker::after { content:''; position:absolute; right:.4rem; top:42%; width:.45rem; height:.45rem; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none; }
+  select { appearance:none; font:inherit; font-weight:600; font-size:1.05rem; letter-spacing:-.025em; cursor:pointer; background:var(--page-bg); color:inherit; border:0; border-bottom:1px solid var(--page-line); border-radius:0; max-width:100%; min-height:44px; padding:0 2rem 0 0; }
+  select:hover { border-color:currentColor; }
+  .years { display:flex; justify-content:space-between; margin:2rem 0 1.5rem; position:relative; }
+  .years::before { content:''; position:absolute; top:10px; left:6%; right:6%; height:1px; background:var(--page-line); }
+  button { display:flex; flex-direction:column; align-items:center; position:relative; width:12%; min-height:48px; cursor:pointer; padding:0; border:0; font:inherit; font-size:clamp(.82rem,1.4vw,1.15rem); color:inherit; background:none; font-variant-numeric:tabular-nums; }
+  button::before { content:''; box-sizing:border-box; width:11px; height:11px; margin:5px auto 10px; border-radius:50%; background:var(--page-bg); border:1px solid currentColor; box-shadow:0 0 0 4px var(--page-bg); }
+  button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.3); }
   button[aria-pressed=true] { font-weight:700; }
-  h3 { margin:0 0 .6rem; font-size:1rem; }
-  .options { grid-column:1; display:grid; justify-items:start; }
-  .options button { min-height:38px; font-size:.94rem; text-align:left; text-underline-offset:.3em; }
-  .options button:is(:hover,[aria-pressed=true]) { text-decoration:underline; }
-  .result { grid-column:2; grid-row:2/4; align-self:stretch; padding-left:4vw; border-left:1px solid var(--page-line); display:grid; align-items:center; }
-  p { margin:0 0 1rem; font-size:clamp(1.2rem,2vw,2rem); line-height:1.28; letter-spacing:-.035em; max-width:38ch; }
+  .result { min-height:8rem; }
+  p { margin:0 0 .8rem; font-size:clamp(1.15rem,1.85vw,1.7rem); line-height:1.35; letter-spacing:-.03em; max-width:40ch; }
   a { color:inherit; font-size:.825rem; text-underline-offset:.25em; }
-  @media(max-width:700px){
-    .journey { display:block; }
-    .years button { width:14%; min-height:48px; }
-    .years::before { top:10px; left:7%; right:7%; }
-    .years { margin-bottom:1.4rem; }
-    .options { display:flex; gap:.7rem; }
-    .options button { flex:1; min-height:44px; font-size:.875rem; }
-    .result { margin-top:1rem; padding:1rem 0 0; border:0; min-height:9rem; align-items:start; }
-  }
-  @media(prefers-reduced-motion:no-preference){
-    .result > div:not([hidden]) { animation:enter .42s ease-out; }
-    .years button::before { transition:transform .25s, background .25s; }
-    @keyframes enter { from { opacity:0; transform:translateY(7px); } }
+  @media(prefers-reduced-motion:no-preference) {
+    .track:not([hidden]), .result > div:not([hidden]) { animation:enter .38s ease-out; }
+    button::before { transition:transform .25s,background .25s; }
+    @keyframes enter { from { opacity:0; transform:translateY(6px); } }
   }
 </style>
