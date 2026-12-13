@@ -1,4 +1,6 @@
 ---
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + '/images/odyssey/';
+const pictures = [['mic.webp','light.png'],['backing.webp','paper.png'],['painting.png']];
 const paths = ['Creative production', 'HR & onboarding', 'Oil painting'];
 const years = [
   ["After graduation, I’ll ask friends working on music projects if I can help on set and start rebuilding my portfolio.",
@@ -19,7 +21,7 @@ const years = [
 ];
 ---
 <div class="journey">
-  <p>Three possible paths</p>
+  <p>My Odyssey Plans · Three possible futures</p>
   <div class="years" hidden>
     {years.map((_, i) => <button type="button" id={'year-' + i} aria-controls={'plan-' + i}>{2027 + i}</button>)}
   </div>
@@ -28,7 +30,14 @@ const years = [
       <h3>{2027 + i}</h3>
       <div class="paths">
         {items.map((item, j) => (
-          <div><h4>{paths[j]}</h4><p>{item}</p></div>
+          <div>
+            <div class:list={['art', ['studio','paper','paint'][j]]} aria-hidden="true">
+              {pictures[j].map(file => <img src={root + file} alt="" loading="lazy" decoding="async" />)}
+              {j === 1 && <b>HR</b>}
+            </div>
+            <h4>{paths[j]}</h4>
+            <p>{item}</p>
+          </div>
         ))}
       </div>
     </div>
@@ -69,8 +78,8 @@ const years = [
 </script>
 <style>
   .journey { display:grid; grid-template-columns:minmax(0,1fr); }
-  .journey > p { margin:0; font-size:clamp(2rem,4.6vw,5rem); letter-spacing:-.065em; line-height:1.1; }
-  .years:not([hidden]) { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin:clamp(1.4rem,4vw,4rem) 0 2rem; border-bottom:1px solid var(--page-line); }
+  .journey > p { margin:0; font-size:clamp(1rem,1.5vw,1.4rem); letter-spacing:-.025em; line-height:1.1; }
+  .years:not([hidden]) { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin:1.2rem 0 1.5rem; border-bottom:1px solid var(--page-line); }
   .years::after { content:''; position:absolute; bottom:-1px; width:20%; height:2px; background:currentColor; transform:translateX(calc(100% * var(--step,0))); }
   button { font:inherit; font-size:clamp(1rem,2.3vw,2.6rem); letter-spacing:-.045em; color:inherit; background:none; border:0; padding:.55em 0; min-height:48px; cursor:pointer; opacity:.6; }
   button:is([aria-selected=true],:hover,:focus-visible) { opacity:1; }
@@ -79,10 +88,21 @@ const years = [
   .plan[role] h3 { display:none; }
   .plan[aria-hidden=true] { visibility:hidden; opacity:0; pointer-events:none; }
   .paths { display:grid; grid-template-columns:repeat(3,1fr); gap:4vw; }
+  .art { height:clamp(9rem,14vw,14rem); position:relative; margin-bottom:1.35rem; overflow:hidden; background:#eeeae0; isolation:isolate; }
+  .art img { position:absolute; height:88%; width:100%; object-fit:contain; top:6%; }
+  .studio { background:radial-gradient(ellipse at 40% 40%,#444,#101010 75%); }
+  .studio img:first-child { top:16%; height:100%; left:-11%; }
+  .studio img+img { height:78%; top:3%; left:17%; }
+  .paper { background:#dedbd3; display:grid; place-items:center; }
+  .paper img { left:0; }
+  .paper img+img { height:65%; top:17.5%; }
+  .paper b { z-index:1; font: bold clamp(3rem,5vw,5rem)/1 Georgia,serif; color:#191919; transform:rotate(6deg); }
+  .paint img { left:0; }
   h4 { font-size:clamp(1.25rem,2vw,2rem); margin:0 0 .6em; line-height:1.15; letter-spacing:-.045em; }
-  .paths p { margin:0; font-size:clamp(1rem,1.35vw,1.35rem); line-height:1.5; }
+  .paths p { margin:0; font-size:clamp(1rem,1.2vw,1.15rem); line-height:1.5; }
   @media(max-width:760px) {
-    .paths { grid-template-columns:1fr; gap:1.5rem; }
+    .paths { grid-template-columns:1fr; gap:1.8rem; }
+    .art { height:clamp(10rem,45vw,14rem); margin-bottom:1rem; }
     h4 { margin-bottom:.35em; }
   }
   @media(prefers-reduced-motion:no-preference) {
