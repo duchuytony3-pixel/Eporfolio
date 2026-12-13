@@ -75,7 +75,6 @@ const bullets = sections ?? [];
       </section>
       {(projectPhotos.length > 0 || bullets.some((bullet) => bullet.gallery?.length)) && (
         <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery hidden={!projectPhotos.length}>
-          <button class="gallery-control" type="button" data-gallery-control hidden>Pause auto-scroll</button>
           <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport>
             <div class="gallery-track" data-gallery-track>
               <ProjectGallerySet photos={projectPhotos} />
@@ -138,24 +137,10 @@ const bullets = sections ?? [];
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery[hidden] { display: none; }
-  .gallery-control {
-    justify-self: end;
-    margin-block-end: .7rem;
-    min-height: 24px;
-    padding: .15rem .5rem;
-    border: 1px solid var(--page-line);
-    border-radius: 100px;
-    background: var(--page-bg);
-    color: inherit;
-    font: inherit;
-    font-size: .675rem;
-    cursor: pointer;
-  }
-  .gallery-viewport:focus-visible, .story:focus-visible, .gallery-control:focus-visible {
+  .gallery-viewport:focus-visible, .story:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
-  .gallery-viewport[data-looping] { overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html[data-project-entering]) .story {
       animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 650ms both;
@@ -179,30 +164,16 @@ const bullets = sections ?? [];
     }
   }
   @media (min-width: 48rem) {
-    .story { font-size: .75rem; }
-    body {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      box-sizing: border-box;
-      height: 100dvh;
-    }
+    .story { padding-inline-end: clamp(1.25rem, 2vw, 2rem); }
     .project {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      grid-template-rows: minmax(0, 1fr);
-      align-items: stretch;
-      min-height: 0;
       gap: 0;
       padding: 2rem 0 1rem;
     }
-    .story, .gallery-viewport {
-      min-height: 0;
+    .gallery-viewport {
+      max-height: min(72dvh, 46rem);
       overflow-y: auto;
       scrollbar-width: thin;
-      overscroll-behavior-y: contain;
     }
-    .story { padding: .15rem clamp(1.25rem, 2vw, 2rem) 2rem .15rem; }
-    .gallery { grid-template-rows: auto minmax(0, 1fr); }
-    .gallery-viewport { grid-row: 2; }
   }
 </style>
-
