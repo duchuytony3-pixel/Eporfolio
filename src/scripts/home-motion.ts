@@ -46,7 +46,8 @@ if (!reducedMotion.matches) {
   }
 
   gsap.utils.toArray<HTMLElement>('.work article').forEach((article) => {
-    if (article.getBoundingClientRect().top < window.innerHeight) return;
+    if (window.matchMedia('(min-width: 761px)').matches || article.closest('[data-work-copy]') ||
+        article.getBoundingClientRect().top < window.innerHeight) return;
     gsap.from(article, {
       y: 20,
       opacity: 0,

@@ -67,31 +67,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               ))}
             </ul>
           </nav>
+          <section class="info" id="info">
+            <InfoEvidence>
+              <h2>Info</h2>
+              {bio && <p>{bio}</p>}
+            </InfoEvidence>
+          </section>
         </section>
-        <section class="work" aria-label="Selected work">
-          {projects.map((project) => (
-            <article id={project.id}>
-              <a class="cover" href={base + '/work/' + project.id + '/'} aria-label={'Open ' + project.data.title}>
-                {project.data.image
-                  ? <>
-                      <img class="project-image"
-                        src={base + project.data.image} alt={project.data.alt ?? ''}
-                        decoding="async" loading={project === projects[0] ? 'eager' : 'lazy'} />
-                      <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" decoding="async" />
-                    </>
-                  : <span aria-hidden="true">{project.data.title}</span>}
-              </a>
-              <h2><a href={base + '/work/' + project.id + '/'}>{project.data.title}</a></h2>
-            </article>
+        <section class="work" aria-label="Selected work" data-work>
+          {(projects.length > 1 ? [true, false, true] : [false]).map((isCopy) => (
+            <div class="work-group" data-work-copy={isCopy ? '' : undefined} aria-hidden={isCopy ? 'true' : undefined}>
+                {projects.map((project) => (
+                  <article id={isCopy ? undefined : project.id}>
+                    <a class="cover" tabindex={isCopy ? -1 : undefined} href={base + '/work/' + project.id + '/'} aria-label={'Open ' + project.data.title}>
+                      {project.data.image
+                        ? <>
+                            <img class="project-image"
+                              src={base + project.data.image} alt={project.data.alt ?? ''}
+                              decoding="async" loading={!isCopy && project === projects[0] ? 'eager' : 'lazy'} />
+                            <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" decoding="async" />
+                          </>
+                        : <span aria-hidden="true">{project.data.title}</span>}
+                    </a>
+                    <h2><a tabindex={isCopy ? -1 : undefined} href={base + '/work/' + project.id + '/'}>{project.data.title}</a></h2>
+                  </article>
+                ))}
+            </div>
           ))}
         </section>
       </div>
-      <section class="info" id="info">
-        <InfoEvidence>
-          <h2>Info</h2>
-          {bio && <p>{bio}</p>}
-        </InfoEvidence>
-      </section>
     </main>
     <footer id="contact">
       <div>
@@ -101,6 +105,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
       <small>© {year} {name}</small>
     </footer>
+    <script src="../scripts/work-scroll.ts"></script>
     <script src="../scripts/home-motion.ts"></script>
     <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
     <script src="../scripts/home-interaction.ts"></script>
@@ -224,7 +229,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index li + li { margin-top: .3rem; }
   .artefact-count { font-variant-numeric: tabular-nums; }
   .index h2, .info h2, footer h2 { margin: 0 0 .4rem; font-size: 1rem; }
-  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
+  .info { margin-top: 1.5rem; }
+  .work { min-width: 0; }
+  .work-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.35rem; }
+  .work-group[data-work-copy] { display: none; }
+  @media (min-width: 761px) {
+    .work[data-looping] {
+      position: sticky;
+      top: 1rem;
+      max-height: min(calc(100dvh - 5rem), var(--work-cycle, 100dvh));
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      overflow-anchor: none;
+      scrollbar-width: none;
+    }
+    .work[data-looping] .work-group { padding-bottom: 2.35rem; }
+    .work[data-looping] [data-work-copy] { display: grid; }
+    .work[data-looping]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  }
   article { justify-self: end; width: 50%; scroll-margin-top: 1rem; }
   article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); overflow-wrap: anywhere; }
   .cover {

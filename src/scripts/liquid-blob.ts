@@ -389,7 +389,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   resize();
   document.fonts.ready.then(() => { resize(); wake(); });
   photos.forEach((photo) => photo.parentElement?.classList.add('webgl-ready'));
-  window.addEventListener('scroll', () => { if (!canvas.hidden) wake(); }, { passive: true });
+  window.addEventListener('scroll', () => { if (!canvas.hidden) wake(); }, { capture: true, passive: true });
   window.addEventListener('resize', () => { resize(); wake(); });
   document.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || !motion.matches || document.hidden) return;
