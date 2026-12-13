@@ -52,6 +52,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     brushSamples: { value: brushSamples },
     brushBounds: { value: brushBounds },
     viewport: { value: [innerWidth, innerHeight] },
+    photoClip: { value: [-1, -1, -1, -1] },
     photoBounds: { value: [-1, -1, -1, -1] },
     photoTexture: { value: new Texture(gl) },
     photoAspect: { value: 1 },
@@ -80,6 +81,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform vec4 brushSamples[${brushPoints}];
       uniform vec4 brushBounds;
       uniform vec2 viewport;
+      uniform vec4 photoClip;
       uniform vec4 photoBounds;
       uniform sampler2D photoTexture;
       uniform float photoAspect;
@@ -114,8 +116,8 @@ function startBlob(canvas: HTMLCanvasElement) {
       void main() {
         vec2 pixel = vec2(vUv.x, 1.0 - vUv.y) * viewport;
         if (any(lessThan(pixel, brushBounds.xy)) || any(greaterThan(pixel, brushBounds.zw))) discard;
-        bool inPhoto = all(greaterThanEqual(pixel, photoBounds.xy)) &&
-          all(lessThanEqual(pixel, photoBounds.zw));
+        bool inPhoto = all(greaterThanEqual(pixel, photoClip.xy)) &&
+          all(lessThanEqual(pixel, photoClip.zw));
         bool inTitle = all(greaterThanEqual(pixel, titleBounds.xy)) &&
           all(lessThanEqual(pixel, titleBounds.zw));
         if (darkMode > .5 && !inPhoto && !inTitle) discard;
@@ -287,29 +289,43 @@ function startBlob(canvas: HTMLCanvasElement) {
     }
   }
 
+  const reel = document.querySelector<HTMLElement>('[data-work]');
+  const reelPhotos = new Set(photos.filter(photo => reel?.contains(photo)));
+
   function updatePhotoMask() {
+    // The fixed canvas must respect the reel's overflow clip, including loop copies.
+    uniforms.photoClip.value = [-1, -1, -1, -1];
+    const clip = reel?.getBoundingClientRect();
     uniforms.photoBounds.value = [-1, -1, -1, -1];
-    let selected: { photo: HTMLImageElement; box: DOMRect } | undefined;
+    let selected: { photo: HTMLImageElement; box: DOMRect; visible: number[] } | undefined;
     let closest = Infinity;
     for (const photo of photos) {
       if (!photo.naturalWidth) continue;
+      const bounds = reelPhotos.has(photo) ? clip : undefined;
+      if (bounds && (bounds.bottom <= 0 || bounds.top >= innerHeight)) continue;
       const box = photo.parentElement!.getBoundingClientRect();
+      const left = Math.max(0, box.left, bounds?.left ?? 0);
+      const top = Math.max(0, box.top, bounds?.top ?? 0);
+      const right = Math.min(innerWidth, box.right, bounds?.right ?? innerWidth);
+      const bottom = Math.min(innerHeight, box.bottom, bounds?.bottom ?? innerHeight);
+      if (left >= right || top >= bottom) continue;
       for (let index = 0; index < brushPath.length; index += 4) {
         const x = brushPath[index];
         const y = brushPath[index + 1];
-        const dx = Math.max(box.left - x, x - box.right, 0);
-        const dy = Math.max(box.top - y, y - box.bottom, 0);
+        const dx = Math.max(left - x, x - right, 0);
+        const dy = Math.max(top - y, y - bottom, 0);
         const distance = Math.hypot(dx, dy);
         // Prefer the image closest to the head when the trail spans two covers.
         const score = distance + index * .5;
         if (distance < 100 * brushScale && score < closest) {
           closest = score;
-          selected = { photo, box };
+          selected = { photo, box, visible: [left, top, right, bottom] };
         }
       }
     }
     if (!selected) return;
     const { photo, box } = selected;
+    uniforms.photoClip.value = selected.visible;
     uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
     uniforms.photoTexture.value = textures.get(photo)!;
     uniforms.photoAspect.value = photo.naturalWidth / photo.naturalHeight;
