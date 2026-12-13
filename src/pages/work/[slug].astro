@@ -142,6 +142,7 @@ const bullets = sections ?? [];
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery[hidden] { display: none; }
+  .gallery-viewport[data-looping] { overflow: hidden; }
   .gallery-viewport:focus-visible, .story:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
