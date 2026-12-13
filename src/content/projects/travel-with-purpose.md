@@ -136,8 +136,12 @@ sections:
       else. On a production team, I can apply that by following up on handoffs
       before they affect the schedule.
     gallery:
-      - image: /images/a246abdb98205cc3e82fed4a2bd8142c (1).jpg
-        alt: Hands sketching a wireframe in a notebook beside a keyboard
+      - image: /images/download (9).png
+        caption: Online tutoring app interface
+      - image: /images/download (10).png
+        caption: Student - lecturer matchmaking
+      - image: /images/download (11).png
+        caption: Divergent thinking map
   - title: Business Decision Making
     description: >-
       Comparing Project Options in Excel
