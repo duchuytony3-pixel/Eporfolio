@@ -1,116 +1,71 @@
 ---
-const root = import.meta.env.BASE_URL.replace(/\/$/, '') + '/images/odyssey/';
-const pictures = [['mic.webp','light.png'],['backing.webp','paper.png'],['painting.png']];
-import timeline from '../data/timeline.json';
-const paths: Record<string,string>[] = [timeline.creative,timeline.hr,timeline.painting];
-const years = [2027,2028,2029,2030,2031].map(year => paths.map(path => {
-  const image = path['image'+year] || path.image;
-  return { text: path['text'+year], src: image ? import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + image.replace(/^\/+/, '') : '' };
-}));
+import data from '../data/timeline.json';
+const paths: Record<string,string>[] = [data.hr,data.creative,data.painting];
+const years = [2027,2028,2029,2030,2031];
+function safe(value?: string) {
+  try { const url = new URL(value || ''); if (url.protocol === 'https:') return url.href; } catch {}
+}
 ---
 <div class="journey">
-  <div class="origin">
-    <span class="start">{timeline.start}</span>
-    <div><h3>{timeline.heading}</h3>
-      <ul>{paths.map(path => <li>{path.title}</li>)}</ul>
-    </div>
+  <div class="years" role="group" aria-label="Year">
+    {[data.start,...years].map((year,i) => <button type="button" aria-pressed={i===0}>{year}</button>)}
   </div>
-  <div class="years" hidden>
-    {years.map((_, i) => <button type="button" id={'year-' + i} aria-controls={'plan-' + i}>{2027 + i}</button>)}
+  <h3>{data.heading}</h3>
+  <div class="options" role="group" aria-label="Proposed path">
+    {paths.map(path => <button type="button" aria-pressed="false">{path.title}</button>)}
   </div>
-  {years.map((items, i) => (
-    <div class="plan" id={'plan-' + i}>
-      <h3>{2027 + i}</h3>
-      <div class="paths">
-        {items.map((item, j) => (
-          <div>
-            {item.src ? <div class="art custom"><img src={item.src} alt="" loading="lazy" decoding="async" /></div> :
-            <div class:list={['art', ['studio','paper','paint'][j]]} aria-hidden="true">
-              {pictures[j].map(file => <img src={root + file} alt="" loading="lazy" decoding="async" />)}
-              {j === 1 && <b>HR</b>}
-            </div>}
-            <h4>{paths[j].title}</h4>
-            <p>{item.text}</p>
-          </div>
-        ))}
+  <div class="result" aria-live="polite" aria-atomic="true">
+    {paths.map(path => years.map(year => {
+      const url = safe(path['link'+year]) || safe(path.url);
+      return <div hidden>
+        <p>{path['text'+year]}</p>
+        {url && <a href={url} target="_blank" rel="noopener noreferrer">{data.linkLabel || 'Odyssey Plans'} ↗</a>}
       </div>
-    </div>
-  ))}
+    }))}
+  </div>
 </div>
 <script>
-  const row = document.querySelector<HTMLElement>('.journey .years')!;
-  const buttons = [...row.querySelectorAll('button')];
-  const plans = [...document.querySelectorAll<HTMLElement>('.journey .plan')];
-  row.setAttribute('role','tablist');
-  row.setAttribute('aria-label','Year');
-  row.hidden = false;
-  function choose(index: number, focus = true) {
-    buttons.forEach((button, i) => {
-      const active = i === index;
-      button.tabIndex = active ? 0 : -1;
-      button.setAttribute('aria-selected', String(active));
-      plans[i].setAttribute('aria-hidden', String(!active));
-      plans[i].tabIndex = active ? 0 : -1;
-    });
-    row.style.setProperty('--step', String(index));
-    if (focus) buttons[index].focus({preventScroll:true});
+  const buttons = (selector:string) => Array.from(document.querySelectorAll<HTMLButtonElement>('.journey '+selector+' button'));
+  const dates = buttons('.years');
+  const paths = buttons('.options');
+  const cards = document.querySelectorAll<HTMLElement>('.journey .result > div');
+  let path = 0, year = 0;
+  function show() {
+    dates.forEach((b,i)=>b.setAttribute('aria-pressed',String(year===i)));
+    paths.forEach((b,i)=>b.setAttribute('aria-pressed',String(year>0 && path===i)));
+    cards.forEach((card,i)=>card.hidden=year===0 || i!==path*(dates.length-1)+year-1);
   }
-  buttons.forEach((button, i) => {
-    button.setAttribute('role','tab');
-    plans[i].setAttribute('role','tabpanel');
-    plans[i].setAttribute('aria-labelledby', button.id);
-    button.addEventListener('click', () => choose(i));
-    button.addEventListener('keydown', e => {
-      const n = buttons.length;
-      const next = ({ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1} as Record<string,number>)[e.key];
-      if (typeof next !== 'number') return;
-      e.preventDefault();
-      choose(next);
-    });
-  });
-  choose(0,false);
+  dates.forEach((b,i)=>b.onclick=()=>{year=i;show()});
+  paths.forEach((b,i)=>b.onclick=()=>{path=i;year ||= 1;show()});
 </script>
 <style>
-  .journey { display:grid; grid-template-columns:minmax(0,1fr); }
-  .origin { display:flex; align-items:center; gap:1.6rem; margin:.6rem 0 1rem; }
-  .start { font-variant-numeric:tabular-nums; display:grid; justify-items:center; gap:.55rem; font-size:.95rem; }
-  .start::before { content:''; width:10px; height:10px; border:1px solid currentColor; border-radius:50%; box-shadow:inset 0 0 0 3px var(--page-bg); background:currentColor; }
-  .origin > div { border-left:1px solid var(--page-line); padding-left:1.5rem; }
-  .origin h3 { margin:0 0 .35rem; font-size:1.15rem; letter-spacing:-.025em; }
-  .origin ul { margin:0; padding:0; list-style:none; line-height:1.55; }
-  .art.custom img { inset:0; width:100%; height:100%; object-fit:cover; }
-  .years:not([hidden]) { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin:1.2rem 0 1.5rem; border-bottom:1px solid var(--page-line); }
-  .years::after { content:''; position:absolute; bottom:-1px; width:20%; height:2px; background:currentColor; transform:translateX(calc(100% * var(--step,0))); }
-  button { font:inherit; font-size:clamp(1rem,2.3vw,2.6rem); letter-spacing:-.045em; color:inherit; background:none; border:0; padding:.55em 0; min-height:48px; cursor:pointer; opacity:.6; }
-  button:is([aria-selected=true],:hover,:focus-visible) { opacity:1; }
-  button[aria-selected=true] { font-weight:bold; }
-  .plan[role] { grid-area:3/1; }
-  .plan[role] h3 { display:none; }
-  .plan[aria-hidden=true] { visibility:hidden; opacity:0; pointer-events:none; }
-  .paths { display:grid; grid-template-columns:repeat(3,1fr); gap:4vw; }
-  .art { height:clamp(9rem,14vw,14rem); position:relative; margin-bottom:1.35rem; overflow:hidden; background:#eeeae0; isolation:isolate; }
-  .art img { position:absolute; height:88%; width:100%; object-fit:contain; top:6%; }
-  .studio { background:radial-gradient(ellipse at 40% 40%,#444,#101010 75%); }
-  .studio img:first-child { top:16%; height:100%; left:-11%; }
-  .studio img+img { height:78%; top:3%; left:17%; }
-  .paper { background:#dedbd3; display:grid; place-items:center; }
-  .paper img { left:0; }
-  .paper img+img { height:65%; top:17.5%; }
-  .paper b { z-index:1; font: bold clamp(3rem,5vw,5rem)/1 Georgia,serif; color:#191919; transform:rotate(6deg); }
-  .paint img { left:0; }
-  h4 { font-size:clamp(1.25rem,2vw,2rem); margin:0 0 .6em; line-height:1.15; letter-spacing:-.045em; }
-  .paths p { margin:0; font-size:clamp(1rem,1.2vw,1.15rem); line-height:1.5; }
-  @media(max-width:760px) {
-    .paths { grid-template-columns:1fr; gap:1.8rem; }
-    .art { height:clamp(10rem,45vw,14rem); margin-bottom:1rem; }
-    h4 { margin-bottom:.35em; }
+  .journey { display:grid; grid-template-columns:minmax(14rem,32%) 1fr; align-items:start; }
+  .years { grid-column:1/-1; display:flex; justify-content:space-between; position:relative; margin-bottom:2rem; }
+  .years::before { content:''; position:absolute; top:10px; left:4%; right:4%; height:1px; background:var(--page-line); }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; min-height:44px; }
+  .years button { position:relative; display:flex; flex-direction:column; align-items:center; width:9%; font-size:clamp(.8rem,1.5vw,1.2rem); font-variant-numeric:tabular-nums; }
+  .years button::before { content:''; display:block; width:9px; height:9px; margin:5px auto 10px; border-radius:50%; background:var(--page-bg); border:1px solid currentColor; box-shadow:0 0 0 4px var(--page-bg); }
+  .years button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.35); }
+  button[aria-pressed=true] { font-weight:700; }
+  h3 { margin:0 0 .6rem; font-size:1rem; }
+  .options { grid-column:1; display:grid; justify-items:start; }
+  .options button { min-height:38px; font-size:.94rem; text-align:left; text-underline-offset:.3em; }
+  .options button:is(:hover,[aria-pressed=true]) { text-decoration:underline; }
+  .result { grid-column:2; grid-row:2/4; align-self:stretch; padding-left:4vw; border-left:1px solid var(--page-line); display:grid; align-items:center; }
+  p { margin:0 0 1rem; font-size:clamp(1.2rem,2vw,2rem); line-height:1.28; letter-spacing:-.035em; max-width:38ch; }
+  a { color:inherit; font-size:.825rem; text-underline-offset:.25em; }
+  @media(max-width:700px){
+    .journey { display:block; }
+    .years button { width:14%; min-height:48px; }
+    .years::before { top:10px; left:7%; right:7%; }
+    .years { margin-bottom:1.4rem; }
+    .options { display:flex; gap:.7rem; }
+    .options button { flex:1; min-height:44px; font-size:.875rem; }
+    .result { margin-top:1rem; padding:1rem 0 0; border:0; min-height:9rem; align-items:start; }
   }
-  @media(prefers-reduced-motion:no-preference) {
-    .years::after { transition:transform .52s cubic-bezier(.22,1,.36,1); }
-    button { transition:opacity .25s; }
-    .plan[aria-hidden=false] .paths > div { animation:arrive .5s cubic-bezier(.22,1,.36,1) both; }
-    .paths > div:nth-child(2) { animation-delay:55ms !important; }
-    .paths > div:nth-child(3) { animation-delay:110ms !important; }
-    @keyframes arrive { from { opacity:0; transform:translateY(12px); } }
+  @media(prefers-reduced-motion:no-preference){
+    .result > div:not([hidden]) { animation:enter .42s ease-out; }
+    .years button::before { transition:transform .25s, background .25s; }
+    @keyframes enter { from { opacity:0; transform:translateY(7px); } }
   }
 </style>
