@@ -174,10 +174,18 @@ const bullets = sections ?? [];
     .project {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       gap: 0;
-      padding: 2rem 0 1rem;
+      padding: 2rem 0 0;
     }
+    .story { padding-bottom: 2rem; }
+    .gallery {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .gallery-viewport[data-looping] { height: 100dvh; }
     .gallery-viewport {
-      max-height: min(72dvh, 46rem);
+      max-height: 100dvh;
       overflow-y: auto;
       scrollbar-width: thin;
     }
