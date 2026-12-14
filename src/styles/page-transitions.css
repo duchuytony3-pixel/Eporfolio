@@ -75,3 +75,13 @@ body {
   }
 }
 
+
+/* A transparent, non-interactive brush above content, below the loader and dialogs. */
+#liquid-blob, #photo-reveal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+#liquid-blob { mix-blend-mode: difference; }

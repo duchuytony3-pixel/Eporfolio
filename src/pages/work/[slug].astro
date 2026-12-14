@@ -113,6 +113,8 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
         });
       }
     </script>
+    <canvas id="liquid-blob" hidden aria-hidden="true"></canvas>
+    <script src="../../scripts/liquid-blob.ts"></script>
     <script src="../../scripts/project-gallery.ts"></script>
   </body>
 </html>
@@ -221,16 +223,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   }
   .gallery-viewport[data-looping] .gallery-track { will-change: transform; }
   .project { overflow-anchor: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .gallery-viewport[data-single] :global(.photo-slot) {
-      animation: banner-turn 1350ms cubic-bezier(.24,.04,.21,1) both;
-    }
-    @keyframes banner-turn {
-      from { transform: rotate(-720deg) scale(.33); opacity: 0; }
-      25% { opacity: 1; }
-      to { transform: rotate(0deg) scale(1); opacity: 1; }
-    }
-  }
+  .gallery-viewport[data-looping][data-single] { height: auto; aspect-ratio: 4 / 3; }
   .gallery[hidden] { display: none; }
   .gallery-viewport[data-looping] { overflow: hidden; }
   .gallery-viewport:focus-visible, .story:focus-visible {
@@ -241,22 +234,9 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     :global(html[data-project-entering]) .story {
       animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 350ms both;
     }
-    :global(html[data-project-entering]) .gallery-viewport {
-      animation: gallery-arrive 650ms cubic-bezier(.15,.68,.25,1) 0ms both;
-    }
     @keyframes story-arrive {
       from { clip-path: inset(0 0 100%); transform: translateY(-.8rem); }
       to { clip-path: inset(0); transform: translateY(0); }
-    }
-    @keyframes gallery-arrive {
-      from {
-        clip-path: inset(0 0 100%);
-        transform: translateY(-12%);
-      }
-      to {
-        clip-path: inset(0 round 0);
-        transform: translateY(0);
-      }
     }
   }
   .gallery-viewport[data-looping] { height:min(76svh, 42rem); overflow-anchor:none; }

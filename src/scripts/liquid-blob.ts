@@ -2,15 +2,7 @@ import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
 
 const surface = document.querySelector<HTMLCanvasElement>('#liquid-blob');
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
 const root = document.documentElement;
-let lastThemeChange = -Infinity;
-function isDarkMode() {
-  return root.dataset.theme === 'dark';
-}
-themeToggle?.addEventListener('click', () => {
-  lastThemeChange = performance.now();
-});
 
 if (surface && motion.matches) {
   try {
@@ -37,12 +29,16 @@ function startBlob(canvas: HTMLCanvasElement) {
   const brushBounds = [0, 0, 0, 0];
   const brushScale = .8;
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
-  const heading = document.querySelector<HTMLElement>('#headline');
-  const titleSurface = document.createElement('canvas');
-  const titleContext = titleSurface.getContext('2d');
-  const titlePadding = 20;
-  const themeDuration = parseFloat(getComputedStyle(root).getPropertyValue('--theme-duration')) || 0;
-  const titleTexture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
+  // Keep the home page's full-color photo reveal above the difference layer.
+  // Only the small intersection of the brush and a photo is copied.
+  const reveal = photos.length ? document.createElement('canvas') : null;
+  const color = reveal?.getContext('2d');
+  if (reveal && color) {
+    reveal.id = 'photo-reveal';
+    reveal.hidden = true;
+    reveal.setAttribute('aria-hidden', 'true');
+    canvas.after(reveal);
+  }
   // Repeated cards use the same GPU texture when the reel wraps.
   const bySource = new Map<string, Texture>();
   const textures = new Map(photos.map((photo) => {
@@ -63,8 +59,6 @@ function startBlob(canvas: HTMLCanvasElement) {
     photoBounds: { value: [-1, -1, -1, -1] },
     photoTexture: { value: new Texture(gl) },
     photoAspect: { value: 1 },
-    titleBounds: { value: [-1, -1, -1, -1] },
-    titleTexture: { value: titleTexture },
     opacity: { value: 0 },
     time: { value: 0 },
     darkMode: { value: 0 },
@@ -92,8 +86,6 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform vec4 photoBounds;
       uniform sampler2D photoTexture;
       uniform float photoAspect;
-      uniform vec4 titleBounds;
-      uniform sampler2D titleTexture;
       uniform float opacity;
       uniform float time;
       uniform float darkMode;
@@ -125,9 +117,6 @@ function startBlob(canvas: HTMLCanvasElement) {
         if (any(lessThan(pixel, brushBounds.xy)) || any(greaterThan(pixel, brushBounds.zw))) discard;
         bool inPhoto = all(greaterThanEqual(pixel, photoClip.xy)) &&
           all(lessThanEqual(pixel, photoClip.zw));
-        bool inTitle = all(greaterThanEqual(pixel, titleBounds.xy)) &&
-          all(lessThanEqual(pixel, titleBounds.zw));
-        if (darkMode > .5 && !inPhoto && !inTitle) discard;
         vec2 fromPointer = pixel - brushSamples[0].xy;
         // The first segment's rounded cap has the same radius as its body.
         const float brushRadius = 48.0 * brushScale;
@@ -194,24 +183,9 @@ function startBlob(canvas: HTMLCanvasElement) {
           gl_FragColor = vec4(color, min(1.0, edge * 1.9) * opacity);
           return;
         }
-        vec3 ink = vec3(0.0);
-        if (inTitle) {
-          vec2 size = titleBounds.zw - titleBounds.xy;
-          vec2 titleUv = (pixel - titleBounds.xy) / size;
-          float glyph = texture2D(titleTexture, titleUv).a;
-          if (darkMode > .5) {
-            // Repaint the nearby glyphs at shifted positions, including their background.
-            vec2 displacement = (direction * wave * 11.0 + drift * .30) * edge * opacity;
-            float bentGlyph = texture2D(titleTexture, titleUv + displacement / size).a;
-            if (max(glyph, bentGlyph) < .003) discard;
-            vec3 titleColor = mix(vec3(14.0 / 255.0), vec3(1.0), bentGlyph);
-            gl_FragColor = vec4(titleColor, min(1.0, edge * 1.25) * opacity);
-            return;
-          }
-          ink = mix(ink, vec3(1.0), glyph);
-        }
-        if (darkMode > .5) discard;
-        gl_FragColor = vec4(ink, edge * opacity * .88);
+        // Difference with white inverts the actual pixels, including live text,
+        // moving images, captions, the smoke timeline and both color themes.
+        gl_FragColor = vec4(1.0, 1.0, 1.0, min(1.0, edge * 1.3) * opacity);
       }
     `,
   });
@@ -342,43 +316,34 @@ function startBlob(canvas: HTMLCanvasElement) {
   function resize() {
     renderer.setSize(innerWidth, innerHeight);
     uniforms.viewport.value = [innerWidth, innerHeight];
-    if (!heading || !titleContext) return;
-    const box = heading.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const width = box.width + 2 * titlePadding;
-    const height = box.height + 2 * titlePadding;
-    titleSurface.width = Math.ceil(width * 2);
-    titleSurface.height = Math.ceil(height * 2);
-    titleContext.scale(titleSurface.width / width, titleSurface.height / height);
-    const style = getComputedStyle(heading);
-    titleContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    titleContext.letterSpacing = style.letterSpacing;
-    titleContext.fillStyle = 'white';
-    const baselineMarker = document.createElement('i');
-    baselineMarker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-    heading.querySelectorAll('span').forEach((line) => {
-      line.append(baselineMarker);
-      const baseline = baselineMarker.getBoundingClientRect().top - box.top;
-      baselineMarker.remove();
-      titleContext.fillText(line.textContent ?? '', titlePadding, titlePadding + baseline);
-    });
-    titleTexture.image = titleSurface;
-    titleTexture.needsUpdate = true;
+  }
+
+  function copyPhoto(sx: number, sy: number) {
+    if (!color || !reveal) return;
+    const clip = uniforms.photoClip.value;
+    const x = Math.ceil(Math.max(brushBounds[0], clip[0]) * sx);
+    const y = Math.ceil(Math.max(brushBounds[1], clip[1]) * sy);
+    const w = Math.floor(Math.min(brushBounds[2], clip[2]) * sx) - x;
+    const h = Math.floor(Math.min(brushBounds[3], clip[3]) * sy) - y;
+    if (w <= 0 || h <= 0 || clip[2] < 0) { reveal.hidden = true; return; }
+    // Grow in blocks to avoid resizing the backing store on every pointer event.
+    if (reveal.width < w) reveal.width = Math.ceil(w / 128) * 128;
+    if (reveal.height < h) reveal.height = Math.ceil(h / 128) * 128;
+    reveal.style.width = reveal.width / sx + 'px';
+    reveal.style.height = reveal.height / sy + 'px';
+    reveal.style.transform = `translate3d(${x / sx}px, ${y / sy}px, 0)`;
+    reveal.hidden = false;
+    color.clearRect(0, 0, reveal.width, reveal.height);
+    color.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+    gl.scissor(x, gl.drawingBufferHeight - y - h, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT);
   }
   function render(timestamp: number) {
     frame = 0;
     const elapsed = previousFrame ? Math.max(0, Math.min(50, timestamp - previousFrame)) : 1000 / 60;
     previousFrame = timestamp;
     uniforms.time.value = timestamp / 1000;
-    uniforms.darkMode.value = Number(isDarkMode());
-    uniforms.titleBounds.value = [-1, -1, -1, -1];
-    if (heading && titleTexture.image && timestamp - lastThemeChange >= themeDuration && !heading.style.opacity) {
-      const box = heading.getBoundingClientRect();
-      uniforms.titleBounds.value = [
-        box.left - titlePadding, box.top - titlePadding,
-        box.right + titlePadding, box.bottom + titlePadding,
-      ];
-    }
+    uniforms.darkMode.value = Number(root.dataset.theme === 'dark');
     const idle = Math.min(1, Math.max(0, (timestamp - lastMove - 55) / 370));
     const opacityTarget = 1 - idle * idle * (3 - 2 * idle);
     advanceTrail(elapsed);
@@ -398,11 +363,13 @@ function startBlob(canvas: HTMLCanvasElement) {
     gl.scissor(left, bottom, Math.ceil(brushBounds[2] * sx) - left,
       Math.ceil((innerHeight - brushBounds[1]) * sy) - bottom);
     renderer.render({ scene, clear: false });
+    copyPhoto(sx, sy);
     gl.disable(gl.SCISSOR_TEST);
 
     if (opacityTarget || uniforms.opacity.value > .01) wake();
     else {
       canvas.hidden = true;
+      if (reveal) reveal.hidden = true;
       previousFrame = 0;
     }
   }
@@ -418,12 +385,12 @@ function startBlob(canvas: HTMLCanvasElement) {
     frame = 0;
     previousFrame = 0;
     canvas.hidden = true;
+    if (reveal) reveal.hidden = true;
     uniforms.opacity.value = 0;
     lastMove = -Infinity;
   }
 
   resize();
-  document.fonts.ready.then(() => { resize(); wake(); });
   photos.forEach((photo) => photo.parentElement?.classList.add('webgl-ready'));
   window.addEventListener('scroll', () => { if (!canvas.hidden) wake(); }, { capture: true, passive: true });
   window.addEventListener('resize', () => { resize(); wake(); });

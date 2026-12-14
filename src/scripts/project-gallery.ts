@@ -24,6 +24,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   let requested = overview;
   let transition: Animation | undefined;
   let turns = 0;
+  let rollingSingle = false;
   let period = 0;
   let offset = 0;
   let pending = 0;
@@ -57,7 +58,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     lastFrame = now;
     const step = Math.abs(pending) < 0.35 ? pending : pending * (1 - Math.exp(-elapsed / 88));
     offset += step;
-    if (now >= resumeAt && visible) offset -= elapsed * .024;
+    if (!rollingSingle && now >= resumeAt && visible) offset -= elapsed * .024;
     pending -= step;
     draw();
     if (visible || pending || transition?.playState === 'running') wake();
@@ -70,7 +71,8 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function layout() {
-    const loop = desktopMotion.matches && photos.childElementCount > 1 && !gallery.hidden;
+    const loop = desktopMotion.matches && selected !== overview &&
+      (photos.childElementCount > 1 || rollingSingle) && !gallery.hidden;
     // Measure the final viewport before calculating how many copies are needed.
     viewport.toggleAttribute('data-looping', loop);
     const nextPeriod = loop ? photos.getBoundingClientRect().height : 0;
@@ -82,7 +84,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
       track.replaceChildren(photos);
       track.style.removeProperty('transform');
       viewport.removeAttribute('data-looping');
-      viewport.scrollTop = offset;
+      viewport.scrollTop = photos.childElementCount === 1 ? 0 : offset;
       return;
     }
 
@@ -111,6 +113,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     observer.unobserve(photos);
     photos = set.cloneNode(true) as HTMLElement;
     selected = set;
+    rollingSingle = set !== overview && photos.childElementCount === 1 && desktopMotion.matches;
     gallery.toggleAttribute('data-overview', set === overview);
     viewport.toggleAttribute('data-single', photos.childElementCount === 1);
     period = offset = 0;
@@ -124,14 +127,14 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function animateSet(outgoing: boolean) {
-    const sharp = { translate: '0 0', opacity: 1 };
-    const soft = { translate: period ? '0 0' : `0 ${outgoing ? 54 : -64}px`, opacity: 0 };
-    turns = outgoing || !period ? 0 : -Math.min(2, 1.75 * viewport.clientHeight / period);
-    // Start a bounded distance above the landing point, even on long sets.
-    if (!outgoing && period) offset -= turns * period;
-    const animation = track.animate(outgoing ? [sharp, soft] : [soft, sharp], {
-      duration: outgoing ? 155 : (period ? Math.min(1800, 950 + period * .28) : 320),
-      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.28,.08,.22,1)',
+    // Each turn is one complete gallery, regardless of the number of photos.
+    // Keep opacity independent so the acceleration is visible from the start.
+    turns = !outgoing && period && selected !== overview ? -3 : 0;
+    const duration = turns ? Math.min(3600, 1850 + period * .44) : (outgoing ? 130 : 180);
+    const animation = track.animate(outgoing ? [{ opacity: 1 }, { opacity: 0 }] :
+      [{ opacity: 0 }, { opacity: 1, offset: turns ? .055 : 1 }, { opacity: 1 }], {
+      duration,
+      easing: turns ? 'cubic-bezier(.33,.08,.24,1)' : 'ease-out',
       fill: 'forwards',
     });
     transition = animation;
@@ -152,7 +155,10 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     turns = 0;
     draw();
 
-    if (next === selected) return;
+    if (next === selected) {
+      if (rollingSingle) { rollingSingle = false; layout(); }
+      return;
+    }
     if (reducedMotion.matches || !next.childElementCount) {
       replaceSet(next);
       return;
@@ -171,24 +177,35 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     turns = 0;
     incoming.cancel();
     transition = undefined;
+    if (rollingSingle) {
+      rollingSingle = false;
+      layout();
+    }
     draw();
   }
 
   function queueScroll(distance: number) {
+    // Take over from the current visible frame when the visitor scrolls.
+    if (turns && transition) {
+      offset += reelOffset();
+      turns = 0;
+      transition.cancel();
+      transition = undefined;
+    }
     resumeAt = performance.now() + 1500;
     pending = Math.max(-viewport.clientHeight, Math.min(viewport.clientHeight, pending + distance));
     wake();
   }
 
   viewport.addEventListener('wheel', (event) => {
-    if (!matchMedia("(min-width: 48rem) and (pointer:fine)").matches || !period || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!matchMedia("(min-width: 48rem) and (pointer:fine)").matches || rollingSingle || !period || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
     queueScroll(event.deltaY * unit);
   }, { passive: false });
 
   viewport.addEventListener('keydown', (event) => {
-    if (!period || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!period || rollingSingle || event.altKey || event.ctrlKey || event.metaKey) return;
     const page = viewport.clientHeight * .85;
     const amounts: Record<string, number> = { ArrowDown: 48, ArrowUp: -48, PageDown: page, PageUp: -page, ' ': event.shiftKey ? -page : page };
     if (!amounts[event.key]) return;
