@@ -133,7 +133,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .back-link { font-size: .8125rem; white-space: nowrap; }
   a { color: inherit; text-underline-offset: .25em; }
   .project { display: grid; align-items: start; gap: 2rem; padding: 1.75rem 0; }
-  .story { font-size: .8125rem; line-height: 1.8; }
+  .story { min-width: 0; font-size: clamp(1.0625rem, 1.42vw, 1.1875rem); line-height: 1.62; }
   h1 {
     margin: 0 0 .7em;
     font: 700 clamp(1.85rem, 3.5vw, 3.2rem)/1.08 Georgia, serif;
@@ -148,7 +148,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .description :global(li + li) { margin-block-start: .45em; }
   .description:empty { display: none; }
   .project-bullets details, .project-item-title { border-bottom: 1px solid var(--page-line); }
-  .project-bullets summary, .project-item-title { padding: .72rem .1rem; font-size: clamp(1.15rem, 1.55vw, 1.4rem); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+  .project-bullets summary, .project-item-title { padding: .72rem .1rem; font-size: clamp(1.28rem, 1.82vw, 1.625rem); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
   .project-bullets summary { cursor: pointer; }
   .project-item-title { margin: 0; }
   .project-item-title::before { content: '•  '; }
@@ -167,6 +167,32 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery-viewport[data-single] { overflow: clip; }
+  /* Only the overview cover gets the large layout, even for one-photo bullets. */
+  .project:not(:has(details[open])) .gallery { position: static; }
+  .project:not(:has(details[open])) .gallery-viewport {
+    max-height: none;
+    overflow: clip;
+  }
+  .project:not(:has(details[open])) .gallery :global(figure) { width: 100%; }
+  .project:not(:has(details[open])) .gallery :global(.photo-slot) { aspect-ratio: auto; }
+  .project:not(:has(details[open])) .gallery :global(.photo-slot img) {
+    display: block;
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  @media (min-width: 48rem) {
+    /* A 4:5 cover previously occupied 47% × 3/4 × 4/5 = 28.2% of the grid. */
+    .project:not(:has(details[open])) {
+      grid-template-columns: minmax(0, 29.5fr) minmax(0, 70.5fr);
+    }
+    .project:not(:has(details[open])) .story { position: sticky; top: 1rem; }
+    .project:not(:has(details[open])) h1 { font-size: clamp(1.85rem, 3.45vw, 3.1rem); }
+  }
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .project { transition: grid-template-columns 390ms cubic-bezier(.22,.7,.25,1); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .gallery-viewport[data-single] :global(.photo-slot) {
       animation: banner-turn 1350ms cubic-bezier(.24,.04,.21,1) both;
