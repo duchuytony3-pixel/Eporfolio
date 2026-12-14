@@ -127,14 +127,14 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function animateSet(outgoing: boolean) {
-    // Each turn is one complete gallery, regardless of the number of photos.
-    // Keep opacity independent so the acceleration is visible from the start.
-    turns = !outgoing && period && selected !== overview ? -3 : 0;
-    const duration = turns ? Math.min(3600, 1850 + period * .44) : (outgoing ? 130 : 180);
+    // Keep the burst short, even when a section contains a long reel.
+    const cycles = period > viewport.clientHeight * 2 ? 2 : 3;
+    turns = !outgoing && period && selected !== overview ? -cycles : 0;
+    const duration = turns ? Math.min(1050, 720 + period * .16) : (outgoing ? 90 : 150);
     const animation = track.animate(outgoing ? [{ opacity: 1 }, { opacity: 0 }] :
       [{ opacity: 0 }, { opacity: 1, offset: turns ? .055 : 1 }, { opacity: 1 }], {
       duration,
-      easing: turns ? 'cubic-bezier(.33,.08,.24,1)' : 'ease-out',
+      easing: turns ? 'cubic-bezier(.26,.1,.25,1)' : 'ease-out',
       fill: 'forwards',
     });
     transition = animation;

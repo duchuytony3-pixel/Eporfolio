@@ -29,9 +29,11 @@ function startBlob(canvas: HTMLCanvasElement) {
   const brushBounds = [0, 0, 0, 0];
   const brushScale = .8;
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
-  // Keep the home page's full-color photo reveal above the difference layer.
+  const gallery = document.querySelector<HTMLElement>('[data-project-gallery]');
+  const galleryWindow = gallery?.querySelector<HTMLElement>('[data-gallery-viewport]');
+  // Composite photo effects normally, separately from the title inversion layer.
   // Only the small intersection of the brush and a photo is copied.
-  const reveal = photos.length ? document.createElement('canvas') : null;
+  const reveal = (photos.length || gallery) ? document.createElement('canvas') : null;
   const color = reveal?.getContext('2d');
   if (reveal && color) {
     reveal.id = 'photo-reveal';
@@ -62,6 +64,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     opacity: { value: 0 },
     time: { value: 0 },
     darkMode: { value: 0 },
+    galleryMode: { value: Number(!!gallery) },
   };
   const program = new Program(gl, {
     transparent: true,
@@ -89,6 +92,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform float opacity;
       uniform float time;
       uniform float darkMode;
+      uniform float galleryMode;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -173,6 +177,12 @@ function startBlob(canvas: HTMLCanvasElement) {
             vec2 offset = (direction * wave * 3.5 + drift * .14) * edge * opacity;
             vec2 warpedUv = clamp(uv + offset / size * crop, .5 - crop * .5, .5 + crop * .5);
             gl_FragColor = vec4(texture2D(photoTexture, warpedUv).rgb, min(1.0, edge * 1.4) * opacity);
+            return;
+          }
+          if (galleryMode > .5) {
+            vec3 original = texture2D(photoTexture, uv).rgb;
+            float gray = dot(original, vec3(.2126, .7152, .0722));
+            gl_FragColor = vec4(vec3(gray), min(1.0, edge * 1.9) * opacity);
             return;
           }
           vec2 refraction = drift * .00008;
@@ -313,9 +323,89 @@ function startBlob(canvas: HTMLCanvasElement) {
     uniforms.photoAspect.value = photo.naturalWidth / photo.naturalHeight;
   }
 
+  // The gallery replaces and clones nodes when switching bullets. Cache by
+  // source, not DOM node, and bound texture memory for large CMS images.
+  const maxSide = Math.min(1440, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  function galleryTexture(photo: HTMLImageElement) {
+    const src = photo.currentSrc || photo.src;
+    const cached = bySource.get(src);
+    if (cached) return cached;
+    if (!photo.naturalWidth || new URL(src, location.href).origin !== location.origin) return;
+    const scale = Math.min(1, maxSide / Math.max(photo.naturalWidth, photo.naturalHeight));
+    let pixels: HTMLImageElement | HTMLCanvasElement = photo;
+    if (scale < 1) {
+      const buffer = document.createElement('canvas');
+      buffer.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+      buffer.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+      const ctx = buffer.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(photo, 0, 0, buffer.width, buffer.height);
+      pixels = buffer;
+    }
+    const texture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
+    texture.image = pixels;
+    if (bySource.size >= 8) {
+      const oldest = bySource.keys().next().value;
+      if (oldest !== undefined) {
+        gl.deleteTexture(bySource.get(oldest)!.texture);
+        bySource.delete(oldest);
+      }
+    }
+    bySource.set(src, texture);
+    return texture;
+  }
+
+  function paintGallery(sx: number, sy: number) {
+    if (!galleryWindow || !color || !reveal) return;
+    reveal.hidden = true;
+    if (gallery?.hasAttribute('data-overview')) return;
+    const view = galleryWindow.getBoundingClientRect();
+    const left = Math.max(0, brushBounds[0], view.left);
+    const top = Math.max(0, brushBounds[1], view.top);
+    const right = Math.min(innerWidth, brushBounds[2], view.right);
+    const bottom = Math.min(innerHeight, brushBounds[3], view.bottom);
+    if (left >= right || top >= bottom) return;
+    const ox = Math.floor(left * sx), oy = Math.floor(top * sy);
+    const width = Math.ceil(right * sx) - ox, height = Math.ceil(bottom * sy) - oy;
+    const images = galleryWindow.querySelectorAll<HTMLImageElement>('figure img');
+    for (const photo of images) {
+      const box = photo.getBoundingClientRect();
+      const x = Math.floor(Math.max(left, box.left) * sx);
+      const y = Math.floor(Math.max(top, box.top) * sy);
+      const w = Math.ceil(Math.min(right, box.right) * sx) - x;
+      const h = Math.ceil(Math.min(bottom, box.bottom) * sy) - y;
+      if (w <= 0 || h <= 0) continue;
+      // Erase the difference brush over every photo, including across a loop seam.
+      gl.scissor(x, gl.drawingBufferHeight - y - h, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const texture = galleryTexture(photo);
+      if (!texture) continue;
+      if (reveal.hidden) prepareReveal(ox, oy, width, height, sx, sy);
+      uniforms.photoClip.value = [x / sx, y / sy, (x + w) / sx, (y + h) / sy];
+      uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
+      uniforms.photoAspect.value = box.width / box.height;
+      uniforms.photoTexture.value = texture;
+      renderer.render({ scene, clear: false });
+      color.drawImage(canvas, x, y, w, h, x - ox, y - oy, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+  }
+
   function resize() {
     renderer.setSize(innerWidth, innerHeight);
     uniforms.viewport.value = [innerWidth, innerHeight];
+  }
+
+  function prepareReveal(x: number, y: number, w: number, h: number, sx: number, sy: number) {
+    if (!color || !reveal) return;
+    // Grow in blocks to avoid resizing the backing store on every pointer event.
+    if (reveal.width < w) reveal.width = Math.ceil(w / 128) * 128;
+    if (reveal.height < h) reveal.height = Math.ceil(h / 128) * 128;
+    reveal.style.width = reveal.width / sx + 'px';
+    reveal.style.height = reveal.height / sy + 'px';
+    reveal.style.transform = `translate3d(${x / sx}px, ${y / sy}px, 0)`;
+    reveal.hidden = false;
+    color.clearRect(0, 0, reveal.width, reveal.height);
   }
 
   function copyPhoto(sx: number, sy: number) {
@@ -326,14 +416,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     const w = Math.floor(Math.min(brushBounds[2], clip[2]) * sx) - x;
     const h = Math.floor(Math.min(brushBounds[3], clip[3]) * sy) - y;
     if (w <= 0 || h <= 0 || clip[2] < 0) { reveal.hidden = true; return; }
-    // Grow in blocks to avoid resizing the backing store on every pointer event.
-    if (reveal.width < w) reveal.width = Math.ceil(w / 128) * 128;
-    if (reveal.height < h) reveal.height = Math.ceil(h / 128) * 128;
-    reveal.style.width = reveal.width / sx + 'px';
-    reveal.style.height = reveal.height / sy + 'px';
-    reveal.style.transform = `translate3d(${x / sx}px, ${y / sy}px, 0)`;
-    reveal.hidden = false;
-    color.clearRect(0, 0, reveal.width, reveal.height);
+    prepareReveal(x, y, w, h, sx, sy);
     color.drawImage(canvas, x, y, w, h, 0, 0, w, h);
     gl.scissor(x, gl.drawingBufferHeight - y - h, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -363,7 +446,8 @@ function startBlob(canvas: HTMLCanvasElement) {
     gl.scissor(left, bottom, Math.ceil(brushBounds[2] * sx) - left,
       Math.ceil((innerHeight - brushBounds[1]) * sy) - bottom);
     renderer.render({ scene, clear: false });
-    copyPhoto(sx, sy);
+    if (gallery) paintGallery(sx, sy);
+    else copyPhoto(sx, sy);
     gl.disable(gl.SCISSOR_TEST);
 
     if (opacityTarget || uniforms.opacity.value > .01) wake();
