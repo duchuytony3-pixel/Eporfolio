@@ -66,6 +66,15 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   picker.addEventListener('change', selectPath);
   window.addEventListener('pageshow', selectPath);
   selectPath();
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('arrive');
+        reveal.unobserve(entry.target);
+      }
+    });
+    tracks.forEach(track => reveal.observe(track));
+  }
   tracks.forEach(track => {
     const buttons = track.querySelectorAll('button');
     const panels = track.querySelectorAll<HTMLElement>('.result > div');
@@ -113,9 +122,13 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   select { appearance:none; font:inherit; font-weight:600; font-size:1.05rem; letter-spacing:-.025em; cursor:pointer; background:var(--page-bg); color:inherit; border:0; border-bottom:1px solid var(--page-line); border-radius:0; max-width:100%; min-height:44px; padding:0 2rem 0 0; }
   select:hover { border-color:currentColor; }
   button { cursor:pointer; background:none; color:inherit; font:inherit; border:0; padding:0; min-height:44px; }
-  .years { position:relative; margin:1rem 0 1.5rem; }
-  .smoke { display:block; width:100%; height:auto; }
-  :global(html[data-theme="dark"]) .smoke { filter:invert(1); }
+  .track {
+    position:relative; margin:1rem 0 1rem calc(-1 * clamp(1rem,4vw,4rem));
+    isolation:isolate; background:var(--page-bg);
+  }
+  .years { position:relative; }
+  .smoke { display:block; width:100%; height:auto; filter:grayscale(1) brightness(1.085); mix-blend-mode:multiply; }
+  :global(html[data-theme="dark"]) .smoke { filter:grayscale(1) brightness(1.085) invert(1); mix-blend-mode:screen; }
   .years button {
     position:absolute; transform:translate(-50%,-50%);
     width:clamp(44px,6%,94px); height:clamp(44px,11%,80px);
@@ -128,10 +141,35 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   }
   .years button:nth-of-type(even)::after { top:14%; bottom:auto; }
   .years button:hover::after, .years button[aria-pressed=true]::after { opacity:.72; }
-  .result { min-height:3.5rem; }
+  .result > div {
+    position:absolute; width:min(28%, 22rem); top:78.38%; translate:0 -50%;
+    pointer-events:none;
+  }
+  .result > div:nth-child(even) { top:15.75%; }
+  .result > div:nth-child(1) { left:16%; }
+  .result > div:nth-child(2) { left:35.5%; }
+  .result > div:nth-child(3) { left:52.25%; }
+  .result > div:nth-child(4) { right:37%; text-align:right; }
+  .result > div:nth-child(5) { right:20%; text-align:right; }
+  @media(max-width:800px) {
+    .track { margin-block:4.5rem 4rem; }
+    .result > div { width:min(42%,16rem); translate:0 0; }
+    .result > div:nth-child(even) { translate:0 -100%; top:19%; }
+    .result > div:nth-child(odd) { top:76%; }
+    .result > div:nth-child(1) { left:19%; }
+    .result > div:nth-child(2) { left:38%; }
+    .result > div:nth-child(3) { left:55%; }
+    .result > div:nth-child(4) { right:40%; }
+    .result > div:nth-child(5) { right:23%; }
+    .result p { font-size:.81rem; line-height:1.35; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .track.arrive .smoke { animation:unfold 1.35s cubic-bezier(.18,.65,.3,1) both; }
+    @keyframes unfold { from { clip-path:circle(0% at 0 0); } to { clip-path:circle(143% at 0 0); } }
+  }
   p { margin:0; font-size:clamp(.9rem,1.1vw,1rem); line-height:1.55; max-width:65ch; }
   .actions { display:flex; justify-content:flex-end; }
-  .open { font-size:.84rem; text-decoration:underline; text-underline-offset:.25em; }
+  .open { font-size:1.68rem; text-decoration:underline; text-underline-offset:.25em; }
   dialog { margin:auto; padding:0; border:1px solid var(--page-line); color:var(--page-ink); background:var(--page-bg); width:min(94vw,1350px,calc((94dvh - 96px)*1.7778)); max-width:96vw; }
   dialog::backdrop { background:rgb(0 0 0 / .76); }
   :global(html:has(.journey dialog[open])) { overflow:hidden; }
