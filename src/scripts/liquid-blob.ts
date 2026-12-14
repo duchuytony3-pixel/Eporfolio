@@ -31,16 +31,6 @@ function startBlob(canvas: HTMLCanvasElement) {
   const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
   const gallery = document.querySelector<HTMLElement>('[data-project-gallery]');
   const galleryWindow = gallery?.querySelector<HTMLElement>('[data-gallery-viewport]');
-  // Composite photo effects normally, separately from the title inversion layer.
-  // Only the small intersection of the brush and a photo is copied.
-  const reveal = (photos.length || gallery) ? document.createElement('canvas') : null;
-  const color = reveal?.getContext('2d');
-  if (reveal && color) {
-    reveal.id = 'photo-reveal';
-    reveal.hidden = true;
-    reveal.setAttribute('aria-hidden', 'true');
-    canvas.after(reveal);
-  }
   // Repeated cards use the same GPU texture when the reel wraps.
   const bySource = new Map<string, Texture>();
   const textures = new Map(photos.map((photo) => {
@@ -67,7 +57,8 @@ function startBlob(canvas: HTMLCanvasElement) {
     galleryMode: { value: Number(!!gallery) },
   };
   const program = new Program(gl, {
-    transparent: true,
+    // Write straight alpha directly. The browser composites the canvas once.
+    transparent: false,
     depthTest: false,
     uniforms,
     vertex: `
@@ -193,9 +184,8 @@ function startBlob(canvas: HTMLCanvasElement) {
           gl_FragColor = vec4(color, min(1.0, edge * 1.9) * opacity);
           return;
         }
-        // Difference with white inverts the actual pixels, including live text,
-        // moving images, captions, the smoke timeline and both color themes.
-        gl_FragColor = vec4(1.0, 1.0, 1.0, min(1.0, edge * 1.3) * opacity);
+        // A faint neutral trail leaves text and timeline colors readable.
+        gl_FragColor = vec4(vec3(darkMode), edge * opacity * .13);
       }
     `,
   });
@@ -356,17 +346,13 @@ function startBlob(canvas: HTMLCanvasElement) {
   }
 
   function paintGallery(sx: number, sy: number) {
-    if (!galleryWindow || !color || !reveal) return;
-    reveal.hidden = true;
-    if (gallery?.hasAttribute('data-overview')) return;
+    if (!galleryWindow) return;
     const view = galleryWindow.getBoundingClientRect();
     const left = Math.max(0, brushBounds[0], view.left);
     const top = Math.max(0, brushBounds[1], view.top);
     const right = Math.min(innerWidth, brushBounds[2], view.right);
     const bottom = Math.min(innerHeight, brushBounds[3], view.bottom);
     if (left >= right || top >= bottom) return;
-    const ox = Math.floor(left * sx), oy = Math.floor(top * sy);
-    const width = Math.ceil(right * sx) - ox, height = Math.ceil(bottom * sy) - oy;
     const images = galleryWindow.querySelectorAll<HTMLImageElement>('figure img');
     for (const photo of images) {
       const box = photo.getBoundingClientRect();
@@ -375,19 +361,16 @@ function startBlob(canvas: HTMLCanvasElement) {
       const w = Math.ceil(Math.min(right, box.right) * sx) - x;
       const h = Math.ceil(Math.min(bottom, box.bottom) * sy) - y;
       if (w <= 0 || h <= 0) continue;
-      // Erase the difference brush over every photo, including across a loop seam.
+      // Replace the neutral trail only where a cover or gallery photo is visible.
       gl.scissor(x, gl.drawingBufferHeight - y - h, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const texture = galleryTexture(photo);
       if (!texture) continue;
-      if (reveal.hidden) prepareReveal(ox, oy, width, height, sx, sy);
       uniforms.photoClip.value = [x / sx, y / sy, (x + w) / sx, (y + h) / sy];
       uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
       uniforms.photoAspect.value = box.width / box.height;
       uniforms.photoTexture.value = texture;
       renderer.render({ scene, clear: false });
-      color.drawImage(canvas, x, y, w, h, x - ox, y - oy, w, h);
-      gl.clear(gl.COLOR_BUFFER_BIT);
     }
   }
 
@@ -396,31 +379,6 @@ function startBlob(canvas: HTMLCanvasElement) {
     uniforms.viewport.value = [innerWidth, innerHeight];
   }
 
-  function prepareReveal(x: number, y: number, w: number, h: number, sx: number, sy: number) {
-    if (!color || !reveal) return;
-    // Grow in blocks to avoid resizing the backing store on every pointer event.
-    if (reveal.width < w) reveal.width = Math.ceil(w / 128) * 128;
-    if (reveal.height < h) reveal.height = Math.ceil(h / 128) * 128;
-    reveal.style.width = reveal.width / sx + 'px';
-    reveal.style.height = reveal.height / sy + 'px';
-    reveal.style.transform = `translate3d(${x / sx}px, ${y / sy}px, 0)`;
-    reveal.hidden = false;
-    color.clearRect(0, 0, reveal.width, reveal.height);
-  }
-
-  function copyPhoto(sx: number, sy: number) {
-    if (!color || !reveal) return;
-    const clip = uniforms.photoClip.value;
-    const x = Math.ceil(Math.max(brushBounds[0], clip[0]) * sx);
-    const y = Math.ceil(Math.max(brushBounds[1], clip[1]) * sy);
-    const w = Math.floor(Math.min(brushBounds[2], clip[2]) * sx) - x;
-    const h = Math.floor(Math.min(brushBounds[3], clip[3]) * sy) - y;
-    if (w <= 0 || h <= 0 || clip[2] < 0) { reveal.hidden = true; return; }
-    prepareReveal(x, y, w, h, sx, sy);
-    color.drawImage(canvas, x, y, w, h, 0, 0, w, h);
-    gl.scissor(x, gl.drawingBufferHeight - y - h, w, h);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-  }
   function render(timestamp: number) {
     frame = 0;
     const elapsed = previousFrame ? Math.max(0, Math.min(50, timestamp - previousFrame)) : 1000 / 60;
@@ -447,13 +405,11 @@ function startBlob(canvas: HTMLCanvasElement) {
       Math.ceil((innerHeight - brushBounds[1]) * sy) - bottom);
     renderer.render({ scene, clear: false });
     if (gallery) paintGallery(sx, sy);
-    else copyPhoto(sx, sy);
     gl.disable(gl.SCISSOR_TEST);
 
     if (opacityTarget || uniforms.opacity.value > .01) wake();
     else {
       canvas.hidden = true;
-      if (reveal) reveal.hidden = true;
       previousFrame = 0;
     }
   }
@@ -469,7 +425,6 @@ function startBlob(canvas: HTMLCanvasElement) {
     frame = 0;
     previousFrame = 0;
     canvas.hidden = true;
-    if (reveal) reveal.hidden = true;
     uniforms.opacity.value = 0;
     lastMove = -Infinity;
   }
