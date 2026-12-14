@@ -167,7 +167,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery-viewport[data-single] { overflow: clip; }
-  /* Only the overview cover gets the large layout, even for one-photo bullets. */
+  /* Size only the closed overview, including on pages with one-image galleries. */
   .project:not(:has(details[open])) .gallery { position: static; }
   .project:not(:has(details[open])) .gallery-viewport {
     max-height: none;
@@ -178,17 +178,34 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .project:not(:has(details[open])) .gallery :global(.photo-slot img) {
     display: block;
     position: static;
-    width: 100%;
+    width: auto;
     height: auto;
-    max-height: none;
+    max-width: 100%;
+    max-height: 56svh;
+    margin-inline: auto;
   }
   @media (min-width: 48rem) {
-    /* A 4:5 cover previously occupied 47% × 3/4 × 4/5 = 28.2% of the grid. */
     .project:not(:has(details[open])) {
-      grid-template-columns: minmax(0, 29.5fr) minmax(0, 70.5fr);
+      grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+      min-height: calc(100svh - 5rem);
+      box-sizing: border-box;
+      align-content: center;
+      padding-block: 1.5rem;
     }
-    .project:not(:has(details[open])) .story { position: sticky; top: 1rem; }
-    .project:not(:has(details[open])) h1 { font-size: clamp(1.85rem, 3.45vw, 3.1rem); }
+    .project:not(:has(details[open])) .gallery { align-self: center; }
+    .project:not(:has(details[open])) .gallery :global(.gallery-set) { padding-bottom: 0; }
+    .project:not(:has(details[open])) .gallery :global(.photo-slot img) {
+      max-height: min(76svh, 46rem);
+    }
+    .project:not(:has(details[open])) .story {
+      align-self: center;
+      padding-inline-end: clamp(2rem, 4vw, 4.5rem);
+      padding-bottom: 3svh;
+    }
+    .project:not(:has(details[open])) .project-bullets { border-top: 1px solid var(--page-line); }
+    .project:not(:has(details[open])) :is(summary, .project-item-title) {
+      padding-block: clamp(.85rem, 1.9svh, 1.3rem);
+    }
   }
   @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
     .project { transition: grid-template-columns 390ms cubic-bezier(.22,.7,.25,1); }
