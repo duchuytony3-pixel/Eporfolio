@@ -11,10 +11,16 @@ content:
       - name: bio
         label: Bio
         type: text
+      - name: cvFile
+        label: CV (PDF)
+        type: file
+        options:
+          extensions: [pdf]
+        description: Upload your public PDF here. View my CV opens it inside the portfolio. Leave both CV fields empty to hide the button.
       - name: cvUrl
-        label: CV link (View my CV)
+        label: Alternative CV link (optional)
         type: string
-        description: Paste a public https:// link to your CV. Leave blank to hide the link.
+        description: Only used without an uploaded PDF. Use a public HTTPS link that allows embedding.
       - name: chartImage
         label: Chart image
         type: image
