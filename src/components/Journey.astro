@@ -127,8 +127,8 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
     isolation:isolate; background:var(--page-bg);
   }
   .years { position:relative; }
-  .smoke { display:block; width:100%; height:auto; filter:grayscale(1) brightness(1.085); mix-blend-mode:multiply; }
-  :global(html[data-theme="dark"]) .smoke { filter:grayscale(1) brightness(1.085) invert(1); mix-blend-mode:screen; }
+  .smoke { display:block; width:100%; height:auto; filter:grayscale(1) brightness(1.14); mix-blend-mode:multiply; }
+  :global(html[data-theme="dark"]) .smoke { filter:grayscale(1) brightness(1.14) invert(1); mix-blend-mode:screen; }
   .years button {
     position:absolute; transform:translate(-50%,-50%);
     width:clamp(44px,6%,94px); height:clamp(44px,11%,80px);
@@ -152,10 +152,10 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   .result > div:nth-child(4) { right:37%; text-align:right; }
   .result > div:nth-child(5) { right:20%; text-align:right; }
   @media(max-width:800px) {
-    .track { margin-block:4.5rem 4rem; }
+    .track { margin-block:5.5rem 5.5rem; }
     .result > div { width:min(42%,16rem); translate:0 0; }
-    .result > div:nth-child(even) { translate:0 -100%; top:19%; }
-    .result > div:nth-child(odd) { top:76%; }
+    .result > div:nth-child(even) { translate:0 -100%; top:4%; }
+    .result > div:nth-child(odd) { top:90%; }
     .result > div:nth-child(1) { left:19%; }
     .result > div:nth-child(2) { left:38%; }
     .result > div:nth-child(3) { left:55%; }
