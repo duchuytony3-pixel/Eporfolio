@@ -54,49 +54,31 @@ content:
         type: object
         fields:
           - { name: title, label: Path title, type: string, required: true }
-          - { name: url, label: Odyssey Plans URL, type: string }
           - { name: text2027, label: "2027 sentence", type: string, required: true }
-          - { name: link2027, label: "2027 URL (optional override)", type: string }
           - { name: text2028, label: "2028 sentence", type: string, required: true }
-          - { name: link2028, label: "2028 URL (optional override)", type: string }
           - { name: text2029, label: "2029 sentence", type: string, required: true }
-          - { name: link2029, label: "2029 URL (optional override)", type: string }
           - { name: text2030, label: "2030 sentence", type: string, required: true }
-          - { name: link2030, label: "2030 URL (optional override)", type: string }
           - { name: text2031, label: "2031 sentence", type: string, required: true }
-          - { name: link2031, label: "2031 URL (optional override)", type: string }
       - name: creative
         label: "Creative production"
         type: object
         fields:
           - { name: title, label: Path title, type: string, required: true }
-          - { name: url, label: Odyssey Plans URL, type: string }
           - { name: text2027, label: "2027 sentence", type: string, required: true }
-          - { name: link2027, label: "2027 URL (optional override)", type: string }
           - { name: text2028, label: "2028 sentence", type: string, required: true }
-          - { name: link2028, label: "2028 URL (optional override)", type: string }
           - { name: text2029, label: "2029 sentence", type: string, required: true }
-          - { name: link2029, label: "2029 URL (optional override)", type: string }
           - { name: text2030, label: "2030 sentence", type: string, required: true }
-          - { name: link2030, label: "2030 URL (optional override)", type: string }
           - { name: text2031, label: "2031 sentence", type: string, required: true }
-          - { name: link2031, label: "2031 URL (optional override)", type: string }
       - name: painting
         label: "Oil painting"
         type: object
         fields:
           - { name: title, label: Path title, type: string, required: true }
-          - { name: url, label: Odyssey Plans URL, type: string }
           - { name: text2027, label: "2027 sentence", type: string, required: true }
-          - { name: link2027, label: "2027 URL (optional override)", type: string }
           - { name: text2028, label: "2028 sentence", type: string, required: true }
-          - { name: link2028, label: "2028 URL (optional override)", type: string }
           - { name: text2029, label: "2029 sentence", type: string, required: true }
-          - { name: link2029, label: "2029 URL (optional override)", type: string }
           - { name: text2030, label: "2030 sentence", type: string, required: true }
-          - { name: link2030, label: "2030 URL (optional override)", type: string }
           - { name: text2031, label: "2031 sentence", type: string, required: true }
-          - { name: link2031, label: "2031 URL (optional override)", type: string }
 
   - name: projects
     label: Projects

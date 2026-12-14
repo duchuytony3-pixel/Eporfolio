@@ -2,35 +2,65 @@
 import data from '../data/timeline.json';
 const paths: Record<string,string>[] = [data.hr,data.creative,data.painting];
 const years = [2027,2028,2029,2030,2031];
-function safe(value?: string) {
-  try { const url = new URL(value || ''); if (url.protocol === 'https:') return url.href; } catch {}
-}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pages = paths.flatMap((path,i) => [0,1].map(j => ({
+  src: base + '/images/odyssey/plan-' + (2+i*2+j) + '.jpg',
+  label: path.title + (j ? ' — Reflection' : ' — Five-year plan')
+})));
 ---
 <div class="journey">
   <div class="picker">
     <select aria-label={data.heading} id="path-picker">
-      <option value="" disabled selected>{data.heading}</option>
-      {paths.map((path,i) => <option value={i}>{path.title}</option>)}
+      {paths.map((path,i) => <option value={i} selected={i===1}>{path.title}</option>)}
     </select>
   </div>
   {paths.map((path,i) => (
-    <section hidden class="track" id={'journey-'+i} aria-label={path.title}>
+    <section hidden={i!==1} class="track" id={'journey-'+i} aria-label={path.title}>
       <div class="years" role="group" aria-label={path.title + ' timeline'}>
+        <svg class="smoke" viewBox="0 0 1040 126" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id={'haze'+i} x="-10%" y="-40%" width="120%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency=".008 .027" numOctaves="3" seed={i+3} result="mist" />
+              <feDisplacementMap in="SourceGraphic" in2="mist" scale="42" xChannelSelector="R" yChannelSelector="G" />
+              <feGaussianBlur stdDeviation="1.4" />
+            </filter>
+          </defs>
+          <g filter={'url(#haze'+i+')'} fill="none" stroke="currentColor">
+            {Array.from({length:48},(_,n) => {
+              const a=n-24;
+              return <path stroke-opacity=".085" stroke-width={n%5===0?2:1}
+                d={`M0 ${65+a*.3} C135 ${-28+a*2} 180 ${142-a} 310 ${64+a*.24} S480 ${36+a*1.7} 550 ${64-a*.4} S710 ${130-a*2} 815 ${60+a*.15} S965 ${14+a*2} 1040 ${65+a*.4}`} />;
+            })}
+          </g>
+        </svg>
         {[data.start,...years].map((year,j) => (
-          <button type="button" aria-pressed={j===1} aria-controls={'step-'+i+'-'+j}>{year}</button>
+          <button type="button" aria-pressed={j===1} aria-controls={'step-'+i+'-'+j}><span>{year}</span></button>
         ))}
       </div>
       <div class="result" aria-live="polite" aria-atomic="true">
         {[data.start,...years].map((year,j) => {
-          const url = safe(path['link'+year]) || safe(path.url);
           return <div id={'step-'+i+'-'+j} hidden={j!==1}>
             <p>{j===0 ? data.heading + ' · ' + path.title : path['text'+year]}</p>
-            {url && <a href={url} target="_blank" rel="noopener noreferrer">{data.linkLabel || 'Odyssey Plans'} ↗</a>}
           </div>
         })}
       </div>
     </section>
   ))}
+  <div class="actions"><button class="open" aria-haspopup="dialog">{data.linkLabel || 'Odyssey Plans'} <span aria-hidden="true">⤢</span></button></div>
+  <dialog aria-label="Odyssey Plans" data-lenis-prevent>
+    <div class="bar">
+      <strong aria-live="polite"></strong>
+      <button class="close" aria-label="Close Odyssey Plans">×</button>
+    </div>
+    <div class="sheet">
+      {pages.map(page => <img data-src={page.src} alt={page.label} width="1600" height="900" hidden />)}
+    </div>
+    <div class="bar">
+      <button class="prev" aria-label="Previous page">←</button>
+      <button class="zoom">Zoom in</button>
+      <button class="next" aria-label="Next page">→</button>
+    </div>
+  </dialog>
 </div>
 <script>
   const picker = document.querySelector<HTMLSelectElement>('#path-picker')!;
@@ -51,6 +81,35 @@ function safe(value?: string) {
       });
     });
   });
+  const dialog = document.querySelector<HTMLDialogElement>('.journey dialog')!;
+  const sheet = dialog.querySelector<HTMLElement>('.sheet')!;
+  const slides = Array.from(sheet.querySelectorAll('img'));
+  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  let current = 0;
+  function renderPage(index: number) {
+    current = (index + slides.length) % slides.length;
+    const slide = slides[current];
+    if (!slide.hasAttribute('src')) slide.src = slide.dataset.src!;
+    slides.forEach((img,j) => img.hidden = j !== current);
+    dialog.querySelector('strong')!.textContent = (current+1) + ' / ' + slides.length + ' · ' + slide.alt;
+    sheet.classList.remove('large');
+    zoom.textContent = 'Zoom in';
+    sheet.scrollTo(0,0);
+  }
+  document.querySelector('.journey .open')!.addEventListener('click', () => {
+    renderPage(Number(picker.value)*2);
+    dialog.showModal();
+  });
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.prev')!.addEventListener('click', () => renderPage(current-1));
+  dialog.querySelector('.next')!.addEventListener('click', () => renderPage(current+1));
+  zoom.onclick = () => { zoom.textContent = sheet.classList.toggle('large') ? 'Zoom out' : 'Zoom in'; };
+  dialog.addEventListener('keydown', e => {
+    if (sheet.classList.contains('large')) return;
+    if (e.key === 'ArrowRight') renderPage(current+1);
+    if (e.key === 'ArrowLeft') renderPage(current-1);
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 </script>
 <style>
   [hidden] { display:none; }
@@ -58,18 +117,32 @@ function safe(value?: string) {
   .picker::after { content:''; position:absolute; right:.4rem; top:42%; width:.45rem; height:.45rem; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none; }
   select { appearance:none; font:inherit; font-weight:600; font-size:1.05rem; letter-spacing:-.025em; cursor:pointer; background:var(--page-bg); color:inherit; border:0; border-bottom:1px solid var(--page-line); border-radius:0; max-width:100%; min-height:44px; padding:0 2rem 0 0; }
   select:hover { border-color:currentColor; }
-  .years { display:flex; justify-content:space-between; margin:2rem 0 1.5rem; position:relative; }
-  .years::before { content:''; position:absolute; top:10px; left:6%; right:6%; height:1px; background:var(--page-line); }
-  button { display:flex; flex-direction:column; align-items:center; position:relative; width:12%; min-height:48px; cursor:pointer; padding:0; border:0; font:inherit; font-size:clamp(.82rem,1.4vw,1.15rem); color:inherit; background:none; font-variant-numeric:tabular-nums; }
-  button::before { content:''; box-sizing:border-box; width:11px; height:11px; margin:5px auto 10px; border-radius:50%; background:var(--page-bg); border:1px solid currentColor; box-shadow:0 0 0 4px var(--page-bg); }
-  button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.3); }
-  button[aria-pressed=true] { font-weight:700; }
-  .result { min-height:8rem; }
-  p { margin:0 0 .8rem; font-size:clamp(1.15rem,1.85vw,1.7rem); line-height:1.35; letter-spacing:-.03em; max-width:40ch; }
-  a { color:inherit; font-size:.825rem; text-underline-offset:.25em; }
+  button { cursor:pointer; background:none; color:inherit; font:inherit; border:0; padding:0; min-height:44px; }
+  .years { display:flex; justify-content:space-between; position:relative; margin:1rem 0 1.75rem; --height:clamp(90px,10vw,150px); }
+  .smoke { position:absolute; width:100%; height:var(--height); pointer-events:none; color:inherit; }
+  .years button { width:16.666%; position:relative; display:flex; flex-direction:column; align-items:center; gap:.6rem; font-size:clamp(.8rem,1.3vw,1.1rem); font-variant-numeric:tabular-nums; }
+  .years button::before { content:''; box-sizing:border-box; margin-top:calc(var(--height)/2 - 6px); width:12px; height:12px; border:1px solid; border-radius:50%; background:var(--page-bg); box-shadow:0 0 0 3px var(--page-bg); }
+  .years span { margin-top:calc(var(--height)/2 - 10px); opacity:.72; }
+  .years button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.25); }
+  .years button[aria-pressed=true] span { font-weight:700; opacity:1; }
+  .result { min-height:3.5rem; }
+  p { margin:0; font-size:clamp(.9rem,1.1vw,1rem); line-height:1.55; max-width:65ch; }
+  .actions { display:flex; justify-content:flex-end; }
+  .open { font-size:.84rem; text-decoration:underline; text-underline-offset:.25em; }
+  dialog { margin:auto; padding:0; border:1px solid var(--page-line); color:var(--page-ink); background:var(--page-bg); width:min(94vw,1350px,calc((94dvh - 96px)*1.7778)); max-width:96vw; }
+  dialog::backdrop { background:rgb(0 0 0 / .76); }
+  :global(html:has(.journey dialog[open])) { overflow:hidden; }
+  .bar { display:flex; gap:.5rem; align-items:center; justify-content:space-between; padding:0 .75rem; font-size:.82rem; }
+  .bar button { min-width:44px; font-size:1.45rem; }
+  .bar .zoom { font-size:.84rem; }
+  .sheet { overflow:auto; max-height:calc(92dvh - 100px); overscroll-behavior:contain; }
+  .sheet img:not([hidden]) { display:block; width:100%; height:auto; }
+  .sheet.large img:not([hidden]) { width:max(155%,1100px); }
   @media(prefers-reduced-motion:no-preference) {
-    .track:not([hidden]), .result > div:not([hidden]) { animation:enter .38s ease-out; }
-    button::before { transition:transform .25s,background .25s; }
+    .track:not([hidden]), .result > div:not([hidden]),dialog[open] { animation:enter .38s ease-out; }
+    .years button::before { transition:transform .25s,background .25s; }
+    .track:not([hidden]) .smoke g { transform-origin:center; animation:drift 9s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform:scale(1.06,.83) translateY(4px); } }
     @keyframes enter { from { opacity:0; transform:translateY(6px); } }
   }
 </style>
