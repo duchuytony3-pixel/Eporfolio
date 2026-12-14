@@ -70,7 +70,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function layout() {
-    const nextPeriod = desktopMotion.matches && photos.childElementCount > 0 && !gallery.hidden
+    const nextPeriod = desktopMotion.matches && photos.childElementCount > 1 && !gallery.hidden
       ? photos.getBoundingClientRect().height : 0;
 
     if (!nextPeriod) {
@@ -110,6 +110,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     observer.unobserve(photos);
     photos = set.cloneNode(true) as HTMLElement;
     selected = set;
+    viewport.toggleAttribute('data-single', photos.childElementCount === 1);
     period = offset = 0;
     track.replaceChildren(photos);
     track.style.removeProperty('transform');
@@ -123,11 +124,13 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   function animateSet(outgoing: boolean) {
     const sharp = { translate: '0 0', filter: 'blur(0)', opacity: 1 };
     const soft = { translate: period ? '0 0' : `0 ${outgoing ? 54 : -64}px`, filter: 'blur(6px)', opacity: 0 };
-    turns = -1;
+    turns = outgoing || !period ? 0 : -Math.min(2, 2.5 * viewport.clientHeight / period);
+    // Start a bounded distance above the landing point, even on long sets.
+    if (!outgoing && period) offset -= turns * period;
     const animation = track.animate(outgoing ? [sharp, soft] : [soft, sharp], {
-      duration: outgoing ? 155 : 335,
-      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.18,.68,.26,1)',
-      fill: outgoing ? 'forwards' : 'none',
+      duration: outgoing ? 155 : (period ? Math.min(1800, 950 + period * .28) : 320),
+      easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.28,.08,.22,1)',
+      fill: 'forwards',
     });
     transition = animation;
     wake();
@@ -158,7 +161,14 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
       outgoing.cancel();
     }
     replaceSet(next);
-    animateSet(false);
+    const incoming = animateSet(false);
+    try { await incoming.finished; } catch { return; }
+    if (transition !== incoming) return;
+    offset += reelOffset();
+    turns = 0;
+    incoming.cancel();
+    transition = undefined;
+    draw();
   }
 
   function queueScroll(distance: number) {

@@ -28,6 +28,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   const center = [0, 0];
   const headVelocity = [0, 0];
   const target = [0, 0];
+  const previousTarget = [0, 0];
   const controlPoints = 14;
   const brushPoints = controlPoints * 2 - 1;
   const path = Array<number>(controlPoints * 2).fill(0);
@@ -266,15 +267,16 @@ function startBlob(canvas: HTMLCanvasElement) {
 
   function advanceTrail(elapsed: number) {
     // Smaller steps keep the same bend when frames arrive at different rates.
-    const steps = Math.max(1, Math.ceil(elapsed / 8.33));
+    const steps = Math.max(1, Math.ceil(elapsed / 4.17));
     const step = elapsed / steps;
-    const response = 1 / 14;
+    const response = 1 / 19;
     const damping = Math.exp(-step * response);
     for (let tick = 0; tick < steps; tick++) {
       for (let axis = 0; axis < 2; axis++) {
-        const offset = center[axis] - target[axis];
+        const sample = previousTarget[axis] + (target[axis] - previousTarget[axis]) * (tick + 1) / steps;
+        const offset = center[axis] - sample;
         const velocity = headVelocity[axis] + offset * response;
-        center[axis] = target[axis] + (offset + velocity * step) * damping;
+        center[axis] = sample + (offset + velocity * step) * damping;
         headVelocity[axis] = (headVelocity[axis] - velocity * step * response) * damping;
         path[axis] = center[axis];
       }
@@ -282,7 +284,7 @@ function startBlob(canvas: HTMLCanvasElement) {
         const dx = path[index - 2] - path[index];
         const dy = path[index - 1] - path[index + 1];
         const stretch = 1 - Math.exp(-Math.hypot(dx, dy) / 90);
-        const follow = 1 - Math.exp(-step * (1 + 3.8 * stretch * stretch) / 47);
+        const follow = 1 - Math.exp(-step * (1 + 3.1 * stretch * stretch) / 49);
         path[index] += dx * follow;
         path[index + 1] += dy * follow;
       }
@@ -374,6 +376,8 @@ function startBlob(canvas: HTMLCanvasElement) {
     const idle = Math.min(1, Math.max(0, (timestamp - lastMove - 55) / 370));
     const opacityTarget = 1 - idle * idle * (3 - 2 * idle);
     advanceTrail(elapsed);
+    previousTarget[0] = target[0];
+    previousTarget[1] = target[1];
     updateBrushPath();
     const fadeTime = opacityTarget > uniforms.opacity.value ? 48 : 80;
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (1 - Math.exp(-elapsed / fadeTime));
@@ -410,8 +414,8 @@ function startBlob(canvas: HTMLCanvasElement) {
   document.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || !motion.matches || document.hidden) return;
     if (canvas.hidden) {
-      center[0] = event.clientX;
-      center[1] = event.clientY;
+      previousTarget[0] = center[0] = event.clientX;
+      previousTarget[1] = center[1] = event.clientY;
       headVelocity[0] = headVelocity[1] = 0;
       for (let index = 0; index < path.length; index += 2) {
         path[index] = event.clientX;

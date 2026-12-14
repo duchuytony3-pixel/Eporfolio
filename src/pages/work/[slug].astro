@@ -23,9 +23,9 @@ const { Content } = await render(project);
 const { title, image, alt, gallery, sections = [] } = project.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const photos = gallery ?? [];
-const includeCover = image && !photos.some((photo) => photo.image === image);
-const projectPhotos = includeCover ? [{ image, alt, caption: undefined }, ...photos] : photos;
 const bullets = sections ?? [];
+const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0, 1)
+  : bullets.find(b => b.gallery?.length)?.gallery?.slice(0, 1) ?? [];
 ---
 
 <!doctype html>
@@ -76,13 +76,13 @@ const bullets = sections ?? [];
       </section>
       {(projectPhotos.length > 0 || bullets.some((bullet) => bullet.gallery?.length)) && (
         <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery hidden={!projectPhotos.length}>
-          <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport>
+          <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport data-single>
             <div class="gallery-track" data-gallery-track>
               <ProjectGallerySet photos={projectPhotos} />
             </div>
           </div>
-          {bullets.map((bullet, index) => bullet.gallery?.length ? (
-            <template data-bullet-gallery={index}><ProjectGallerySet photos={bullet.gallery} /></template>
+          {bullets.map((bullet, index) => (bullet.gallery?.length || photos.length) ? (
+            <template data-bullet-gallery={index}><ProjectGallerySet photos={bullet.gallery?.length ? bullet.gallery : photos} /></template>
           ) : null)}
         </section>
       )}
@@ -103,7 +103,7 @@ const bullets = sections ?? [];
           closing = box.animate([
             {height: box.getBoundingClientRect().height+'px', overflow:'hidden'},
             {height:'0px', opacity:0, overflow:'hidden'}
-          ],{duration:450,easing:'cubic-bezier(.4,0,.18,1)',fill:'forwards'});
+          ],{duration:330,easing:'cubic-bezier(.4,0,.18,1)',fill:'forwards'});
           closing.onfinish = () => {
             open.open = false;
             closing?.cancel();
@@ -160,12 +160,23 @@ const bullets = sections ?? [];
   .bullet-copy p { margin: 0; white-space: pre-wrap; }
   .bullet-copy p + p { margin-block-start: .9em; }
   @media (prefers-reduced-motion:no-preference) {
-    details[open] > .unroll { animation: pull-down 720ms cubic-bezier(.42,0,.16,1) both; }
-    details[open] .copy-inner { animation: ink-in 340ms ease-out 710ms both; }
+    details[open] > .unroll { animation: pull-down 510ms cubic-bezier(.42,0,.16,1) both; }
+    details[open] .copy-inner { animation: ink-in 260ms ease-out 420ms both; }
     @keyframes pull-down { from { grid-template-rows:0fr; } to { grid-template-rows:1fr; } }
     @keyframes ink-in { from { opacity:0; transform:translateY(-10px); } }
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
+  .gallery-viewport[data-single] { overflow: clip; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-viewport[data-single] :global(.photo-slot) {
+      animation: banner-turn 1350ms cubic-bezier(.24,.04,.21,1) both;
+    }
+    @keyframes banner-turn {
+      from { transform: rotate(-720deg) scale(.33); opacity: 0; }
+      25% { opacity: 1; }
+      to { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+  }
   .gallery[hidden] { display: none; }
   .gallery-viewport[data-looping] { overflow: hidden; }
   .gallery-viewport:focus-visible, .story:focus-visible {
@@ -174,7 +185,7 @@ const bullets = sections ?? [];
   }
   @media (prefers-reduced-motion: no-preference) {
     :global(html[data-project-entering]) .story {
-      animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 650ms both;
+      animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 350ms both;
     }
     :global(html[data-project-entering]) .gallery-viewport {
       animation: gallery-arrive 650ms cubic-bezier(.15,.68,.25,1) 0ms both;
