@@ -216,7 +216,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     padding-block: 3rem;
   }
   .cover.hero-portrait {
-    width: min(100%, 16rem);
+    width: min(100%, 18rem);
     aspect-ratio: 1;
     margin-top: clamp(1.5rem, 3vw, 2.75rem);
   }
@@ -231,7 +231,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index li { width: fit-content; max-width: 100%; }
   .index li + li { margin-top: .3rem; }
   .artefact-count { font-variant-numeric: tabular-nums; }
-  .index h2 { margin: 0 0 .75rem; }
+  .index h2 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 2.65vw, 2.4rem); line-height: 1.02; letter-spacing: -.045em; }
   header { position: sticky; top: 0; z-index: 4; background: var(--page-bg); }
   header nav a { text-decoration: none; position: relative; }
   header nav a::after {
@@ -246,8 +246,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .timeline { border-top: 1px solid var(--page-line); min-height: 58svh; }
   .info, .timeline { padding-block: clamp(2rem, 5vw, 5rem); }
   .timeline h2, .info h2, footer h2 { margin: 0 0 1.5rem; }
-  .timeline h2, .info h2, .index h2, footer h2 { font-size: clamp(1.55rem, 2.35vw, 2.15rem); line-height: 1.02; letter-spacing: -.045em; }
-  .index a { font-size: clamp(1.05rem, 1.48vw, 1.45rem); letter-spacing: -.025em; }
+  .timeline h2, .info h2, footer h2 { font-size: clamp(1.55rem, 2.35vw, 2.15rem); line-height: 1.02; letter-spacing: -.045em; }
+  .index a { font-size: clamp(1.18rem, 1.66vw, 1.625rem); letter-spacing: -.025em; }
 
   .info p { font-size: clamp(1rem, 1.23vw, 1.17rem); line-height: 1.58; letter-spacing: -.01em; }
   .work { min-width: 0; }

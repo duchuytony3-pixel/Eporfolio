@@ -148,7 +148,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .description :global(li + li) { margin-block-start: .45em; }
   .description:empty { display: none; }
   .project-bullets details, .project-item-title { border-bottom: 1px solid var(--page-line); }
-  .project-bullets summary, .project-item-title { padding: .55rem .1rem; font-size: 1rem; font-weight: 600; }
+  .project-bullets summary, .project-item-title { padding: .72rem .1rem; font-size: clamp(1.15rem, 1.55vw, 1.4rem); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
   .project-bullets summary { cursor: pointer; }
   .project-item-title { margin: 0; }
   .project-item-title::before { content: '•  '; }
@@ -209,7 +209,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   @media (min-width: 48rem) {
     .story { padding-inline-end: clamp(1.25rem, 2vw, 2rem); }
     .project {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
       gap: 0;
       padding: 2rem 0 0;
     }
