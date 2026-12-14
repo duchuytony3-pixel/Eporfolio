@@ -1,7 +1,14 @@
 ---
 import data from '../data/timeline.json';
 const paths: Record<string,string>[] = [data.hr,data.creative,data.painting];
-const years = [2027,2028,2029,2030,2031];
+// Centers of the original printed labels in the 1848 × 851 PNG.
+const milestones = [
+  {year:2027, x:238.5, y:667},
+  {year:2028, x:596.5, y:134},
+  {year:2029, x:906, y:667},
+  {year:2030, x:1225, y:134},
+  {year:2031, x:1538, y:667},
+];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   src: base + '/images/odyssey/plan-' + (2+i*2+j) + '.jpg',
@@ -17,32 +24,20 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   {paths.map((path,i) => (
     <section hidden={i!==1} class="track" id={'journey-'+i} aria-label={path.title}>
       <div class="years" role="group" aria-label={path.title + ' timeline'}>
-        <svg class="smoke" viewBox="0 0 1040 126" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <filter id={'haze'+i} x="-10%" y="-40%" width="120%" height="180%">
-              <feTurbulence type="fractalNoise" baseFrequency=".008 .027" numOctaves="3" seed={i+3} result="mist" />
-              <feDisplacementMap in="SourceGraphic" in2="mist" scale="42" xChannelSelector="R" yChannelSelector="G" />
-              <feGaussianBlur stdDeviation="1.4" />
-            </filter>
-          </defs>
-          <g filter={'url(#haze'+i+')'} fill="none" stroke="currentColor">
-            {Array.from({length:48},(_,n) => {
-              const a=n-24;
-              return <path stroke-opacity=".085" stroke-width={n%5===0?2:1}
-                d={`M0 ${65+a*.3} C135 ${-28+a*2} 180 ${142-a} 310 ${64+a*.24} S480 ${36+a*1.7} 550 ${64-a*.4} S710 ${130-a*2} 815 ${60+a*.15} S965 ${14+a*2} 1040 ${65+a*.4}`} />;
-            })}
-          </g>
-        </svg>
-        {[data.start,...years].map((year,j) => (
-          <button type="button" aria-pressed={j===1} aria-controls={'step-'+i+'-'+j}><span>{year}</span></button>
+        <img class="smoke" src={base + '/images/odyssey/smoke-timeline.png'}
+          alt="" width="1848" height="851" decoding="async" />
+        {milestones.map(({year,x,y},j) => (
+          <button type="button" aria-pressed={j===0} aria-controls={'step-'+i+'-'+j}
+            aria-label={'0'+(j+1)+' · '+year} title={String(year)}
+            style={{left:(100*x/1848)+'%',top:(100*y/851)+'%'}}></button>
         ))}
       </div>
       <div class="result" aria-live="polite" aria-atomic="true">
-        {[data.start,...years].map((year,j) => {
-          return <div id={'step-'+i+'-'+j} hidden={j!==1}>
-            <p>{j===0 ? data.heading + ' · ' + path.title : path['text'+year]}</p>
+        {milestones.map(({year},j) => (
+          <div id={'step-'+i+'-'+j} hidden={j!==0}>
+            <p><strong>{year}</strong> · {path['text'+year]}</p>
           </div>
-        })}
+        ))}
       </div>
     </section>
   ))}
@@ -118,13 +113,21 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   select { appearance:none; font:inherit; font-weight:600; font-size:1.05rem; letter-spacing:-.025em; cursor:pointer; background:var(--page-bg); color:inherit; border:0; border-bottom:1px solid var(--page-line); border-radius:0; max-width:100%; min-height:44px; padding:0 2rem 0 0; }
   select:hover { border-color:currentColor; }
   button { cursor:pointer; background:none; color:inherit; font:inherit; border:0; padding:0; min-height:44px; }
-  .years { display:flex; justify-content:space-between; position:relative; margin:1rem 0 1.75rem; --height:clamp(90px,10vw,150px); }
-  .smoke { position:absolute; width:100%; height:var(--height); pointer-events:none; color:inherit; }
-  .years button { width:16.666%; position:relative; display:flex; flex-direction:column; align-items:center; gap:.6rem; font-size:clamp(.8rem,1.3vw,1.1rem); font-variant-numeric:tabular-nums; }
-  .years button::before { content:''; box-sizing:border-box; margin-top:calc(var(--height)/2 - 6px); width:12px; height:12px; border:1px solid; border-radius:50%; background:var(--page-bg); box-shadow:0 0 0 3px var(--page-bg); }
-  .years span { margin-top:calc(var(--height)/2 - 10px); opacity:.72; }
-  .years button:is(:hover,[aria-pressed=true])::before { background:currentColor; transform:scale(1.25); }
-  .years button[aria-pressed=true] span { font-weight:700; opacity:1; }
+  .years { position:relative; margin:1rem 0 1.5rem; }
+  .smoke { display:block; width:100%; height:auto; }
+  :global(html[data-theme="dark"]) .smoke { filter:invert(1); }
+  .years button {
+    position:absolute; transform:translate(-50%,-50%);
+    width:clamp(44px,6%,94px); height:clamp(44px,11%,80px);
+    background:transparent; appearance:none; touch-action:manipulation;
+  }
+  .years button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+  .years button::after {
+    content:''; position:absolute; left:24%; right:24%; bottom:14%;
+    height:1px; background:currentColor; opacity:0;
+  }
+  .years button:nth-of-type(even)::after { top:14%; bottom:auto; }
+  .years button:hover::after, .years button[aria-pressed=true]::after { opacity:.72; }
   .result { min-height:3.5rem; }
   p { margin:0; font-size:clamp(.9rem,1.1vw,1rem); line-height:1.55; max-width:65ch; }
   .actions { display:flex; justify-content:flex-end; }
@@ -140,9 +143,7 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   .sheet.large img:not([hidden]) { width:max(155%,1100px); }
   @media(prefers-reduced-motion:no-preference) {
     .track:not([hidden]), .result > div:not([hidden]),dialog[open] { animation:enter .38s ease-out; }
-    .years button::before { transition:transform .25s,background .25s; }
-    .track:not([hidden]) .smoke g { transform-origin:center; animation:drift 9s ease-in-out infinite alternate; }
-    @keyframes drift { to { transform:scale(1.06,.83) translateY(4px); } }
+    .years button::after { transition:opacity .22s ease; }
     @keyframes enter { from { opacity:0; transform:translateY(6px); } }
   }
 </style>
