@@ -89,31 +89,14 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     </main>
     <script>
       for (const group of document.querySelectorAll('[data-project-bullets]')) {
-        const story = group.closest<HTMLElement>('.story')!;
-        const desktop = matchMedia('(min-width: 48rem)');
-        let slide: Animation | undefined;
-        function moveStory(update: () => void) {
-          if (!desktop.matches) { update(); return; }
-          const before = story.getBoundingClientRect().top;
-          slide?.cancel();
-          update();
-          const dy = before - story.getBoundingClientRect().top;
-          if (Math.abs(dy) < 1) return;
-          slide = story.animate([{ translate: '0 ' + dy + 'px' }, { translate: '0 0' }],
-            { duration: 420, easing: 'cubic-bezier(.22,.72,.22,1)' });
-        }
         let closing: Animation | undefined;
         let next: HTMLDetailsElement | null = null;
         group.addEventListener('click', event => {
           if (!(event.target instanceof Element) || event.defaultPrevented) return;
           const item = event.target.closest('summary')?.closest('details');
           const open = group.querySelector<HTMLDetailsElement>('details[open]');
-          if (!item || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (!item || !open || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           event.preventDefault();
-          if (!open) {
-            moveStory(() => { item.open = true; });
-            return;
-          }
           next = item === open ? null : item;
           if (closing) return;
           const box = open.querySelector<HTMLElement>('.unroll')!;
@@ -122,12 +105,10 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
             {height:'0px', opacity:0, overflow:'hidden'}
           ],{duration:330,easing:'cubic-bezier(.4,0,.18,1)',fill:'forwards'});
           closing.onfinish = () => {
-            moveStory(() => {
-              open.open = false;
-              closing?.cancel();
-              closing = undefined;
-              if (next) next.open = true;
-            });
+            open.open = false;
+            closing?.cancel();
+            closing = undefined;
+            if (next) next.open = true;
           };
         });
       }
@@ -152,10 +133,10 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   header nav { display: flex; align-items: center; gap: .9rem; }
   .back-link { font-size: .8125rem; white-space: nowrap; }
   a { color: inherit; text-underline-offset: .25em; }
-  .project { display: grid; align-items: start; gap: 2rem; padding: 1.75rem 0; }
+  .project { display: grid; align-items: start; gap: 2rem; padding: 1.25rem 0; }
   .story { min-width: 0; font-size: clamp(1.0625rem, 1.42vw, 1.1875rem); line-height: 1.62; }
   h1 {
-    margin: 0 0 .7em;
+    margin: 0 0 .5em;
     font: 700 clamp(1.85rem, 3.5vw, 3.2rem)/1.08 Georgia, serif;
     letter-spacing: -.055em;
     overflow-wrap: anywhere;
@@ -217,10 +198,6 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
       grid-template-rows: auto;
     }
     .project:not(:has(details[open])) .gallery:not([data-overview]) { height: calc(100svh - 8rem); overflow: clip; }
-    .project[data-section="elegant-war"]:not(:has(details[open])) .story {
-      padding-bottom: clamp(4rem, 12svh, 8rem);
-    }
-    .project[data-section="elegant-war"]:not(:has(details[open])) h1 { margin-bottom: .5em; }
     .project[data-section="travel-with-purpose"] .gallery[data-overview] :global(figure) {
       width: 83%;
       justify-self: end;
@@ -230,11 +207,6 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     .gallery[data-overview] :global(.gallery-set) { padding-bottom: 0; }
     .gallery[data-overview] :global(.photo-slot img) {
       max-height: min(76svh, 46rem);
-    }
-    .project:not(:has(details[open])) .story {
-      align-self: center;
-      padding-inline-end: clamp(2rem, 4vw, 4.5rem);
-      padding-bottom: 3svh;
     }
     .project-bullets { border-top: 1px solid var(--page-line); }
     .project-bullets :is(summary, .project-item-title) {
@@ -246,7 +218,6 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
       width: 90%;
       justify-self: end;
     }
-    .project[data-section="elegant-war"]:not(:has(details[open])) h1 { margin-bottom: .42em; }
   }
   .gallery-viewport[data-looping] .gallery-track { will-change: transform; }
   .project { overflow-anchor: none; }
@@ -290,11 +261,11 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   }
   .gallery-viewport[data-looping] { height:min(76svh, 42rem); overflow-anchor:none; }
   @media (min-width: 48rem) {
-    .story { padding-inline-end: clamp(1.25rem, 2vw, 2rem); }
+    .story { align-self: start; padding-inline-end: clamp(2rem, 4vw, 4.5rem); }
     .project {
       grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
       gap: 0;
-      padding: 2rem 0 0;
+      padding: 1.5rem 0 0;
     }
     .story { padding-bottom: 2rem; }
     .gallery {
