@@ -43,10 +43,16 @@ function startBlob(canvas: HTMLCanvasElement) {
   const titlePadding = 20;
   const themeDuration = parseFloat(getComputedStyle(root).getPropertyValue('--theme-duration')) || 0;
   const titleTexture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
+  // Repeated cards use the same GPU texture when the reel wraps.
+  const bySource = new Map<string, Texture>();
   const textures = new Map(photos.map((photo) => {
+    const src = photo.currentSrc || photo.src;
+    const cached = bySource.get(src);
+    if (cached) return [photo, cached] as const;
     const texture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
     if (photo.complete && photo.naturalWidth) texture.image = photo;
     else photo.addEventListener('load', () => { texture.image = photo; wake(); }, { once: true });
+    bySource.set(src, texture);
     return [photo, texture] as const;
   }));
   const uniforms = {
@@ -382,7 +388,17 @@ function startBlob(canvas: HTMLCanvasElement) {
     const fadeTime = opacityTarget > uniforms.opacity.value ? 48 : 80;
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (1 - Math.exp(-elapsed / fadeTime));
     updatePhotoMask();
-    renderer.render({ scene });
+    // Clear the previous stroke but shade only the current brush rectangle.
+    const sx = gl.drawingBufferWidth / innerWidth;
+    const sy = gl.drawingBufferHeight / innerHeight;
+    const left = Math.floor(brushBounds[0] * sx);
+    const bottom = Math.floor((innerHeight - brushBounds[3]) * sy);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(left, bottom, Math.ceil(brushBounds[2] * sx) - left,
+      Math.ceil((innerHeight - brushBounds[1]) * sy) - bottom);
+    renderer.render({ scene, clear: false });
+    gl.disable(gl.SCISSOR_TEST);
 
     if (opacityTarget || uniforms.opacity.value > .01) wake();
     else {

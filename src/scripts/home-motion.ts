@@ -9,12 +9,15 @@ const header = document.querySelector('header')!;
 const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]'));
 const sections = links.map(link => document.querySelector<HTMLElement>(link.hash)!);
 let offset = 0;
+let activeLink = -1;
 function highlight() {
   const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   let active = 0;
   sections.forEach((section, i) => {
     if (bottom || section.getBoundingClientRect().top <= offset + 3) active = i;
   });
+  if (active === activeLink) return;
+  activeLink = active;
   links.forEach((link, i) => {
     if (i === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');

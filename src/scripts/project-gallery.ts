@@ -37,7 +37,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     if (visible) wake();
   });
   visibility.observe(viewport);
-  const reelOffset = () => period * turns * (transition?.effect?.getComputedTiming().progress ?? 0);
+  const reelOffset = () => turns ? period * turns * (transition?.effect?.getComputedTiming().progress ?? 0) : 0;
 
   const wrap = (value: number) => ((value % period) + period) % period;
 
@@ -70,8 +70,10 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function layout() {
-    const nextPeriod = desktopMotion.matches && photos.childElementCount > 1 && !gallery.hidden
-      ? photos.getBoundingClientRect().height : 0;
+    const loop = desktopMotion.matches && photos.childElementCount > 1 && !gallery.hidden;
+    // Measure the final viewport before calculating how many copies are needed.
+    viewport.toggleAttribute('data-looping', loop);
+    const nextPeriod = loop ? photos.getBoundingClientRect().height : 0;
 
     if (!nextPeriod) {
       if (!period) return;
@@ -95,7 +97,6 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
       track.append(copy);
     }
     while (track.childElementCount > needed + 1) track.lastElementChild?.remove();
-    viewport.setAttribute('data-looping', '');
     viewport.scrollTop = 0;
     draw();
     wake();
@@ -110,6 +111,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     observer.unobserve(photos);
     photos = set.cloneNode(true) as HTMLElement;
     selected = set;
+    gallery.toggleAttribute('data-overview', set === overview);
     viewport.toggleAttribute('data-single', photos.childElementCount === 1);
     period = offset = 0;
     track.replaceChildren(photos);
@@ -122,9 +124,9 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function animateSet(outgoing: boolean) {
-    const sharp = { translate: '0 0', filter: 'blur(0)', opacity: 1 };
-    const soft = { translate: period ? '0 0' : `0 ${outgoing ? 54 : -64}px`, filter: 'blur(6px)', opacity: 0 };
-    turns = outgoing || !period ? 0 : -Math.min(2, 2.5 * viewport.clientHeight / period);
+    const sharp = { translate: '0 0', opacity: 1 };
+    const soft = { translate: period ? '0 0' : `0 ${outgoing ? 54 : -64}px`, opacity: 0 };
+    turns = outgoing || !period ? 0 : -Math.min(2, 1.75 * viewport.clientHeight / period);
     // Start a bounded distance above the landing point, even on long sets.
     if (!outgoing && period) offset -= turns * period;
     const animation = track.animate(outgoing ? [sharp, soft] : [soft, sharp], {
@@ -133,6 +135,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
       fill: 'forwards',
     });
     transition = animation;
+    draw();
     wake();
     return animation;
   }

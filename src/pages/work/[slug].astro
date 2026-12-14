@@ -55,7 +55,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
         <ThemeToggle />
       </nav>
     </header>
-    <main class="project">
+    <main class="project" data-section={project.id}>
       <section class="story" aria-labelledby="project-title" tabindex="0">
         <h1 id="project-title">{title}</h1>
         <div class="description"><Content /></div>
@@ -75,7 +75,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
         )}
       </section>
       {(projectPhotos.length > 0 || bullets.some((bullet) => bullet.gallery?.length)) && (
-        <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery hidden={!projectPhotos.length}>
+        <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery data-overview hidden={!projectPhotos.length}>
           <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport data-single>
             <div class="gallery-track" data-gallery-track>
               <ProjectGallerySet photos={projectPhotos} />
@@ -89,14 +89,31 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     </main>
     <script>
       for (const group of document.querySelectorAll('[data-project-bullets]')) {
+        const story = group.closest<HTMLElement>('.story')!;
+        const desktop = matchMedia('(min-width: 48rem)');
+        let slide: Animation | undefined;
+        function moveStory(update: () => void) {
+          if (!desktop.matches) { update(); return; }
+          const before = story.getBoundingClientRect().top;
+          slide?.cancel();
+          update();
+          const dy = before - story.getBoundingClientRect().top;
+          if (Math.abs(dy) < 1) return;
+          slide = story.animate([{ translate: '0 ' + dy + 'px' }, { translate: '0 0' }],
+            { duration: 420, easing: 'cubic-bezier(.22,.72,.22,1)' });
+        }
         let closing: Animation | undefined;
         let next: HTMLDetailsElement | null = null;
         group.addEventListener('click', event => {
           if (!(event.target instanceof Element) || event.defaultPrevented) return;
           const item = event.target.closest('summary')?.closest('details');
           const open = group.querySelector<HTMLDetailsElement>('details[open]');
-          if (!item || !open || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (!item || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           event.preventDefault();
+          if (!open) {
+            moveStory(() => { item.open = true; });
+            return;
+          }
           next = item === open ? null : item;
           if (closing) return;
           const box = open.querySelector<HTMLElement>('.unroll')!;
@@ -105,10 +122,12 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
             {height:'0px', opacity:0, overflow:'hidden'}
           ],{duration:330,easing:'cubic-bezier(.4,0,.18,1)',fill:'forwards'});
           closing.onfinish = () => {
-            open.open = false;
-            closing?.cancel();
-            closing = undefined;
-            if (next) next.open = true;
+            moveStory(() => {
+              open.open = false;
+              closing?.cancel();
+              closing = undefined;
+              if (next) next.open = true;
+            });
           };
         });
       }
@@ -118,6 +137,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
 </html>
 
 <style>
+  html { scrollbar-gutter: stable; }
   body { margin: 0 auto; max-width: 81rem; padding: 0 clamp(1rem, 5vw, 5rem); font: 1rem/1.55 Arial, sans-serif; }
   header {
     display: flex;
@@ -148,7 +168,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .description :global(li + li) { margin-block-start: .45em; }
   .description:empty { display: none; }
   .project-bullets details, .project-item-title { border-bottom: 1px solid var(--page-line); }
-  .project-bullets summary, .project-item-title { padding: .72rem .1rem; font-size: clamp(1.28rem, 1.82vw, 1.625rem); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+  .project-bullets summary, .project-item-title { padding: .72rem .1rem; font-size: clamp(1.16rem, 1.66vw, 1.48rem); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
   .project-bullets summary { cursor: pointer; }
   .project-item-title { margin: 0; }
   .project-item-title::before { content: '•  '; }
@@ -168,14 +188,14 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery-viewport[data-single] { overflow: clip; }
   /* Size only the closed overview, including on pages with one-image galleries. */
-  .project:not(:has(details[open])) .gallery { position: static; }
-  .project:not(:has(details[open])) .gallery-viewport {
+  .gallery[data-overview] { position: static; }
+  .gallery[data-overview] .gallery-viewport {
     max-height: none;
     overflow: clip;
   }
-  .project:not(:has(details[open])) .gallery :global(figure) { width: 100%; }
-  .project:not(:has(details[open])) .gallery :global(.photo-slot) { aspect-ratio: auto; }
-  .project:not(:has(details[open])) .gallery :global(.photo-slot img) {
+  .gallery[data-overview] :global(figure) { width: 100%; }
+  .gallery[data-overview] :global(.photo-slot) { aspect-ratio: auto; }
+  .gallery[data-overview] :global(.photo-slot img) {
     display: block;
     position: static;
     width: auto;
@@ -186,15 +206,29 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   }
   @media (min-width: 48rem) {
     .project:not(:has(details[open])) {
-      grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
       min-height: calc(100svh - 5rem);
       box-sizing: border-box;
-      align-content: center;
       padding-block: 1.5rem;
     }
-    .project:not(:has(details[open])) .gallery { align-self: center; }
-    .project:not(:has(details[open])) .gallery :global(.gallery-set) { padding-bottom: 0; }
-    .project:not(:has(details[open])) .gallery :global(.photo-slot img) {
+    .gallery[data-overview] {
+      align-self: start;
+      min-height: calc(100svh - 8rem);
+      align-content: center;
+      grid-template-rows: auto;
+    }
+    .project:not(:has(details[open])) .gallery:not([data-overview]) { height: calc(100svh - 8rem); overflow: clip; }
+    .project[data-section="elegant-war"]:not(:has(details[open])) .story {
+      padding-bottom: clamp(4rem, 12svh, 8rem);
+    }
+    .project[data-section="elegant-war"]:not(:has(details[open])) h1 { margin-bottom: .5em; }
+    .project[data-section="travel-with-purpose"] .gallery[data-overview] :global(figure) {
+      width: 83%;
+      justify-self: end;
+      margin-inline-end: 3%;
+    }
+    .gallery:not([data-overview]) { width: calc(100% * 47 / 52); justify-self: end; }
+    .gallery[data-overview] :global(.gallery-set) { padding-bottom: 0; }
+    .gallery[data-overview] :global(.photo-slot img) {
       max-height: min(76svh, 46rem);
     }
     .project:not(:has(details[open])) .story {
@@ -202,14 +236,20 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
       padding-inline-end: clamp(2rem, 4vw, 4.5rem);
       padding-bottom: 3svh;
     }
-    .project:not(:has(details[open])) .project-bullets { border-top: 1px solid var(--page-line); }
-    .project:not(:has(details[open])) :is(summary, .project-item-title) {
+    .project-bullets { border-top: 1px solid var(--page-line); }
+    .project-bullets :is(summary, .project-item-title) {
       padding-block: clamp(.85rem, 1.9svh, 1.3rem);
     }
   }
-  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-    .project { transition: grid-template-columns 390ms cubic-bezier(.22,.7,.25,1); }
+  @media (max-width: 47.999rem) {
+    .project[data-section="travel-with-purpose"] .gallery[data-overview] :global(figure) {
+      width: 90%;
+      justify-self: end;
+    }
+    .project[data-section="elegant-war"]:not(:has(details[open])) h1 { margin-bottom: .42em; }
   }
+  .gallery-viewport[data-looping] .gallery-track { will-change: transform; }
+  .project { overflow-anchor: none; }
   @media (prefers-reduced-motion: no-preference) {
     .gallery-viewport[data-single] :global(.photo-slot) {
       animation: banner-turn 1350ms cubic-bezier(.24,.04,.21,1) both;
@@ -252,7 +292,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
   @media (min-width: 48rem) {
     .story { padding-inline-end: clamp(1.25rem, 2vw, 2rem); }
     .project {
-      grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+      grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
       gap: 0;
       padding: 2rem 0 0;
     }
