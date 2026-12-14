@@ -41,7 +41,7 @@ const bullets = sections ?? [];
         const root = document.documentElement;
         root.dataset.projectEntering = String(performance.now());
         const finish = () => {
-          delete root.dataset.projectEntering;
+          setTimeout(() => { delete root.dataset.projectEntering; }, 1250);
         };
         event.viewTransition.finished.then(finish, finish);
       });
@@ -64,10 +64,9 @@ const bullets = sections ?? [];
             {bullets.map((bullet, index) => bullet.description?.trim() || bullet.gallery?.length ? (
               <details name="project-bullets" data-bullet={index}>
                 <summary>{bullet.title}</summary>
-                <div class="bullet-copy">
+                <div class="unroll"><div class="bullet-copy"><div class="copy-inner">
                   {bullet.description?.trim().split(/\r?\n(?:[ \t]*\r?\n)+|\r?\n(?=[ \t]*[-*] )/).filter(Boolean).map((paragraph) => <p>{paragraph}</p>)}
-                  {bullet.gallery?.length ? <a class="bullet-photos" href="#project-photos">View photos</a> : null}
-                </div>
+                </div></div></div>
               </details>
             ) : (
               <p class="project-item-title">{bullet.title}</p>
@@ -129,16 +128,16 @@ const bullets = sections ?? [];
   .project-item-title::before { content: '•  '; }
   .project-bullets summary::marker { content: '•  '; }
   .project-bullets details[open] > summary::marker { content: '−  '; }
-  .bullet-copy { padding: .35rem .2rem .95rem 1.05rem; overflow-wrap: anywhere; }
+  .unroll { display:grid; grid-template-rows:1fr; }
+  .bullet-copy { min-height:0; overflow:hidden; }
+  .copy-inner { padding: .35rem .2rem .95rem 1.05rem; overflow-wrap: anywhere; }
   .bullet-copy p { margin: 0; white-space: pre-wrap; }
   .bullet-copy p + p { margin-block-start: .9em; }
-  .bullet-photos { display: inline-block; margin-top: .65rem; }
-  @media (prefers-reduced-motion: no-preference) {
-    details[open] > .bullet-copy { animation: bullet-reveal 360ms cubic-bezier(.2,.65,.25,1) both; }
-    @keyframes bullet-reveal {
-      from { clip-path: inset(0 0 100%); transform: translateY(-.35rem); opacity: 0; }
-      to { clip-path: inset(0); transform: translateY(0); opacity: 1; }
-    }
+  @media (prefers-reduced-motion:no-preference) {
+    details[open] > .unroll { animation: pull-down 720ms cubic-bezier(.42,0,.16,1) both; }
+    details[open] .copy-inner { animation: ink-in 340ms ease-out 710ms both; }
+    @keyframes pull-down { from { grid-template-rows:0fr; } to { grid-template-rows:1fr; } }
+    @keyframes ink-in { from { opacity:0; transform:translateY(-10px); } }
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
   .gallery[hidden] { display: none; }
@@ -152,16 +151,16 @@ const bullets = sections ?? [];
       animation: story-arrive 500ms cubic-bezier(.22,.73,.24,1) 650ms both;
     }
     :global(html[data-project-entering]) .gallery-viewport {
-      animation: gallery-arrive 800ms cubic-bezier(.15,.68,.25,1) 390ms both;
+      animation: gallery-arrive 650ms cubic-bezier(.15,.68,.25,1) 0ms both;
     }
     @keyframes story-arrive {
-      from { clip-path: inset(0 0 100%); transform: translateY(.8rem); }
+      from { clip-path: inset(0 0 100%); transform: translateY(-.8rem); }
       to { clip-path: inset(0); transform: translateY(0); }
     }
     @keyframes gallery-arrive {
       from {
-        clip-path: inset(0 round 50% 50% 0 0);
-        transform: translateY(42%);
+        clip-path: inset(0 0 100%);
+        transform: translateY(-12%);
       }
       to {
         clip-path: inset(0 round 0);
@@ -169,6 +168,7 @@ const bullets = sections ?? [];
       }
     }
   }
+  .gallery-viewport[data-looping] { height:min(76svh, 42rem); overflow-anchor:none; }
   @media (min-width: 48rem) {
     .story { padding-inline-end: clamp(1.25rem, 2vw, 2rem); }
     .project {

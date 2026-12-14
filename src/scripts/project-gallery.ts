@@ -9,7 +9,7 @@ if (gallery && viewport && track && initialSet) {
 }
 
 function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLElement, initialSet: HTMLElement) {
-  const desktopMotion = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const desktopMotion = matchMedia('(prefers-reduced-motion: no-preference)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const overview = initialSet.cloneNode(true) as HTMLElement;
   const templates = new Map(
@@ -30,6 +30,13 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   let frame = 0;
   let lastFrame = 0;
 
+  let visible = true;
+  let resumeAt = 0;
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) wake();
+  });
+  visibility.observe(viewport);
   const reelOffset = () => period * turns * (transition?.effect?.getComputedTiming().progress ?? 0);
 
   const wrap = (value: number) => ((value % period) + period) % period;
@@ -50,9 +57,10 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     lastFrame = now;
     const step = Math.abs(pending) < 0.35 ? pending : pending * (1 - Math.exp(-elapsed / 88));
     offset += step;
+    if (now >= resumeAt && visible) offset -= elapsed * .024;
     pending -= step;
     draw();
-    if (pending || transition?.playState === 'running') wake();
+    if (visible || pending || transition?.playState === 'running') wake();
     else lastFrame = 0;
   }
 
@@ -62,7 +70,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function layout() {
-    const nextPeriod = desktopMotion.matches && photos.childElementCount > 1 && !gallery.hidden
+    const nextPeriod = desktopMotion.matches && photos.childElementCount > 0 && !gallery.hidden
       ? photos.getBoundingClientRect().height : 0;
 
     if (!nextPeriod) {
@@ -90,6 +98,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     viewport.setAttribute('data-looping', '');
     viewport.scrollTop = 0;
     draw();
+    wake();
   }
 
   const observer = new ResizeObserver(layout);
@@ -113,10 +122,10 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
 
   function animateSet(outgoing: boolean) {
     const sharp = { translate: '0 0', filter: 'blur(0)', opacity: 1 };
-    const soft = { translate: period ? '0 0' : `0 ${outgoing ? -32 : 44}px`, filter: 'blur(22px)', opacity: 0 };
-    turns = outgoing ? 1 : 2;
+    const soft = { translate: period ? '0 0' : `0 ${outgoing ? 54 : -64}px`, filter: 'blur(6px)', opacity: 0 };
+    turns = -1;
     const animation = track.animate(outgoing ? [sharp, soft] : [soft, sharp], {
-      duration: outgoing ? 220 : 570,
+      duration: outgoing ? 155 : 335,
       easing: outgoing ? 'cubic-bezier(.52,.05,.76,.58)' : 'cubic-bezier(.18,.68,.26,1)',
       fill: outgoing ? 'forwards' : 'none',
     });
@@ -153,12 +162,13 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   function queueScroll(distance: number) {
+    resumeAt = performance.now() + 1500;
     pending = Math.max(-viewport.clientHeight, Math.min(viewport.clientHeight, pending + distance));
     wake();
   }
 
   viewport.addEventListener('wheel', (event) => {
-    if (!period || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!matchMedia("(min-width: 48rem) and (pointer:fine)").matches || !period || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
     queueScroll(event.deltaY * unit);
@@ -173,6 +183,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     queueScroll(amounts[event.key]);
   });
 
+  viewport.addEventListener('touchstart', () => { resumeAt = performance.now() + 3500; }, { passive:true });
   desktopMotion.addEventListener('change', layout);
   bullets?.addEventListener('toggle', () => { void selectGallery(); }, true);
   layout();
