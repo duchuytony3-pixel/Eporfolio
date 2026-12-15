@@ -58,7 +58,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     lastFrame = now;
     const step = Math.abs(pending) < 0.35 ? pending : pending * (1 - Math.exp(-elapsed / 88));
     offset += step;
-    if (!rollingSingle && now >= resumeAt && visible) offset -= elapsed * .024;
+    if (!rollingSingle && now >= resumeAt && visible) offset += elapsed * .028; // Move upward in CMS order at 28 px/s.
     pending -= step;
     draw();
     if (visible || pending || transition?.playState === 'running') wake();
