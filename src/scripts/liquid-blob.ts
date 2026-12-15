@@ -49,6 +49,7 @@ function startBlob(canvas: HTMLCanvasElement) {
   const lettering = new Texture(gl, { flipY:false, generateMipmaps:false, minFilter:gl.LINEAR });
   const smoke = new Texture(gl, { flipY:false, generateMipmaps:false, minFilter:gl.LINEAR });
   const uniforms = {
+    nativeTimeline: {value: 0},
     smoke: {value: smoke},
     smokeBox: {value: [-1,-1,-1,-1]},
     lettering: {value: lettering},
@@ -92,6 +93,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform float opacity;
       uniform float time;
       uniform sampler2D smoke;
+      uniform float nativeTimeline;
       uniform vec4 smokeBox;
       uniform sampler2D lettering;
       uniform vec4 textBox;
@@ -199,6 +201,12 @@ function startBlob(canvas: HTMLCanvasElement) {
         }
         vec3 ink = vec3(.14);
         float alpha = min(1.0, edge * 1.35) * opacity;
+        if (nativeTimeline > .5) {
+          // Exclusion on the monochrome section gives charcoal on white
+          // and light strokes over the actual DOM glyphs and smoke detail.
+          gl_FragColor = vec4(vec3(.86), alpha);
+          return;
+        }
         bool onSmoke = all(greaterThanEqual(pixel,smokeBox.xy)) && all(lessThan(pixel,smokeBox.zw));
         vec2 ripple = (direction * wave * 3.5 + drift * .14) * edge * opacity;
         if (onSmoke) {
@@ -412,7 +420,17 @@ function startBlob(canvas: HTMLCanvasElement) {
   let textNodes: HTMLElement[] = [];
   let dirty = true;
   new MutationObserver(() => { dirty = true; }).observe(document.body, {childList:true,subtree:true});
+  const timeline = document.getElementById('timeline');
   function sampleText() {
+    const section = timeline?.getBoundingClientRect();
+    const native = !!section && !uniforms.darkMode.value &&
+      section.bottom > brushBounds[1] && section.top < brushBounds[3] &&
+      !document.querySelector('dialog[open]') &&
+      (!reel || reel.getBoundingClientRect().bottom <= brushBounds[1]);
+    const blend = native ? 'exclusion' : 'normal';
+    if (canvas.style.mixBlendMode !== blend) canvas.style.mixBlendMode = blend;
+    uniforms.nativeTimeline.value = Number(native);
+    if (native) return;
     uniforms.smokeBox.value = [-1,-1,-1,-1];
     const active = document.querySelector<HTMLImageElement>('.track:not([hidden]) img.smoke');
     if (active?.naturalWidth) {
