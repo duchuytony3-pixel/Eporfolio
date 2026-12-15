@@ -32,32 +32,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </head>
   <body>
     <dialog id="gig" aria-label="Creative Production concert ticket" data-lenis-prevent>
-      <div class="gate" aria-hidden="true">
-        <svg viewBox="-104 -104 208 208" fill="none" stroke="white">
-          <circle r="79" fill="#030303" stroke="none"/>
-          <g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(0) scale(1)" stroke-width="1" opacity="0.6"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(13) scale(0.93)" stroke-width="2" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(26) scale(0.86)" stroke-width="1" opacity="0.6"/></g><g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(39) scale(0.73)" stroke-width="7" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(52) scale(0.55)" stroke-width="10" opacity="0.75"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(65) scale(0.38)" stroke-width="12" opacity="0.54"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(78) scale(0.21)" stroke-width="15" opacity="0.4"/></g>
-        </svg>
-        <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
-                <g fill="#eeeada" stroke="#121210" stroke-width="9">
-                  <path d="M20 16Q62 -8 134 27Q161 42 130 143C62 386 119 993 100 1400H29Q59 360 12 117Q-7 49 20 16Z"/>
-                  <path d="M189 42Q237 -18 304 20Q331 33 288 165Q227 440 275 1400H199Q236 566 174 123Q161 71 189 42Z"/>
-                </g>
-                <path d="M35 42L56 213M46 102L57 163M116 68Q66 272 88 697M194 75L224 258M274 86Q220 452 246 862M288 66L270 132" fill="none" stroke="#131310" stroke-width="5"/>
-              </svg>
-      </div>
-      <div class="gate" aria-hidden="true">
-        <svg viewBox="-104 -104 208 208" fill="none" stroke="white">
-          <circle r="79" fill="#030303" stroke="none"/>
-          <g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(0) scale(1)" stroke-width="1" opacity="0.6"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(13) scale(0.93)" stroke-width="2" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(26) scale(0.86)" stroke-width="1" opacity="0.6"/></g><g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(39) scale(0.73)" stroke-width="7" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(52) scale(0.55)" stroke-width="10" opacity="0.75"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(65) scale(0.38)" stroke-width="12" opacity="0.54"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(78) scale(0.21)" stroke-width="15" opacity="0.4"/></g>
-        </svg>
-        <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
-                <g fill="#eeeada" stroke="#121210" stroke-width="9">
-                  <path d="M20 16Q62 -8 134 27Q161 42 130 143C62 386 119 993 100 1400H29Q59 360 12 117Q-7 49 20 16Z"/>
-                  <path d="M189 42Q237 -18 304 20Q331 33 288 165Q227 440 275 1400H199Q236 566 174 123Q161 71 189 42Z"/>
-                </g>
-                <path d="M35 42L56 213M46 102L57 163M116 68Q66 272 88 697M194 75L224 258M274 86Q220 452 246 862M288 66L270 132" fill="none" stroke="#131310" stroke-width="5"/>
-              </svg>
-      </div>
+      {['hold', 'rip'].map(grip => (
+        <div class={`gate gate-${grip}`} aria-hidden="true">
+          <svg class="gate-tunnel" viewBox="-104 -104 208 208" fill="none">
+            <polygon points="0,-89 77,-44.5 77,44.5 0,89 -77,44.5 -77,-44.5" fill="#050505" stroke="#fff" stroke-opacity=".14"/>
+            <g class="gate-rings">
+              {[0, 1, 2, 3, 4, 5].map(ring => (
+                <polygon class="gate-ring" style={`--phase:${ring * -.55}s`}
+                  points="0,-89 77,-44.5 77,44.5 0,89 -77,44.5 -77,-44.5"
+                  stroke="#f6f6f6" stroke-width="5" />
+              ))}
+            </g>
+            <g class="gate-frame" stroke="#fff">
+              <polygon points="0,-97 84,-48.5 84,48.5 0,97 -84,48.5 -84,-48.5" stroke-opacity=".42"/>
+              <polygon points="0,-97 84,-48.5 84,48.5 0,97 -84,48.5 -84,-48.5" transform="rotate(15) scale(.96)" stroke-opacity=".3"/>
+              <polygon points="0,-97 84,-48.5 84,48.5 0,97 -84,48.5 -84,-48.5" transform="rotate(30) scale(.88)" stroke-width="2" stroke-dasharray="55 20 36 37" stroke-opacity=".85"/>
+            </g>
+            <circle r="10" fill="#020202"/>
+          </svg>
+          <svg class="gig-bones" viewBox="0 0 64 256" preserveAspectRatio="none">
+            <g fill="#e5e5e5" stroke="#151515" stroke-width="1.8">
+              <path d="M5 0H25C24 48 16 116 20 177C21 211 31 225 28 244Q26 259 15 252Q5 257 6 241C7 222 12 208 10 180C6 132 11 81 5 0Z"/>
+              <path d="M38 0H59C55 70 47 142 47 181C47 216 54 228 53 245Q54 257 43 252Q31 259 32 243C34 219 38 212 37 174C33 112 39 56 38 0Z"/>
+            </g>
+            <path d="M14 18Q20 78 14 147M16 214L13 239M45 25Q44 85 40 149M43 207L47 241" fill="none" stroke="#515151" stroke-width="1.15" opacity=".8"/>
+            <path d="M49 54Q45 100 43 139M16 163Q16 191 19 214" fill="none" stroke="#fff" opacity=".64"/>
+          </svg>
+        </div>
+      ))}
       <div class="gig-stage">
         <button type="button" aria-label="Scan ticket and enter portfolio" class="gig-pass">
           <span class="gig-piece gig-hold" aria-hidden="true">
@@ -127,9 +129,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig {position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:transparent;color:#eeeada;overflow:hidden}
       #gig[open]{display:grid;place-items:center}
       #gig::backdrop{background:transparent}
-      #gig::before,#gig::after{content:"";position:absolute;inset:0 0 50%;background:#0c0c0c;transition:transform .59s cubic-bezier(.76,0,.24,1) .26s}
+      #gig::before,#gig::after{content:"";position:absolute;inset:0 0 50%;background:#0c0c0c;transition:transform .57s cubic-bezier(.76,0,.24,1) .67s}
       #gig::after{inset:calc(50% - 1px) 0 0}
-      #gig .gig-stage{position:relative;z-index:1;text-align:center}
+      #gig .gig-stage{position:relative;z-index:2;text-align:center}
       #gig button{appearance:none;border:none;background:none;padding:0;cursor:pointer;color:inherit;outline-offset:6px}
       #gig button:focus:not(:focus-visible){outline:none}
       #gig .gig-pass{position:relative;display:block;width:min(75vw,36dvh,340px);aspect-ratio:320/620;color:#131310;transform:rotate(-3deg);transition:transform .32s ease}
@@ -140,32 +142,45 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig .gig-bottom{clip-path:polygon(0% 73.75%,1% 74.56%,2% 74.42%,3% 74.27%,4% 74.12%,5% 73.97%,6% 73.82%,7% 74.64%,8% 74.49%,9% 74.34%,10% 74.19%,11% 74.05%,12% 73.90%,13% 73.75%,14% 74.56%,15% 74.42%,16% 74.27%,17% 74.12%,18% 73.97%,19% 73.82%,20% 74.64%,21% 74.49%,22% 74.34%,23% 74.19%,24% 74.05%,25% 73.90%,26% 73.75%,27% 74.56%,28% 74.42%,29% 74.27%,30% 74.12%,31% 73.97%,32% 73.82%,33% 74.64%,34% 74.49%,35% 74.34%,36% 74.19%,37% 74.05%,38% 73.90%,39% 73.75%,40% 74.56%,41% 74.42%,42% 74.27%,43% 74.12%,44% 73.97%,45% 73.82%,46% 74.64%,47% 74.49%,48% 74.34%,49% 74.19%,50% 74.05%,51% 73.90%,52% 73.75%,53% 74.56%,54% 74.42%,55% 74.27%,56% 74.12%,57% 73.97%,58% 73.82%,59% 74.64%,60% 74.49%,61% 74.34%,62% 74.19%,63% 74.05%,64% 73.90%,65% 73.75%,66% 74.56%,67% 74.42%,68% 74.27%,69% 74.12%,70% 73.97%,71% 73.82%,72% 74.64%,73% 74.49%,74% 74.34%,75% 74.19%,76% 74.05%,77% 73.90%,78% 73.75%,79% 74.56%,80% 74.42%,81% 74.27%,82% 74.12%,83% 73.97%,84% 73.82%,85% 74.64%,86% 74.49%,87% 74.34%,88% 74.19%,89% 74.05%,90% 73.90%,91% 73.75%,92% 74.56%,93% 74.42%,94% 74.27%,95% 74.12%,96% 73.97%,97% 73.82%,98% 74.64%,99% 74.49%,100% 74.34%,100% 100%,0 100%);top:-.5px}
       #gig .gig-label,#gig .gig-skip{font:12px/1.4 monospace;letter-spacing:1.7px;text-transform:uppercase;transition:opacity .15s}
       #gig .gig-label{margin-top:4dvh;pointer-events:none}
-      #gig .gig-skip{position:absolute;bottom:2dvh;right:2vw;padding:12px;z-index:2;font-size:10px;letter-spacing:1px;color:#ccc}
+      #gig .gig-skip{position:absolute;bottom:2dvh;right:2vw;padding:12px;z-index:3;font-size:10px;letter-spacing:1px;color:#ccc}
       #gig .gig-beam{position:absolute;left:-4%;width:108%;top:78%;height:2px;background:#ff4337;box-shadow:0 0 9px 2px #ff2d20;opacity:0}
       #gig.scanning .gig-beam{animation:gigScan .65s ease-in-out forwards}
       @keyframes gigScan{15%,82%{opacity:1}100%{top:95%;opacity:0}}
-      /* The paper and both sides of each grip share a single tear pivot. */
-      #gig .gig-piece{position:absolute;inset:0;pointer-events:none;transform-origin:0 74.19%}
-      #gig .gig-hold{--x:-59%;--y:60%;--angle:67deg;--dx:-62vw;--dy:14vh;--delay:.29s;--curl:12deg}
-      #gig .gig-rip{--x:106%;--y:87%;--angle:-110deg;--dx:62vw;--dy:18vh;--delay:.4s;--curl:34deg;--reach:22deg}
-      #gig .gate{position:absolute;pointer-events:none;left:24.2%;top:23%;width:min(11vw,22dvh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1}
-      #gig .gate + .gate{left:77.2%;top:79.5%;--spin:reverse}
-      #gig .gate > svg:first-child{width:100%;height:100%;filter:drop-shadow(0 0 3px #fff7);animation:gatePulse 2.6s ease-in-out infinite alternate}
-      #gig .gate g{animation:gateSpin 13s linear infinite;animation-direction:var(--spin,normal)}
-      #gig .gate g + g{animation-name:gateCore;animation-duration:8s}
-      @keyframes gateSpin{to{transform:rotate(360deg)}}
-      @keyframes gateCore{to{transform:rotate(-360deg)}}
-      @keyframes gatePulse{from{transform:scale(.93) rotate(-5deg)}to{transform:scale(1.04) rotate(4deg)}}
-      #gig.torn .gate > svg:first-child{scale:0;opacity:0;transition:scale .42s ease-in .12s,opacity .3s .27s}
-      #gig .gig-bones{position:absolute;left:50%;top:50%;transform-origin:50% 0;width:64px;height:256px;opacity:0}
+      #gig .gig-piece{position:absolute;inset:0;pointer-events:none;transform-origin:calc(var(--x) + 26.5%) var(--y)}
+      #gig .gig-hold{--x:-50%;--y:54%;--angle:73deg;--turn:-5deg;--lift:-10px;--delay:.28s;--curl:12deg}
+      #gig .gig-rip{--x:113%;--y:88%;--angle:-79deg;--turn:12deg;--lift:17px;--delay:.38s;--curl:22deg;--reach:12deg}
+      #gig .gate{position:absolute;pointer-events:none;left:24.2%;top:23.3%;width:min(13vw,25dvh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1}
+      #gig .gate-rip{left:77.2%;top:79.5%;transform:translate(-50%,-50%);--spin:reverse}
+      #gig .gate-tunnel{display:block;width:100%;height:100%;filter:drop-shadow(0 0 5px #fff4);animation:gatePulse 4s ease-in-out infinite alternate}
+      #gig .gate-hold .gate-tunnel{scale:.87 1}
+      #gig .gate-rip .gate-tunnel{animation-delay:-2s}
+      #gig .gate-frame{animation:gateOrbit 20s linear infinite;animation-direction:var(--spin,normal)}
+      #gig .gate-ring{opacity:0;animation:gateFlow 3.3s linear var(--phase) infinite}
+      #gig .gate-rip .gate-ring{animation-name:gateFlowReverse}
+      @keyframes gateOrbit{to{transform:rotate(360deg)}}
+      @keyframes gateFlow{
+        0%{transform:rotate(-18deg) scale(1);opacity:0}
+        13%{opacity:.9}
+        67%{opacity:.71}
+        100%{transform:rotate(54deg) scale(.13);opacity:0}
+      }
+      @keyframes gateFlowReverse{
+        0%{transform:rotate(18deg) scale(1);opacity:0}
+        13%{opacity:.9}
+        67%{opacity:.71}
+        100%{transform:rotate(-54deg) scale(.13);opacity:0}
+      }
+      @keyframes gatePulse{from{transform:rotate(-4deg) scale(.96)}to{transform:rotate(3deg) scale(1)}}
+      #gig.torn .gate-tunnel{scale:.02;opacity:0;transition:scale .42s cubic-bezier(.55,0,.8,.35) .58s,opacity .25s .75s}
+      #gig .gig-bones{position:absolute;left:50%;top:50%;width:64px;height:256px;opacity:0;transform-origin:50% 0;mask-image:linear-gradient(transparent,#000 13%,#000)}
       #gig .joint{position:absolute;left:calc(var(--x) + 26.5%);top:var(--y);width:0;height:0}
       #gig .gig-wrist{position:absolute;width:53%;aspect-ratio:641/1080;left:var(--x);top:var(--y);transform-origin:50% 96%;opacity:var(--show,0);transform:translateY(-96%) translate(var(--mx,0px),var(--my,0px)) rotate(var(--angle)) scale(var(--reachScale,1))}
       @media(max-aspect-ratio: 6/5){
         #gig .gig-pass{width:min(51vw,36dvh,340px)}
-        #gig .gate{width:18vw;left:11%}
-        #gig .gate + .gate{left:89%;top:84%}
-        #gig .gig-hold{--x:-51%}
-        #gig .gig-rip{--x:98%}
+        #gig .gate{width:19vw;left:12%;top:18%}
+        #gig .gate-rip{left:88%;top:82%}
+        #gig .gig-hold{--x:-52%;--angle:99deg}
+        #gig .gig-rip{--x:108%;--angle:-62deg}
       }
       #gig .gig-wrist img,#gig .gig-thumb,#gig .gig-fingers{position:absolute;inset:0;width:100%;height:100%}
       #gig .gig-fingers{transform-origin:50% 96%;clip-path:polygon(0 0,82% 0,82% 53%,76% 68%,62% 81%,53% 89%,66% 94%,66% 100%,0 100%);transform:rotate(var(--reach,0deg)) scale(.75,.79)}
@@ -179,66 +194,105 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       @keyframes gigBend{to{transform:rotate(var(--curl)) scale(.68,.69)}}
       #gig.scanning .gig-pass{outline:none;animation:gigTension .29s ease-in-out 1s forwards}
       @keyframes gigTension{from{transform:scale(1.025)}65%{transform:translate(-.7%,.6%) rotate(2deg) scale(1.012)}to{transform:rotate(-1deg) scale(1.03)}}
-      #gig.torn .gig-hold{animation:gigBrace .86s forwards}
-      #gig.torn .gig-rip{animation:gigTear .86s forwards}
-      @keyframes gigBrace{
-        0%{transform:none;animation-timing-function:ease-in}
-        26%{transform:rotate(-4deg);animation-timing-function:cubic-bezier(.55,0,.27,1)}
-        100%{transform:translate(-25vw,-115vh) rotate(-21deg)}
-      }
+      #gig.torn .gig-piece{animation:gigTear .84s forwards}
       @keyframes gigTear{
-        0%{transform:none;animation-timing-function:ease-in}
-        26%{transform:rotate(14deg) skewX(-4deg);animation-timing-function:cubic-bezier(.42,0,.2,1)}
-        100%{transform:translate(26vw,99vh) rotate(33deg)}
+        0%{transform:none;animation-timing-function:ease-out}
+        25%{transform:translate(var(--pull-x),calc(var(--pull-y) + var(--lift))) rotate(var(--turn));animation-timing-function:cubic-bezier(.5,0,.3,1)}
+        68%{opacity:1}
+        100%{transform:translate(var(--return-x),var(--return-y)) rotate(var(--turn)) scale(.04);opacity:0}
       }
       #gig.torn::before{transform:translateY(-101%)}
       #gig.torn::after{transform:translateY(101%)}
       #gig.torn .gig-label,#gig.torn .gig-skip{opacity:0}
-      @media(prefers-reduced-motion:reduce){#gig *,#gig::before,#gig::after{transition:none!important;animation:none!important}}
+      @media(prefers-reduced-motion:reduce){#gig *,#gig::before,#gig::after{transition:none!important;animation:none!important} #gig .gate-ring{animation:gateFlow 3.3s linear var(--phase) infinite paused!important}}
     </style>
     <script is:inline>
       (() => {
         const gig = document.getElementById('gig');
         if (location.hash || !gig.showModal || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+
+        const pass = gig.querySelector('.gig-pass');
+        const label = gig.querySelector('.gig-label');
+        const gates = gig.querySelectorAll('.gate');
+        const arms = Array.from(gig.querySelectorAll('.gig-piece'), (piece, index) => ({
+          piece,
+          joint: piece.querySelector('.joint'),
+          bone: gates[index].querySelector('.gig-bones'),
+          gate: gates[index],
+          delay: 280 + index * 100
+        }));
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        const clamp = value => Math.max(0, Math.min(1, value));
+        const reachDuration = 560;
+        const tearAt = 1320;
+        const tearDuration = 840;
         const finish = () => { if (gig.open) gig.close(); };
+        const center = element => {
+          const rect = element.getBoundingClientRect();
+          return new DOMPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        };
+
         gig.querySelector('.gig-skip').onclick = finish;
-        gig.querySelector('.gig-pass').onclick = () => {
+        pass.onclick = () => {
           if (gig.classList.contains('scanning')) return;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-          const label = gig.querySelector('.gig-label');
-          gig.classList.add('scanning');
-          const gates = gig.querySelectorAll('.gate');
-          const arms = Array.from(gig.querySelectorAll('.gig-piece'), (piece,i) => ({
-            piece, joint:piece.querySelector('.joint'), gate:gates[i], bone:gates[i].querySelector('.gig-bones'), delay:310+i*90
-          }));
+          if (reducedMotion.matches) return finish();
+
           const start = performance.now();
-          const clamp = x => Math.max(0,Math.min(1,x));
-          function reach(now){
-            if(!gig.open) return;
-            const t = now-start;
-            const frames = arms.map(a => [a,a.gate.getBoundingClientRect(),a.joint.getBoundingClientRect()]);
-            for(const [a,g,j] of frames){
-              const u = clamp((t-a.delay)/525);
-              const p = u*u*(3-2*u);
-              const dx = j.x-g.x-g.width/2, dy = j.y-g.y-g.height/2;
-              const style = a.piece.style;
-              style.setProperty('--mx', (p-1)*dx/1.025+'px');
-              style.setProperty('--my', (p-1)*dy/1.025+'px');
-              style.setProperty('--reachScale', String(.03+.97*p));
-              style.setProperty('--show', String(clamp(u*6)));
-              const w = Math.min(65,g.width*.39)*Math.sqrt(p);
-              const len = Math.hypot(dx,dy)*p;
-              const bone = a.bone.style;
-              bone.opacity = String(clamp(u*5)*clamp((1760-t)/245));
-              bone.transform = 'translateX(-32px) rotate('+(Math.atan2(dy,dx)-Math.PI/2)+'rad) scale('+(w/64)+','+((len+w*.18)/256)+')';
-            }
-            if(t<1800) requestAnimationFrame(reach);
-          }
-          requestAnimationFrame(reach);
+          let tornAt;
+          gig.classList.add('scanning');
           label.textContent = 'Scanning…';
-          setTimeout(() => label.textContent = 'Access granted', 640);
-          setTimeout(() => gig.classList.add('torn'), 1280);
-          setTimeout(finish, 2170);
+
+          function animate(now) {
+            if (!gig.open) return;
+            if (reducedMotion.matches) return finish();
+
+            const elapsed = now - start;
+            const passMatrix = new DOMMatrix(getComputedStyle(pass).transform);
+            passMatrix.e = passMatrix.f = 0;
+            const toPassSpace = passMatrix.inverse();
+            const poses = arms.map(arm => ({ arm, mouth: center(arm.gate), wrist: center(arm.joint) }));
+            const startingTear = elapsed >= tearAt && tornAt === undefined;
+
+            if (elapsed >= 660 && elapsed < tearAt && label.textContent !== 'Access granted') {
+              label.textContent = 'Access granted';
+            }
+            if (startingTear) tornAt = now;
+
+            for (const { arm, mouth, wrist } of poses) {
+              const reach = clamp((elapsed - arm.delay) / reachDuration);
+              const extension = reach * reach * (3 - 2 * reach);
+              const x = wrist.x - mouth.x;
+              const y = wrist.y - mouth.y;
+              const local = new DOMPoint(x, y).matrixTransform(toPassSpace);
+              const style = arm.piece.style;
+
+              if (startingTear) {
+                style.setProperty('--return-x', `${-local.x}px`);
+                style.setProperty('--return-y', `${-local.y}px`);
+                style.setProperty('--pull-x', `${-local.x * .17}px`);
+                style.setProperty('--pull-y', `${-local.y * .17}px`);
+              } if (!arm.extended) {
+                style.setProperty('--mx', `${(extension - 1) * local.x}px`);
+                style.setProperty('--my', `${(extension - 1) * local.y}px`);
+                style.setProperty('--reachScale', String(.1 + .9 * extension));
+                style.setProperty('--show', String(clamp(reach * 5)));
+                arm.extended = reach === 1;
+              }
+
+              const remaining = tornAt === undefined ? 1 : clamp((tearDuration - (now - tornAt)) / 250);
+              const width = Math.min(52, arm.gate.offsetWidth * .32) * Math.sqrt(extension) * remaining;
+              const length = Math.hypot(x, y) * extension + width * .2;
+              const angle = Math.atan2(y, x) - Math.PI / 2;
+              arm.bone.style.opacity = String(clamp(reach * 5) * remaining);
+              arm.bone.style.transform = `translateX(-50%) rotate(${angle}rad) scale(${width / 64}, ${length / 256})`;
+            }
+
+            if (startingTear) gig.classList.add('torn');
+            if (tornAt !== undefined && now - tornAt >= 1310) return finish();
+            requestAnimationFrame(animate);
+          }
+
+          requestAnimationFrame(animate);
         };
         gig.showModal();
       })();
@@ -493,4 +547,3 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .index li + li { margin-top: 0; }
   }
 </style>
-
