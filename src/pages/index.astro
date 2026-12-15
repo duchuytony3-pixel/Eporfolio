@@ -32,17 +32,37 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </head>
   <body>
     <dialog id="gig" aria-label="Creative Production concert ticket" data-lenis-prevent>
-      <div class="gig-stage">
-        <button type="button" aria-label="Scan ticket and enter portfolio" class="gig-pass">
-          <span class="gig-piece gig-hold" aria-hidden="true">
-            <span class="gig-wrist">
-              <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
+      <div class="gate" aria-hidden="true">
+        <svg viewBox="-104 -104 208 208" fill="none" stroke="white">
+          <circle r="79" fill="#030303" stroke="none"/>
+          <g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(0) scale(1)" stroke-width="1" opacity="0.6"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(13) scale(0.93)" stroke-width="2" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(26) scale(0.86)" stroke-width="1" opacity="0.6"/></g><g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(39) scale(0.73)" stroke-width="7" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(52) scale(0.55)" stroke-width="10" opacity="0.75"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(65) scale(0.38)" stroke-width="12" opacity="0.54"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(78) scale(0.21)" stroke-width="15" opacity="0.4"/></g>
+        </svg>
+        <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
                 <g fill="#eeeada" stroke="#121210" stroke-width="9">
                   <path d="M20 16Q62 -8 134 27Q161 42 130 143C62 386 119 993 100 1400H29Q59 360 12 117Q-7 49 20 16Z"/>
                   <path d="M189 42Q237 -18 304 20Q331 33 288 165Q227 440 275 1400H199Q236 566 174 123Q161 71 189 42Z"/>
                 </g>
                 <path d="M35 42L56 213M46 102L57 163M116 68Q66 272 88 697M194 75L224 258M274 86Q220 452 246 862M288 66L270 132" fill="none" stroke="#131310" stroke-width="5"/>
               </svg>
+      </div>
+      <div class="gate" aria-hidden="true">
+        <svg viewBox="-104 -104 208 208" fill="none" stroke="white">
+          <circle r="79" fill="#030303" stroke="none"/>
+          <g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(0) scale(1)" stroke-width="1" opacity="0.6"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(13) scale(0.93)" stroke-width="2" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(26) scale(0.86)" stroke-width="1" opacity="0.6"/></g><g><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(39) scale(0.73)" stroke-width="7" opacity="1"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(52) scale(0.55)" stroke-width="10" opacity="0.75"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(65) scale(0.38)" stroke-width="12" opacity="0.54"/><polygon points="0,-97 84,-48 84,48 0,97 -84,48 -84,-48" transform="rotate(78) scale(0.21)" stroke-width="15" opacity="0.4"/></g>
+        </svg>
+        <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
+                <g fill="#eeeada" stroke="#121210" stroke-width="9">
+                  <path d="M20 16Q62 -8 134 27Q161 42 130 143C62 386 119 993 100 1400H29Q59 360 12 117Q-7 49 20 16Z"/>
+                  <path d="M189 42Q237 -18 304 20Q331 33 288 165Q227 440 275 1400H199Q236 566 174 123Q161 71 189 42Z"/>
+                </g>
+                <path d="M35 42L56 213M46 102L57 163M116 68Q66 272 88 697M194 75L224 258M274 86Q220 452 246 862M288 66L270 132" fill="none" stroke="#131310" stroke-width="5"/>
+              </svg>
+      </div>
+      <div class="gig-stage">
+        <button type="button" aria-label="Scan ticket and enter portfolio" class="gig-pass">
+          <span class="gig-piece gig-hold" aria-hidden="true">
+            <span class="joint"></span><span class="gig-wrist">
+              
               <span class="gig-fingers"><img src={base + '/images/pass-hand.svg'} alt="" width="641" height="1080" loading="eager" /></span>
             </span>
             <svg viewBox="0 0 320 620" class="gig-top" aria-hidden="true">
@@ -87,14 +107,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </span>
           </span>
           <span class="gig-piece gig-rip" aria-hidden="true">
-            <span class="gig-wrist">
-              <svg class="gig-bones" viewBox="0 0 320 1400" preserveAspectRatio="none">
-                <g fill="#eeeada" stroke="#121210" stroke-width="9">
-                  <path d="M20 16Q62 -8 134 27Q161 42 130 143C62 386 119 993 100 1400H29Q59 360 12 117Q-7 49 20 16Z"/>
-                  <path d="M189 42Q237 -18 304 20Q331 33 288 165Q227 440 275 1400H199Q236 566 174 123Q161 71 189 42Z"/>
-                </g>
-                <path d="M35 42L56 213M46 102L57 163M116 68Q66 272 88 697M194 75L224 258M274 86Q220 452 246 862M288 66L270 132" fill="none" stroke="#131310" stroke-width="5"/>
-              </svg>
+            <span class="joint"></span><span class="gig-wrist">
+              
               <span class="gig-fingers"><img src={base + '/images/pass-hand.svg'} alt="" width="641" height="1080" loading="eager" /></span>
             </span>
             <svg viewBox="0 0 320 620" class="gig-bottom" aria-hidden="true"><use href="#gig-print"/></svg>
@@ -134,9 +148,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig .gig-piece{position:absolute;inset:0;pointer-events:none;transform-origin:0 74.19%}
       #gig .gig-hold{--x:-59%;--y:60%;--angle:67deg;--dx:-62vw;--dy:14vh;--delay:.29s;--curl:12deg}
       #gig .gig-rip{--x:106%;--y:87%;--angle:-110deg;--dx:62vw;--dy:18vh;--delay:.4s;--curl:34deg;--reach:22deg}
-      #gig .gig-wrist{position:absolute;width:53%;aspect-ratio:641/1080;left:var(--x);top:var(--y);transform-origin:50% 96%;opacity:0;transform:translateY(-96%) translate(var(--dx),var(--dy)) rotate(calc(var(--angle) - 18deg));transition:transform .53s cubic-bezier(.32,.02,.18,1) var(--delay),opacity .13s linear var(--delay)}
-      #gig.scanning .gig-wrist{opacity:1;transform:translateY(-96%) rotate(var(--angle))}
-      #gig .gig-bones{position:absolute;top:87%;left:30%;width:40%;height:210%}
+      #gig .gate{position:absolute;pointer-events:none;left:24.2%;top:23%;width:min(11vw,22dvh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1}
+      #gig .gate + .gate{left:77.2%;top:79.5%;--spin:reverse}
+      #gig .gate > svg:first-child{width:100%;height:100%;filter:drop-shadow(0 0 3px #fff7);animation:gatePulse 2.6s ease-in-out infinite alternate}
+      #gig .gate g{animation:gateSpin 13s linear infinite;animation-direction:var(--spin,normal)}
+      #gig .gate g + g{animation-name:gateCore;animation-duration:8s}
+      @keyframes gateSpin{to{transform:rotate(360deg)}}
+      @keyframes gateCore{to{transform:rotate(-360deg)}}
+      @keyframes gatePulse{from{transform:scale(.93) rotate(-5deg)}to{transform:scale(1.04) rotate(4deg)}}
+      #gig.torn .gate > svg:first-child{scale:0;opacity:0;transition:scale .42s ease-in .12s,opacity .3s .27s}
+      #gig .gig-bones{position:absolute;left:50%;top:50%;transform-origin:50% 0;width:64px;height:256px;opacity:0}
+      #gig .joint{position:absolute;left:calc(var(--x) + 26.5%);top:var(--y);width:0;height:0}
+      #gig .gig-wrist{position:absolute;width:53%;aspect-ratio:641/1080;left:var(--x);top:var(--y);transform-origin:50% 96%;opacity:var(--show,0);transform:translateY(-96%) translate(var(--mx,0px),var(--my,0px)) rotate(var(--angle)) scale(var(--reachScale,1))}
+      @media(max-aspect-ratio: 6/5){
+        #gig .gig-pass{width:min(51vw,36dvh,340px)}
+        #gig .gate{width:18vw;left:11%}
+        #gig .gate + .gate{left:89%;top:84%}
+        #gig .gig-hold{--x:-51%}
+        #gig .gig-rip{--x:98%}
+      }
       #gig .gig-wrist img,#gig .gig-thumb,#gig .gig-fingers{position:absolute;inset:0;width:100%;height:100%}
       #gig .gig-fingers{transform-origin:50% 96%;clip-path:polygon(0 0,82% 0,82% 53%,76% 68%,62% 81%,53% 89%,66% 94%,66% 100%,0 100%);transform:rotate(var(--reach,0deg)) scale(.75,.79)}
       #gig .gig-thumb{transform-origin:61% 84%;clip-path:polygon(82% 30%,100% 30%,100% 100%,66% 94%,53% 89%,62% 81%,76% 68%,82% 53%);transform:rotate(19deg)}
@@ -177,6 +207,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
           const label = gig.querySelector('.gig-label');
           gig.classList.add('scanning');
+          const gates = gig.querySelectorAll('.gate');
+          const arms = Array.from(gig.querySelectorAll('.gig-piece'), (piece,i) => ({
+            piece, joint:piece.querySelector('.joint'), gate:gates[i], bone:gates[i].querySelector('.gig-bones'), delay:310+i*90
+          }));
+          const start = performance.now();
+          const clamp = x => Math.max(0,Math.min(1,x));
+          function reach(now){
+            if(!gig.open) return;
+            const t = now-start;
+            const frames = arms.map(a => [a,a.gate.getBoundingClientRect(),a.joint.getBoundingClientRect()]);
+            for(const [a,g,j] of frames){
+              const u = clamp((t-a.delay)/525);
+              const p = u*u*(3-2*u);
+              const dx = j.x-g.x-g.width/2, dy = j.y-g.y-g.height/2;
+              const style = a.piece.style;
+              style.setProperty('--mx', (p-1)*dx/1.025+'px');
+              style.setProperty('--my', (p-1)*dy/1.025+'px');
+              style.setProperty('--reachScale', String(.03+.97*p));
+              style.setProperty('--show', String(clamp(u*6)));
+              const w = Math.min(65,g.width*.39)*Math.sqrt(p);
+              const len = Math.hypot(dx,dy)*p;
+              const bone = a.bone.style;
+              bone.opacity = String(clamp(u*5)*clamp((1760-t)/245));
+              bone.transform = 'translateX(-32px) rotate('+(Math.atan2(dy,dx)-Math.PI/2)+'rad) scale('+(w/64)+','+((len+w*.18)/256)+')';
+            }
+            if(t<1800) requestAnimationFrame(reach);
+          }
+          requestAnimationFrame(reach);
           label.textContent = 'Scanning…';
           setTimeout(() => label.textContent = 'Access granted', 640);
           setTimeout(() => gig.classList.add('torn'), 1280);
