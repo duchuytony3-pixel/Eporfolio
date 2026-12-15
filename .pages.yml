@@ -62,6 +62,13 @@ content:
           - { name: text, label: Description, type: text }
           - { name: image, label: Photo, type: image }
           - { name: alt, label: Photo description, type: string }
+          - name: gallery
+            label: More photos
+            type: object
+            list: true
+            fields:
+              - { name: image, label: Photo, type: image, required: true }
+              - { name: alt, label: Photo description, type: string }
 
   - name: timeline
     label: Timeline
