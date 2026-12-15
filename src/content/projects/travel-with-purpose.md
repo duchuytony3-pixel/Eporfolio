@@ -1,7 +1,7 @@
 ---
 title: RMIT Journey
 order: 2
-image: /images/d7601f33-ec10-4cf5-8e1f-7aee9f63eff7.jpg
+image: /images/Oxblood stairs in a moody atrium.png
 gallery:
   - image: /images/church.jpg
 sections:
