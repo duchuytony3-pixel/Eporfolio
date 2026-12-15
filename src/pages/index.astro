@@ -434,7 +434,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   a { color: inherit; text-underline-offset: .25em; }
   a:focus-visible { outline: 2px solid #254fcc; outline-offset: 4px; }
   .skip { position: absolute; top: -6rem; left: 1rem; }
-  .skip:focus { top: 1rem; padding: .75rem; background: var(--page-bg); z-index: 2; }
+  .skip:focus { top: 1rem; padding: .75rem; background: var(--page-bg); z-index: 6; }
   header, footer {
     display: flex;
     flex-wrap: wrap;
@@ -474,7 +474,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .index li + li { margin-top: .3rem; }
   .artefact-count { font-variant-numeric: tabular-nums; }
   .index h2 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 2.65vw, 2.4rem); line-height: 1.02; letter-spacing: -.045em; }
-  header { position: sticky; top: 0; z-index: 4; background: var(--page-bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--page-bg); }
   header nav a { text-decoration: none; position: relative; }
   header nav a::after {
     content: ''; position: absolute; inset: auto 0 calc(50% - .85rem);
@@ -547,6 +547,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     @media (max-width: 610px) {
       header { gap: 0; padding-block: 0; }
       header nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: clamp(.75rem, 3.2vw, .875rem); }
+    }
+    @media (max-width: 390px) {
+      header nav > :global(button) { position: absolute; right: 0; top: 0; }
+      header nav { column-gap: .15rem; }
     }
     header a, .index a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; }
     .index { margin-top: 1.5rem; }
