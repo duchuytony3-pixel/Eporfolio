@@ -31,10 +31,100 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       description="Explore Bui Duc Huy’s lighting work, paintings and Global Business projects at RMIT." />
   </head>
   <body>
-    <div id="loader" hidden aria-hidden="true">
-      <img src={base + '/images/loader-hands.webp'} alt="" />
-      <span>0%</span>
-    </div>
+    <dialog id="gig" aria-label="Creative Production concert ticket" data-lenis-prevent>
+      <div class="gig-stage">
+        <button type="button" aria-label="Scan ticket and enter portfolio" class="gig-pass">
+          <svg viewBox="0 0 320 620" class="gig-top" aria-hidden="true">
+            <defs>
+              <filter id="gig-grain"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
+              <clipPath id="gig-paper"><path d="M16 0H304Q304 16 320 16V443a17 17 0 0 0 0 34V604Q304 604 304 620H16Q16 604 0 604V477a17 17 0 0 0 0-34V16Q16 16 16 0Z"/></clipPath>
+              <g id="gig-print" clip-path="url(#gig-paper)" fill="#131310" font-family="Arial, sans-serif" font-weight="bold">
+                <path fill="#eeeada" d="M0 0H320V620H0Z"/>
+                <g font-family="monospace" font-size="11">
+                  <text x="20" y="30">LIVE IN SAIGON</text><text x="300" y="30" text-anchor="end">VOL. 01 / 2026</text>
+                </g>
+                <path stroke="currentColor" d="M20 39H300M20 367H300M20 406H300"/>
+                <text x="160" y="94" font-size="60" letter-spacing="-3" stroke="#131310" stroke-width="2" text-anchor="middle" textLength="276" lengthAdjust="spacingAndGlyphs">BUI DUC HUY</text>
+                <text x="160" y="117" font-size="13" text-anchor="middle" letter-spacing="4">CREATIVE PRODUCTION</text>
+                <circle cx="160" cy="246" r="111"/>
+                <path d="M125 246a35 35 0 1 0 70 0a35 35 0 1 0 -70 0M122 246a38 38 0 1 0 76 0a38 38 0 1 0 -76 0M119 246a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M116 246a44 44 0 1 0 88 0a44 44 0 1 0 -88 0M113 246a47 47 0 1 0 94 0a47 47 0 1 0 -94 0M110 246a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M107 246a53 53 0 1 0 106 0a53 53 0 1 0 -106 0M104 246a56 56 0 1 0 112 0a56 56 0 1 0 -112 0M101 246a59 59 0 1 0 118 0a59 59 0 1 0 -118 0M98 246a62 62 0 1 0 124 0a62 62 0 1 0 -124 0M95 246a65 65 0 1 0 130 0a65 65 0 1 0 -130 0M92 246a68 68 0 1 0 136 0a68 68 0 1 0 -136 0M89 246a71 71 0 1 0 142 0a71 71 0 1 0 -142 0M86 246a74 74 0 1 0 148 0a74 74 0 1 0 -148 0M83 246a77 77 0 1 0 154 0a77 77 0 1 0 -154 0M80 246a80 80 0 1 0 160 0a80 80 0 1 0 -160 0M77 246a83 83 0 1 0 166 0a83 83 0 1 0 -166 0M74 246a86 86 0 1 0 172 0a86 86 0 1 0 -172 0M71 246a89 89 0 1 0 178 0a89 89 0 1 0 -178 0M68 246a92 92 0 1 0 184 0a92 92 0 1 0 -184 0M65 246a95 95 0 1 0 190 0a95 95 0 1 0 -190 0M62 246a98 98 0 1 0 196 0a98 98 0 1 0 -196 0M59 246a101 101 0 1 0 202 0a101 101 0 1 0 -202 0M56 246a104 104 0 1 0 208 0a104 104 0 1 0 -208 0M53 246a107 107 0 1 0 214 0a107 107 0 1 0 -214 0" stroke="#eeeada" opacity=".37" stroke-width=".6" fill="none"/>
+                <path d="M16 233v26M18.5 230v32M21 217v58M23.5 230v32M26 239v14M28.5 240v12M31 236v20M33.5 235v22M36 240v12M38.5 240v12M41 237v18M43.5 229v34M46 234v24M48.5 237v18M51 235v22M53.5 217v58M56 214v64M58.5 230v32M61 229v34M63.5 209v74M66 179v134M68.5 211v70M71 222v48M73.5 216v60M76 182v128M78.5 205v82M81 230v32M83.5 233v26M86 224v44M88.5 223v46M91 237v18M93.5 239v14M96 238v16M98.5 233v26M101 238v16M103.5 241v10M106 240v12M108.5 236v20M111 236v20M113.5 240v12M116 240v12M118.5 234v24M121 222v48M123.5 230v32M126 234v24M128.5 231v30M131 214v64M133.5 223v46M136 237v18M138.5 239v14M141 235v22M143.5 232v28M146 238v16M148.5 239v14M151 235v22M153.5 222v48M156 227v38M158.5 234v24M161 232v28M163.5 212v68M166 204v84M168.5 227v38M171 229v34M173.5 215v62M176 184v124M178.5 210v72M181 225v42M183.5 222v48M186 191v110M188.5 203v86M191 231v30M193.5 235v22M196 230v32M198.5 228v36M201 238v16M203.5 240v12M206 239v14M208.5 235v22M211 237v18M213.5 241v10M216 241v10M218.5 237v18M221 236v20M223.5 240v12M226 240v12M228.5 237v18M231 227v38M233.5 230v32M236 235v22M238.5 233v26M241 214v64M243.5 216v60M246 234v24M248.5 237v18M251 233v26M253.5 226v40M256 234v24M258.5 237v18M261 233v26M263.5 214v64M266 217v58M268.5 231v30M271 230v32M273.5 211v70M276 197v98M278.5 224v44M281 229v34M283.5 222v48M286 196v100M288.5 213v66M291 229v34M293.5 227v38M296 204v84M298.5 204v84M301 231v30" stroke="#131310" stroke-width="1.6"/>
+                <clipPath id="gig-disc"><circle cx="160" cy="246" r="111"/></clipPath>
+                <path d="M16 233v26M18.5 230v32M21 217v58M23.5 230v32M26 239v14M28.5 240v12M31 236v20M33.5 235v22M36 240v12M38.5 240v12M41 237v18M43.5 229v34M46 234v24M48.5 237v18M51 235v22M53.5 217v58M56 214v64M58.5 230v32M61 229v34M63.5 209v74M66 179v134M68.5 211v70M71 222v48M73.5 216v60M76 182v128M78.5 205v82M81 230v32M83.5 233v26M86 224v44M88.5 223v46M91 237v18M93.5 239v14M96 238v16M98.5 233v26M101 238v16M103.5 241v10M106 240v12M108.5 236v20M111 236v20M113.5 240v12M116 240v12M118.5 234v24M121 222v48M123.5 230v32M126 234v24M128.5 231v30M131 214v64M133.5 223v46M136 237v18M138.5 239v14M141 235v22M143.5 232v28M146 238v16M148.5 239v14M151 235v22M153.5 222v48M156 227v38M158.5 234v24M161 232v28M163.5 212v68M166 204v84M168.5 227v38M171 229v34M173.5 215v62M176 184v124M178.5 210v72M181 225v42M183.5 222v48M186 191v110M188.5 203v86M191 231v30M193.5 235v22M196 230v32M198.5 228v36M201 238v16M203.5 240v12M206 239v14M208.5 235v22M211 237v18M213.5 241v10M216 241v10M218.5 237v18M221 236v20M223.5 240v12M226 240v12M228.5 237v18M231 227v38M233.5 230v32M236 235v22M238.5 233v26M241 214v64M243.5 216v60M246 234v24M248.5 237v18M251 233v26M253.5 226v40M256 234v24M258.5 237v18M261 233v26M263.5 214v64M266 217v58M268.5 231v30M271 230v32M273.5 211v70M276 197v98M278.5 224v44M281 229v34M283.5 222v48M286 196v100M288.5 213v66M291 229v34M293.5 227v38M296 204v84M298.5 204v84M301 231v30" clip-path="url(#gig-disc)" stroke="#eeeada" stroke-width="1.6"/>
+                <circle cx="160" cy="246" r="32" fill="#eeeada"/>
+                <path d="M160 215Q161 245 191 246Q161 247 160 277Q159 247 129 246Q159 245 160 215"/>
+                <circle cx="160" cy="246" r="4" fill="#eeeada"/>
+                <path id="gig-star" d="M38 137Q39 155 56 156Q39 157 38 175Q37 157 20 156Q37 155 38 137"/>
+                <use href="#gig-star" x="244" y="180"/>
+                <text x="20" y="395" font-size="26" letter-spacing="-1">BACKSTAGE</text>
+                <ellipse cx="251" cy="387" rx="48" ry="13" fill="none" stroke="#131310"/>
+                <text x="251" y="391" font-size="12" text-anchor="middle">ALL ACCESS</text>
+                <g font-family="monospace" font-size="12">
+                  <text x="20" y="430">GATE 01</text><text x="160" y="430" text-anchor="middle">STANDING</text><text x="300" y="430" text-anchor="end">ADMIT ONE</text>
+                  <path d="M17 460H303" stroke="#131310" stroke-dasharray="5 4"/>
+                  <text x="27" y="502">CONCERT PASS</text><text x="293" y="502" text-anchor="end">Nº 3985819</text>
+                  <path d="M27 517h1v44h-1zM29 517h2v44h-2zM34 517h1v44h-1zM37 517h1v44h-1zM40 517h2v44h-2zM44 517h1v44h-1zM48 517h1v44h-1zM50 517h2v44h-2zM55 517h1v44h-1zM58 517h1v44h-1zM61 517h2v44h-2zM65 517h1v44h-1zM69 517h1v44h-1zM71 517h2v44h-2zM76 517h1v44h-1zM79 517h1v44h-1zM82 517h2v44h-2zM86 517h1v44h-1zM90 517h1v44h-1zM92 517h2v44h-2zM97 517h1v44h-1zM100 517h1v44h-1zM103 517h2v44h-2zM107 517h1v44h-1zM111 517h1v44h-1zM113 517h2v44h-2zM118 517h1v44h-1zM121 517h1v44h-1zM124 517h2v44h-2zM128 517h1v44h-1zM132 517h1v44h-1zM134 517h2v44h-2zM139 517h1v44h-1zM142 517h1v44h-1zM145 517h2v44h-2zM149 517h1v44h-1zM153 517h1v44h-1zM155 517h2v44h-2zM160 517h1v44h-1zM163 517h1v44h-1zM166 517h2v44h-2zM170 517h1v44h-1zM174 517h1v44h-1zM176 517h2v44h-2zM181 517h1v44h-1zM184 517h1v44h-1zM187 517h2v44h-2zM191 517h1v44h-1zM195 517h1v44h-1zM197 517h2v44h-2zM202 517h1v44h-1zM205 517h1v44h-1zM208 517h2v44h-2zM212 517h1v44h-1zM216 517h1v44h-1zM218 517h2v44h-2zM223 517h1v44h-1zM226 517h1v44h-1zM229 517h2v44h-2zM233 517h1v44h-1zM237 517h1v44h-1zM239 517h2v44h-2zM244 517h1v44h-1zM247 517h1v44h-1zM250 517h2v44h-2zM254 517h1v44h-1zM258 517h1v44h-1zM260 517h2v44h-2zM265 517h1v44h-1zM268 517h1v44h-1zM271 517h2v44h-2zM275 517h1v44h-1zM279 517h1v44h-1zM281 517h2v44h-2zM286 517h1v44h-1zM289 517h1v44h-1z"/>
+                  <text x="160" y="588" text-anchor="middle" letter-spacing="4">BDH • SGN • 2026</text>
+                </g>
+                <path d="M0 0H320V620H0Z" filter="url(#gig-grain)" opacity=".33" style="mix-blend-mode:multiply"/>
+              </g>
+            </defs>
+            <use href="#gig-print"/>
+          </svg>
+          <svg viewBox="0 0 320 620" class="gig-bottom" aria-hidden="true"><use href="#gig-print"/></svg>
+          <span class="gig-beam"></span>
+        </button>
+        <div aria-live="polite" class="gig-label">Tap ticket to scan</div>
+      </div>
+      <button type="button" class="gig-skip">Skip intro ↗</button>
+    </dialog>
+    <style is:global>
+      html:has(#gig[open]) {overflow:hidden}
+      #gig {position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:transparent;color:#eeeada;overflow:hidden}
+      #gig[open]{display:grid;place-items:center}
+      #gig::backdrop{background:transparent}
+      #gig::before,#gig::after{content:"";position:absolute;inset:0 0 50%;background:#0c0c0c;transition:transform .58s cubic-bezier(.76,0,.24,1) .17s}
+      #gig::after{inset:calc(50% - 1px) 0 0}
+      #gig .gig-stage{position:relative;z-index:1;text-align:center}
+      #gig button{appearance:none;border:none;background:none;padding:0;cursor:pointer;color:inherit;outline-offset:6px}
+      #gig button:focus:not(:focus-visible){outline:none}
+      #gig .gig-pass{position:relative;display:block;width:min(75vw,36dvh,340px);aspect-ratio:320/620;color:#131310;transform:rotate(-3deg);transition:transform .32s ease}
+      #gig .gig-pass:hover,#gig.scanning .gig-pass{transform:rotate(0deg) scale(1.025)}
+      #gig svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .72s cubic-bezier(.52,0,.22,1)}
+      #gig .gig-top{clip-path:polygon(0 0,100% 0,100% 74.34%,99% 74.49%,98% 74.64%,97% 73.82%,96% 73.97%,95% 74.12%,94% 74.27%,93% 74.42%,92% 74.56%,91% 73.75%,90% 73.90%,89% 74.05%,88% 74.19%,87% 74.34%,86% 74.49%,85% 74.64%,84% 73.82%,83% 73.97%,82% 74.12%,81% 74.27%,80% 74.42%,79% 74.56%,78% 73.75%,77% 73.90%,76% 74.05%,75% 74.19%,74% 74.34%,73% 74.49%,72% 74.64%,71% 73.82%,70% 73.97%,69% 74.12%,68% 74.27%,67% 74.42%,66% 74.56%,65% 73.75%,64% 73.90%,63% 74.05%,62% 74.19%,61% 74.34%,60% 74.49%,59% 74.64%,58% 73.82%,57% 73.97%,56% 74.12%,55% 74.27%,54% 74.42%,53% 74.56%,52% 73.75%,51% 73.90%,50% 74.05%,49% 74.19%,48% 74.34%,47% 74.49%,46% 74.64%,45% 73.82%,44% 73.97%,43% 74.12%,42% 74.27%,41% 74.42%,40% 74.56%,39% 73.75%,38% 73.90%,37% 74.05%,36% 74.19%,35% 74.34%,34% 74.49%,33% 74.64%,32% 73.82%,31% 73.97%,30% 74.12%,29% 74.27%,28% 74.42%,27% 74.56%,26% 73.75%,25% 73.90%,24% 74.05%,23% 74.19%,22% 74.34%,21% 74.49%,20% 74.64%,19% 73.82%,18% 73.97%,17% 74.12%,16% 74.27%,15% 74.42%,14% 74.56%,13% 73.75%,12% 73.90%,11% 74.05%,10% 74.19%,9% 74.34%,8% 74.49%,7% 74.64%,6% 73.82%,5% 73.97%,4% 74.12%,3% 74.27%,2% 74.42%,1% 74.56%,0% 73.75%)}
+      #gig .gig-bottom{clip-path:polygon(0% 73.75%,1% 74.56%,2% 74.42%,3% 74.27%,4% 74.12%,5% 73.97%,6% 73.82%,7% 74.64%,8% 74.49%,9% 74.34%,10% 74.19%,11% 74.05%,12% 73.90%,13% 73.75%,14% 74.56%,15% 74.42%,16% 74.27%,17% 74.12%,18% 73.97%,19% 73.82%,20% 74.64%,21% 74.49%,22% 74.34%,23% 74.19%,24% 74.05%,25% 73.90%,26% 73.75%,27% 74.56%,28% 74.42%,29% 74.27%,30% 74.12%,31% 73.97%,32% 73.82%,33% 74.64%,34% 74.49%,35% 74.34%,36% 74.19%,37% 74.05%,38% 73.90%,39% 73.75%,40% 74.56%,41% 74.42%,42% 74.27%,43% 74.12%,44% 73.97%,45% 73.82%,46% 74.64%,47% 74.49%,48% 74.34%,49% 74.19%,50% 74.05%,51% 73.90%,52% 73.75%,53% 74.56%,54% 74.42%,55% 74.27%,56% 74.12%,57% 73.97%,58% 73.82%,59% 74.64%,60% 74.49%,61% 74.34%,62% 74.19%,63% 74.05%,64% 73.90%,65% 73.75%,66% 74.56%,67% 74.42%,68% 74.27%,69% 74.12%,70% 73.97%,71% 73.82%,72% 74.64%,73% 74.49%,74% 74.34%,75% 74.19%,76% 74.05%,77% 73.90%,78% 73.75%,79% 74.56%,80% 74.42%,81% 74.27%,82% 74.12%,83% 73.97%,84% 73.82%,85% 74.64%,86% 74.49%,87% 74.34%,88% 74.19%,89% 74.05%,90% 73.90%,91% 73.75%,92% 74.56%,93% 74.42%,94% 74.27%,95% 74.12%,96% 73.97%,97% 73.82%,98% 74.64%,99% 74.49%,100% 74.34%,100% 100%,0 100%);top:-.5px}
+      #gig .gig-label,#gig .gig-skip{font:12px/1.4 monospace;letter-spacing:1.7px;text-transform:uppercase;transition:opacity .15s}
+      #gig .gig-label{margin-top:4dvh;pointer-events:none}
+      #gig .gig-skip{position:absolute;bottom:2dvh;right:2vw;padding:12px;z-index:2;font-size:10px;letter-spacing:1px;color:#ccc}
+      #gig .gig-beam{position:absolute;left:-4%;width:108%;top:78%;height:2px;background:#ff4337;box-shadow:0 0 9px 2px #ff2d20;opacity:0}
+      #gig.scanning .gig-beam{animation:gigScan .65s ease-in-out forwards}
+      @keyframes gigScan{15%,82%{opacity:1}100%{top:95%;opacity:0}}
+      #gig.torn .gig-top{transform:translateY(-110vh) rotate(11deg)}
+      #gig.torn .gig-bottom{transform:translateY(95vh) rotate(-23deg)}
+      #gig.torn::before{transform:translateY(-101%)}
+      #gig.torn::after{transform:translateY(101%)}
+      #gig.torn .gig-label,#gig.torn .gig-skip{opacity:0}
+      @media(prefers-reduced-motion:reduce){#gig *,#gig::before,#gig::after{transition:none!important;animation:none!important}}
+    </style>
+    <script is:inline>
+      (() => {
+        const gig = document.getElementById('gig');
+        if (location.hash || !gig.showModal || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+        const finish = () => { if (gig.open) gig.close(); };
+        gig.querySelector('.gig-skip').onclick = finish;
+        gig.querySelector('.gig-pass').onclick = () => {
+          if (gig.classList.contains('scanning')) return;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+          const label = gig.querySelector('.gig-label');
+          gig.classList.add('scanning');
+          label.textContent = 'Scanning…';
+          setTimeout(() => label.textContent = 'Access granted', 640);
+          setTimeout(() => gig.classList.add('torn'), 900);
+          setTimeout(finish, 1670);
+        };
+        gig.showModal();
+      })();
+    </script>
     <a class="skip" href="#content">Skip to content</a>
     <header>
       <a href="#content">{name}</a>
@@ -156,27 +246,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
   }
 
-  #loader:not([hidden]) {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    z-index: 5;
-    background: #191919;
-    color: white;
-    font-size: clamp(2rem, 8vw, 6rem);
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-  }
-  #loader img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: .5;
-  }
-  #loader span { position: relative; }
+
   :global(*) { box-sizing: border-box; }
   :global(body) {
     margin: 0 auto;
