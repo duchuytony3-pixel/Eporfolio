@@ -436,6 +436,21 @@ function startBlob(canvas: HTMLCanvasElement) {
       if (!r.width || !r.height || r.right<x || r.left>x+w || r.bottom<y || r.top>y+h) continue;
       const style = getComputedStyle(el);
       if (style.visibility !== 'visible' || style.opacity === '0') continue;
+      // Match CSS clipping, including offscreen copies in the looping reel.
+      let left=x, top=y, right=x+w, bottom=y+h;
+      for (let parent=el.parentElement; parent && parent!==document.body; parent=parent.parentElement) {
+        const css=getComputedStyle(parent);
+        if (css.opacity==='0') { right=left; break; }
+        if (css.overflowX==='visible' && css.overflowY==='visible') continue;
+        const bounds=parent.getBoundingClientRect();
+        if (css.overflowX!=='visible') {
+          left=Math.max(left,bounds.left); right=Math.min(right,bounds.right);
+        }
+        if (css.overflowY!=='visible') {
+          top=Math.max(top,bounds.top); bottom=Math.min(bottom,bounds.bottom);
+        }
+      }
+      if (right<=left || bottom<=top || r.right<=left || r.left>=right || r.bottom<=top || r.top>=bottom) continue;
       if (el instanceof HTMLSelectElement) {
         if (!painted) {
           glyphs.width=w*2; glyphs.height=h*2;
@@ -459,6 +474,7 @@ function startBlob(canvas: HTMLCanvasElement) {
             ctx.scale(2,2); ctx.translate(-x,-y);
             painted = true;
           }
+          ctx.save(); ctx.beginPath(); ctx.rect(left,top,right-left,bottom-top); ctx.clip();
           ctx.font = style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
           ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
           ctx.fillStyle = style.color;
@@ -474,6 +490,7 @@ function startBlob(canvas: HTMLCanvasElement) {
               if (box.right>=x && box.left<=x+w && Math.abs(box.top-rect.top)<1) ctx.fillText(match[0],box.left,baseline);
             }
           }
+          ctx.restore();
         }
       }
     }
