@@ -60,15 +60,19 @@ content:
           - { name: title, label: Title, type: string, required: true }
           - { name: period, label: Date or period, type: string }
           - { name: text, label: Description, type: text }
-          - { name: image, label: Photo, type: image }
+
+  - name: achievement-photos
+    label: Achievement Photos
+    type: file
+    path: src/data/achievement-photos.json
+    fields:
+      - name: photos
+        label: Photos
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Photo, type: image, required: true }
           - { name: alt, label: Photo description, type: string }
-          - name: gallery
-            label: More photos
-            type: object
-            list: true
-            fields:
-              - { name: image, label: Photo, type: image, required: true }
-              - { name: alt, label: Photo description, type: string }
 
   - name: timeline
     label: Timeline
