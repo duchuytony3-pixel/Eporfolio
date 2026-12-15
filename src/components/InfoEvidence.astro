@@ -45,8 +45,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <div class="album" data-album>
             <div class="slides" role="region" aria-label="Achievement photos" tabindex={photos.length > 1 ? 0 : undefined}>
               {photos.map(photo => (
-                <img src={photo.image.startsWith('https://') ? photo.image : base + '/' + photo.image.replace(/^\//, '')}
-                  alt={photo.alt || ''} loading="lazy" decoding="async" />
+                <div class="slide">
+                  <img src={photo.image.startsWith('https://') ? photo.image : base + '/' + photo.image.replace(/^\//, '')}
+                    alt={photo.alt || ''} loading="lazy" decoding="async" />
+                </div>
               ))}
             </div>
             {photos.length > 1 && (
@@ -98,10 +100,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+    container-type: inline-size;
   }
   .slides::-webkit-scrollbar { display: none; }
-  .slides img { flex: 0 0 100%; width: 100%; min-width: 0; aspect-ratio: 4 / 3; object-fit: contain; scroll-snap-align: start; scroll-snap-stop: always; }
+  .slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .slide img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 60svh;
+    max-height: min(75cqw, 65svh);
+    outline: 1px solid var(--page-line, currentColor);
+    outline-offset: -1px;
+  }
   .controls { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; margin-top: .45rem; }
   output { font: .8rem monospace; }
   button { width: 44px; height: 44px; border-radius: 50%; background: transparent; color: inherit; border: 1px solid var(--page-line); font-size: 1.25rem; cursor: pointer; }
