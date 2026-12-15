@@ -51,4 +51,12 @@ sections:
     description: |-
       These are some of my artwork I made from the past.
       The collection consists of both hand-drawn and digital work
+    gallery:
+      - image: /images/4ca41999-192a-42eb-90ce-6628d396eb01.jpg
+      - image: /images/f0952d44-1c21-44dd-a012-787a54cb3b48.jpg
+      - image: /images/ecc1fe53-8861-4c6d-9d48-7d36104cc3eb.jpg
+      - image: /images/e3400a8d-cf5d-4d18-921b-c4d362d4ab54.jpg
+      - image: /images/442d4e52e167f6569f96e228f4907781-1.jpg
+      - image: /images/d13b8ed9e0971e12fb2717a4c66a9522.jpg
+      - image: /images/c143ce958fd3d2d3771113c674ab0d61.jpg
 ---
