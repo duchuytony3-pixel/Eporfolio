@@ -147,7 +147,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       @keyframes gigPressure{to{filter:drop-shadow(1px 2px 1px #000a)}}
       @keyframes gigPinch{65%{transform:rotate(-3deg) scaleY(.91)}100%{transform:rotate(0) scaleY(.94)}}
       @keyframes gigBend{to{transform:rotate(var(--curl)) scale(.68,.69)}}
-      #gig.scanning .gig-pass{animation:gigTension .29s ease-in-out 1s forwards}
+      #gig.scanning .gig-pass{outline:none;animation:gigTension .29s ease-in-out 1s forwards}
       @keyframes gigTension{from{transform:scale(1.025)}65%{transform:translate(-.7%,.6%) rotate(2deg) scale(1.012)}to{transform:rotate(-1deg) scale(1.03)}}
       #gig.torn .gig-hold{animation:gigBrace .86s forwards}
       #gig.torn .gig-rip{animation:gigTear .86s forwards}
