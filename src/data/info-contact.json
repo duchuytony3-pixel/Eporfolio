@@ -3,5 +3,22 @@
   "email": "bdhuy.forwork@gmail.com",
   "linkedinUrl": "https://www.linkedin.com/in/bhuyy/",
   "linkedinName": "Bui Huy",
-  "phone": "0868337834"
+  "phone": "0868337834",
+  "achievements": [
+    {
+      "title": "RMIT Experience Day",
+      "period": "November 2025",
+      "text": "I led a team of 25 across eight workshop stations. We resolved 45 scheduling conflicts and kept the eight-hour programme on track."
+    },
+    {
+      "title": "RMIT SGS Music Club",
+      "period": "2023–2024",
+      "text": "I coordinated logistics across three teams for two showcases that drew more than 200 attendees. I also recruited 34 members over two intake rounds."
+    },
+    {
+      "title": "Flamme De Art Club",
+      "period": "2020–2023",
+      "text": "I worked with six clubs across three schools to organise joint events. In August 2022, I helped interview 35 applicants and select 16 new members."
+    }
+  ]
 }

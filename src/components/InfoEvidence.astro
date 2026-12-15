@@ -6,6 +6,9 @@ const evidence = infoContact as {
   chartDescription?: string | null;
   chartCaption?: string | null;
 } & typeof infoContact;
+const achievements = (infoContact as {
+  achievements?: { title: string; period?: string; text?: string; image?: string; alt?: string }[];
+}).achievements ?? [];
 const image = evidence.chartImage?.trim();
 const description = evidence.chartDescription?.trim();
 const caption = evidence.chartCaption?.trim();
@@ -22,7 +25,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   )}
 </div>
 
+{achievements.length > 0 && (
+  <section aria-labelledby="achievements-heading">
+    <h2 id="achievements-heading">Achievements</h2>
+    {achievements.map(item => (
+      <article class:list={{ illustrated: item.image }}>
+        <div>
+          {item.period && <small>{item.period}</small>}
+          <h3>{item.title}</h3>
+          {item.text && <p>{item.text}</p>}
+        </div>
+        {item.image && <img src={base + item.image} alt={item.alt || ''} loading="lazy" decoding="async" />}
+      </article>
+    ))}
+  </section>
+)}
+
 <style>
+  section { margin-top: clamp(3rem, 6vw, 6rem); }
+  h2 { font-size: clamp(1.55rem, 2.35vw, 2.15rem); letter-spacing: -.045em; margin: 0 0 1.5rem; }
+  article { padding: 1.6rem 0; border-top: 1px solid var(--page-line, currentColor); overflow-wrap: anywhere; }
+  small { font: .78rem monospace; letter-spacing: .08em; text-transform: uppercase; }
+  h3 { font-size: clamp(1.2rem, 2vw, 1.65rem); letter-spacing: -.03em; margin: .55rem 0; }
+  p { max-width: 61ch; line-height: 1.55; white-space: pre-line; margin: 0; }
+  .illustrated { display: grid; gap: 1.5rem; align-items: center; }
+  article img { max-height: 28rem; object-fit: contain; }
+  @media (min-width: 48rem) {
+    .illustrated { grid-template-columns: 1.4fr 1fr; }
+    article img { justify-self: end; }
+  }
   .info-text { min-width: 0; }
   .with-chart { display: grid; gap: 1.5rem; }
   figure { min-width: 0; margin: 0; }
