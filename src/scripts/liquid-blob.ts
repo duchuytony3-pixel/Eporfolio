@@ -43,7 +43,13 @@ function startBlob(canvas: HTMLCanvasElement) {
     bySource.set(src, texture);
     return [photo, texture] as const;
   }));
+  // Rasterise only nearby text, keeping photographs on their own shader path.
+  const glyphs = document.createElement('canvas');
+  const ctx = glyphs.getContext('2d')!;
+  const lettering = new Texture(gl, { flipY:false, generateMipmaps:false, minFilter:gl.LINEAR });
   const uniforms = {
+    lettering: {value: lettering},
+    textBox: {value: [-1,-1,-1,-1]},
     brushSamples: { value: brushSamples },
     brushBounds: { value: brushBounds },
     viewport: { value: [innerWidth, innerHeight] },
@@ -82,6 +88,8 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform float photoAspect;
       uniform float opacity;
       uniform float time;
+      uniform sampler2D lettering;
+      uniform vec4 textBox;
       uniform float darkMode;
       uniform float galleryMode;
 
@@ -184,8 +192,22 @@ function startBlob(canvas: HTMLCanvasElement) {
           gl_FragColor = vec4(color, min(1.0, edge * 1.9) * opacity);
           return;
         }
-        // A faint neutral trail leaves text and timeline colors readable.
-        gl_FragColor = vec4(vec3(darkMode), edge * opacity * .13);
+        vec3 ink = vec3(.14);
+        float alpha = min(1.0, edge * 1.35) * opacity;
+        if (all(greaterThanEqual(pixel,textBox.xy)) && all(lessThan(pixel,textBox.zw))) {
+          vec2 size = textBox.zw - textBox.xy;
+          vec2 uv = (pixel - textBox.xy) / size;
+          float glyph = texture2D(lettering, uv).a;
+          if (darkMode > .5) {
+            vec2 shift = (direction * wave * 3.5 + drift * .14) * edge * opacity;
+            vec4 bent = texture2D(lettering, uv + shift / size);
+            if (max(glyph,bent.a) < .002) discard;
+            gl_FragColor = vec4(mix(vec3(14.0/255.0), bent.rgb, bent.a), alpha);
+            return;
+          }
+          ink = mix(ink, vec3(1.), glyph);
+        } else if (darkMode > .5) discard;
+        gl_FragColor = vec4(ink, alpha);
       }
     `,
   });
@@ -374,6 +396,58 @@ function startBlob(canvas: HTMLCanvasElement) {
     }
   }
 
+  let textNodes: HTMLElement[] = [];
+  let dirty = true;
+  new MutationObserver(() => { dirty = true; }).observe(document.body, {childList:true,subtree:true});
+  function sampleText() {
+    if (dirty) {
+      textNodes = Array.from(document.querySelectorAll<HTMLElement>('h1,h2,h3,p,summary,a,button,label,small,li,figcaption,span,strong'));
+      dirty = false;
+    }
+    const x = Math.floor(brushBounds[0])-6, y = Math.floor(brushBounds[1])-6;
+    const w = Math.ceil(brushBounds[2]-x)+6, h = Math.ceil(brushBounds[3]-y)+6;
+    uniforms.textBox.value = [-1,-1,-1,-1];
+    let painted = false;
+    const range = document.createRange();
+    for (const el of textNodes) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.right<x || r.left>x+w || r.bottom<y || r.top>y+h) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility !== 'visible' || style.opacity === '0') continue;
+      for (const node of el.childNodes) {
+        if (node.nodeType !== 3 || !node.textContent?.trim()) continue;
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) {
+          if (!rect.width || rect.right<x || rect.left>x+w || rect.bottom<y || rect.top>y+h) continue;
+          if (!painted) {
+            glyphs.width = w*2; glyphs.height = h*2;
+            ctx.scale(2,2); ctx.translate(-x,-y);
+            painted = true;
+          }
+          ctx.font = style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+          ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          ctx.fillStyle = style.color;
+          const metrics = ctx.measureText('Mg');
+          const baseline = (rect.top+rect.bottom+metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
+          if (range.getClientRects().length === 1) {
+            ctx.fillText(node.textContent.trim(), rect.left, baseline);
+          } else {
+            const word = document.createRange();
+            for (const match of node.textContent.matchAll(/\S+/g)) {
+              word.setStart(node,match.index!); word.setEnd(node,match.index!+match[0].length);
+              const box = word.getBoundingClientRect();
+              if (Math.abs(box.top-rect.top)<1) ctx.fillText(match[0],box.left,baseline);
+            }
+          }
+        }
+      }
+    }
+    if (painted) {
+      lettering.image = glyphs; lettering.needsUpdate = true;
+      uniforms.textBox.value = [x,y,x+w,y+h];
+    }
+  }
+
   function resize() {
     renderer.setSize(innerWidth, innerHeight);
     uniforms.viewport.value = [innerWidth, innerHeight];
@@ -393,6 +467,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     updateBrushPath();
     const fadeTime = opacityTarget > uniforms.opacity.value ? 48 : 80;
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (1 - Math.exp(-elapsed / fadeTime));
+    sampleText();
     updatePhotoMask();
     // Clear the previous stroke but shade only the current brush rectangle.
     const sx = gl.drawingBufferWidth / innerWidth;
