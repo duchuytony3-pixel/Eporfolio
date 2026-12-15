@@ -121,7 +121,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig .gig-pass{position:relative;display:block;width:min(75vw,36dvh,340px);aspect-ratio:320/620;color:#131310;transform:rotate(-3deg);transition:transform .32s ease}
       #gig .gig-pass:hover,#gig.scanning .gig-pass{transform:rotate(0deg) scale(1.025)}
       #gig .gig-piece > svg{position:absolute;inset:0;width:100%;height:100%}
-      #gig .gig-pass:focus-visible{outline:1px dashed #eeeada66;outline-offset:9px}
+      #gig:not(.scanning) .gig-pass:focus-visible{outline:1px dashed #eeeada66;outline-offset:9px}
       #gig .gig-top{clip-path:polygon(0 0,100% 0,100% 74.34%,99% 74.49%,98% 74.64%,97% 73.82%,96% 73.97%,95% 74.12%,94% 74.27%,93% 74.42%,92% 74.56%,91% 73.75%,90% 73.90%,89% 74.05%,88% 74.19%,87% 74.34%,86% 74.49%,85% 74.64%,84% 73.82%,83% 73.97%,82% 74.12%,81% 74.27%,80% 74.42%,79% 74.56%,78% 73.75%,77% 73.90%,76% 74.05%,75% 74.19%,74% 74.34%,73% 74.49%,72% 74.64%,71% 73.82%,70% 73.97%,69% 74.12%,68% 74.27%,67% 74.42%,66% 74.56%,65% 73.75%,64% 73.90%,63% 74.05%,62% 74.19%,61% 74.34%,60% 74.49%,59% 74.64%,58% 73.82%,57% 73.97%,56% 74.12%,55% 74.27%,54% 74.42%,53% 74.56%,52% 73.75%,51% 73.90%,50% 74.05%,49% 74.19%,48% 74.34%,47% 74.49%,46% 74.64%,45% 73.82%,44% 73.97%,43% 74.12%,42% 74.27%,41% 74.42%,40% 74.56%,39% 73.75%,38% 73.90%,37% 74.05%,36% 74.19%,35% 74.34%,34% 74.49%,33% 74.64%,32% 73.82%,31% 73.97%,30% 74.12%,29% 74.27%,28% 74.42%,27% 74.56%,26% 73.75%,25% 73.90%,24% 74.05%,23% 74.19%,22% 74.34%,21% 74.49%,20% 74.64%,19% 73.82%,18% 73.97%,17% 74.12%,16% 74.27%,15% 74.42%,14% 74.56%,13% 73.75%,12% 73.90%,11% 74.05%,10% 74.19%,9% 74.34%,8% 74.49%,7% 74.64%,6% 73.82%,5% 73.97%,4% 74.12%,3% 74.27%,2% 74.42%,1% 74.56%,0% 73.75%)}
       #gig .gig-bottom{clip-path:polygon(0% 73.75%,1% 74.56%,2% 74.42%,3% 74.27%,4% 74.12%,5% 73.97%,6% 73.82%,7% 74.64%,8% 74.49%,9% 74.34%,10% 74.19%,11% 74.05%,12% 73.90%,13% 73.75%,14% 74.56%,15% 74.42%,16% 74.27%,17% 74.12%,18% 73.97%,19% 73.82%,20% 74.64%,21% 74.49%,22% 74.34%,23% 74.19%,24% 74.05%,25% 73.90%,26% 73.75%,27% 74.56%,28% 74.42%,29% 74.27%,30% 74.12%,31% 73.97%,32% 73.82%,33% 74.64%,34% 74.49%,35% 74.34%,36% 74.19%,37% 74.05%,38% 73.90%,39% 73.75%,40% 74.56%,41% 74.42%,42% 74.27%,43% 74.12%,44% 73.97%,45% 73.82%,46% 74.64%,47% 74.49%,48% 74.34%,49% 74.19%,50% 74.05%,51% 73.90%,52% 73.75%,53% 74.56%,54% 74.42%,55% 74.27%,56% 74.12%,57% 73.97%,58% 73.82%,59% 74.64%,60% 74.49%,61% 74.34%,62% 74.19%,63% 74.05%,64% 73.90%,65% 73.75%,66% 74.56%,67% 74.42%,68% 74.27%,69% 74.12%,70% 73.97%,71% 73.82%,72% 74.64%,73% 74.49%,74% 74.34%,75% 74.19%,76% 74.05%,77% 73.90%,78% 73.75%,79% 74.56%,80% 74.42%,81% 74.27%,82% 74.12%,83% 73.97%,84% 73.82%,85% 74.64%,86% 74.49%,87% 74.34%,88% 74.19%,89% 74.05%,90% 73.90%,91% 73.75%,92% 74.56%,93% 74.42%,94% 74.27%,95% 74.12%,96% 73.97%,97% 73.82%,98% 74.64%,99% 74.49%,100% 74.34%,100% 100%,0 100%);top:-.5px}
       #gig .gig-label,#gig .gig-skip{font:12px/1.4 monospace;letter-spacing:1.7px;text-transform:uppercase;transition:opacity .15s}
@@ -133,12 +133,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       /* The paper and both sides of each grip share a single tear pivot. */
       #gig .gig-piece{position:absolute;inset:0;pointer-events:none;transform-origin:0 74.19%}
       #gig .gig-hold{--x:-59%;--y:60%;--angle:67deg;--dx:-62vw;--dy:14vh;--delay:.29s;--curl:12deg}
-      #gig .gig-rip{--x:106%;--y:88%;--angle:-110deg;--dx:62vw;--dy:18vh;--delay:.4s;--curl:16deg}
+      #gig .gig-rip{--x:106%;--y:87%;--angle:-110deg;--dx:62vw;--dy:18vh;--delay:.4s;--curl:34deg;--reach:22deg}
       #gig .gig-wrist{position:absolute;width:53%;aspect-ratio:641/1080;left:var(--x);top:var(--y);transform-origin:50% 96%;opacity:0;transform:translateY(-96%) translate(var(--dx),var(--dy)) rotate(calc(var(--angle) - 18deg));transition:transform .53s cubic-bezier(.32,.02,.18,1) var(--delay),opacity .13s linear var(--delay)}
       #gig.scanning .gig-wrist{opacity:1;transform:translateY(-96%) rotate(var(--angle))}
-      #gig .gig-bones{position:absolute;top:92%;left:25%;width:50%;height:210%}
+      #gig .gig-bones{position:absolute;top:87%;left:30%;width:40%;height:210%}
       #gig .gig-wrist img,#gig .gig-thumb,#gig .gig-fingers{position:absolute;inset:0;width:100%;height:100%}
-      #gig .gig-fingers{transform-origin:50% 96%;clip-path:polygon(0 0,82% 0,82% 53%,76% 68%,62% 81%,53% 89%,66% 94%,66% 100%,0 100%);transform:scale(.75,.79)}
+      #gig .gig-fingers{transform-origin:50% 96%;clip-path:polygon(0 0,82% 0,82% 53%,76% 68%,62% 81%,53% 89%,66% 94%,66% 100%,0 100%);transform:rotate(var(--reach,0deg)) scale(.75,.79)}
       #gig .gig-thumb{transform-origin:61% 84%;clip-path:polygon(82% 30%,100% 30%,100% 100%,66% 94%,53% 89%,62% 81%,76% 68%,82% 53%);transform:rotate(19deg)}
       #gig .gig-front{filter:drop-shadow(5px 7px 4px #0007)}
       #gig.scanning .gig-front{animation:gigPressure .24s ease-out calc(var(--delay) + .45s) forwards}
