@@ -2,8 +2,6 @@
 title: RMIT Journey
 order: 2
 image: /images/Oxblood stairs in a moody atrium.png
-gallery:
-  - image: /images/church.jpg
 sections:
   - title: "Strategy course "
     description: >-
@@ -169,9 +167,11 @@ sections:
       - Making trade-offs clear. I can use a short comparison to show the team
       what an option saves and what it asks of the schedule, budget or crew.
     gallery:
-      - image: /images/a246abdb98205cc3e82fed4a2bd8142c (1)-1.jpg
-        caption: Reference photo of data analysis by rc.xyz NFT gallery on Unsplash
-        alt: A person working at a laptop with a chart on the screen
+      - image: /images/download (16).png
+      - image: /images/download (17).png
+      - image: /images/download (18).png
+      - image: /images/download (19).png
+      - image: /images/download (20).png
   - title: Negotiation and Conflict Resolution
     description: >-
       Negotiating a Basketball Training Camp
@@ -208,7 +208,7 @@ sections:
       committing. If a shoot plan changes, I can confirm what the change means
       for travel, crew time and equipment before passing it on as final.
     gallery:
-      - image: /images/a246abdb98205cc3e82fed4a2bd8142c (1)-2.jpg
-        caption: Reference photo of a team discussion by Memento Media on Unsplash
-        alt: Colleagues sitting around a table in a meeting room
+      - image: /images/download (21).png
+      - image: /images/download (22).png
+      - image: /images/download (23).png
 ---
