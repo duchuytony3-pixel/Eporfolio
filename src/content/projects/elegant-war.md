@@ -1,8 +1,7 @@
 ---
 title: Project
 order: 1
-image: /images/elegant-war.webp
-alt: “Maybe…maybe we can go hash it out at our favorite spot?”
+image: /images/4c5526a30511db8d1c467b5a0bb9e90e.jpg
 sections:
   - title: Elegant War
     description: >-
