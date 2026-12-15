@@ -1,7 +1,7 @@
 ---
 title: Project
 order: 1
-image: /images/4c5526a30511db8d1c467b5a0bb9e90e.jpg
+image: /images/5bf1611defddc76daa2b327026355ce1.jpg
 sections:
   - title: Elegant War
     description: >-
