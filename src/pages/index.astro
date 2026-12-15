@@ -7,6 +7,8 @@ import InfoEvidence from '../components/InfoEvidence.astro';
 import PageMeta from '../components/PageMeta.astro';
 import ThemePreference from '../components/ThemePreference.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import achievementData from '../data/achievements.json';
+import album from '../data/achievement-photos.json';
 import infoContact from '../data/info-contact.json';
 import '../styles/page-transitions.css';
 
@@ -303,6 +305,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <nav aria-label="Main navigation">
         <a href="#artefacts">Artefact</a>
         <a href="#info">Info</a>
+        {(achievementData.achievements?.length > 0 || album.photos?.some(photo => photo?.image)) && (
+          <a href="#achievements-heading">Achievements</a>
+        )}
         <a href="#timeline">Timeline</a>
         <a href="#contact">Contact</a>
         <ThemeToggle />
@@ -443,7 +448,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-size: .875rem;
     border-bottom: 1px solid var(--page-line);
   }
-  header nav { display: flex; align-items: center; gap: 1.05rem; }
+  :global(#achievements-heading) { scroll-margin-top: var(--nav-offset, 5rem); }
+  header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.05rem; }
   .overview {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
@@ -538,9 +544,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     header nav { gap: .85rem; margin-left: auto; }
 
     .hero { padding-bottom: 0; }
-    @media (max-width: 510px) {
+    @media (max-width: 610px) {
       header { gap: 0; padding-block: 0; }
-      header nav { width: 100%; justify-content: space-between; gap: .25rem; }
+      header nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: clamp(.75rem, 3.2vw, .875rem); }
     }
     header a, .index a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; }
     .index { margin-top: 1.5rem; }
