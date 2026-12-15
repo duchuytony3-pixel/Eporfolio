@@ -4,42 +4,12 @@ order: 3
 image: /images/442d4e52e167f6569f96e228f4907781.jpg
 sections:
   - title: RMIT Student Ambassador Team (SAT)
-    description: >-
-      As a member of the Student Ambassador Team at RMIT, I had the opportunity
-      to participate in community activities alongside other students. One of
-      the most memorable experiences was visiting an orphanage, where we spent
-      time with the children and gave them presents.
+    description: |-
+      One of the visits I remember most from my time as an RMIT student ambassador was a trip to an orphanage. We brought presents and spent time with the children. I was also working alongside students I wouldn’t normally meet in my Global Business classes.
 
+      I found it easier to introduce myself to other ambassadors when we had a shared task. With the children, I had to think about what might make the interaction comfortable for them. Being ready to start a conversation is only part of that. Sometimes it matters just as much to give someone time to decide whether they want to join in.
 
-      What I enjoyed most about being part of SAT was having the opportunity to
-      meet and work with people outside my usual circle of friends. Working with
-      students from different backgrounds also encouraged me to become more
-      comfortable approaching new people and communicating in unfamiliar
-      situations.
-
-
-      The visit was particularly meaningful to me because it allowed me to
-      contribute to something beyond my academic responsibilities. It made me
-      appreciate how the time and effort people put into organising an activity
-      can create a memorable experience for someone else.
-
-
-      What I Learned
-
-      - Interpersonal communication. Interacting with other ambassadors and the
-      children taught me to adjust how I communicate depending on who I am
-      speaking to and how comfortable they feel.
-
-      - Working with unfamiliar people. Being part of SAT encouraged me to step
-      outside my comfort zone and collaborate with people I had never worked
-      with before. This is particularly relevant to creative production, where
-      the people involved can change from one project to another.
-
-      - Understanding the experience of others. Participating in the visit made
-      me more aware of how people experience an activity from their perspective.
-      When working on future events or productions, I want to pay more attention
-      to how small details can make people feel welcomed, comfortable and
-      included.
+      That distinction matters to me when I think about welcoming people onto a set. I’d start with a simple introduction, explain what happens next and make sure they know who to ask for help.
     gallery:
       - image: /images/33b4dfdb-47aa-48c1-8008-b3978ae6c683.jpg
       - image: /images/0cb997f6-fe88-4511-af64-6afdcb3a0504.jpg
@@ -47,10 +17,13 @@ sections:
       - image: /images/939738844_1130261256514304_1210669936219231585_n.jpg
       - image: /images/939706338_1130259116514518_7703704903291132159_n.jpg
       - image: /images/939741532_1130259006514529_184388633955037727_n.jpg
-  - title: Personal artwork
+  - title: Personal Artwork · Landscapes
     description: |-
-      These are some of my artwork I made from the past.
-      The collection consists of both hand-drawn and digital work
+      I spent about six years exploring watercolour and acrylics. I’ve also worked with oil paint and digital tools, and I keep coming back to landscapes. What interests me is how much the feeling of a place can change when I move the light or soften the edges of distant scenery.
+
+      For a while I stopped painting. I wanted to earn a steady income, and I found it difficult to see where painting fitted into that plan. I’m still unsure whether I’d enjoy it as much if every piece had to sell.
+
+      One way I want to explore that question is to paint the same imagined landscape in oil and digitally. I’ll keep the composition fixed and vary the lighting, then ask viewers what time of day each version suggests. It’s a small study I can carry into my next conversation with a photographer.
     gallery:
       - image: /images/4ca41999-192a-42eb-90ce-6628d396eb01.jpg
       - image: /images/f0952d44-1c21-44dd-a012-787a54cb3b48.jpg
@@ -59,4 +32,11 @@ sections:
       - image: /images/442d4e52e167f6569f96e228f4907781-1.jpg
       - image: /images/d13b8ed9e0971e12fb2717a4c66a9522.jpg
       - image: /images/c143ce958fd3d2d3771113c674ab0d61.jpg
+  - title: Training Coordination · Hilton Saigon
+    description: |-
+      As an HR intern at Hilton Saigon, I organise training sessions and maintain attendance records across departments. The two parts of the job give me different views of the same session. A schedule tells me who is expected. The signed attendance sheet tells me who was there.
+
+      When I update a record, I need to match the employee and department to the right session. If a signature is missing, a name on the list alone doesn’t give me enough information to confirm attendance.
+
+      That habit of checking what has actually been confirmed is something I’d bring to a production team. On a call sheet, I’d distinguish between a proposed arrival time and one the crew member has agreed to. What I still need to practise is keeping everyone up to date when several timings change at once.
 ---
