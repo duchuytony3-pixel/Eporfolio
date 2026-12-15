@@ -47,7 +47,10 @@ function startBlob(canvas: HTMLCanvasElement) {
   const glyphs = document.createElement('canvas');
   const ctx = glyphs.getContext('2d')!;
   const lettering = new Texture(gl, { flipY:false, generateMipmaps:false, minFilter:gl.LINEAR });
+  const smoke = new Texture(gl, { flipY:false, generateMipmaps:false, minFilter:gl.LINEAR });
   const uniforms = {
+    smoke: {value: smoke},
+    smokeBox: {value: [-1,-1,-1,-1]},
     lettering: {value: lettering},
     textBox: {value: [-1,-1,-1,-1]},
     brushSamples: { value: brushSamples },
@@ -88,6 +91,8 @@ function startBlob(canvas: HTMLCanvasElement) {
       uniform float photoAspect;
       uniform float opacity;
       uniform float time;
+      uniform sampler2D smoke;
+      uniform vec4 smokeBox;
       uniform sampler2D lettering;
       uniform vec4 textBox;
       uniform float darkMode;
@@ -194,6 +199,14 @@ function startBlob(canvas: HTMLCanvasElement) {
         }
         vec3 ink = vec3(.14);
         float alpha = min(1.0, edge * 1.35) * opacity;
+        bool onSmoke = all(greaterThanEqual(pixel,smokeBox.xy)) && all(lessThan(pixel,smokeBox.zw));
+        vec2 ripple = (direction * wave * 3.5 + drift * .14) * edge * opacity;
+        if (onSmoke) {
+          vec2 pos = pixel + (darkMode > .5 ? ripple : vec2(0.));
+          vec4 texel = texture2D(smoke, (pos-smokeBox.xy)/(smokeBox.zw-smokeBox.xy));
+          float detail = texel.a * max(0., 1. - 1.14 * dot(texel.rgb,vec3(.2126,.7152,.0722)));
+          ink = darkMode > .5 ? vec3(mix(14./255.,1.,detail)) : mix(ink,vec3(1.),detail);
+        }
         if (all(greaterThanEqual(pixel,textBox.xy)) && all(lessThan(pixel,textBox.zw))) {
           vec2 size = textBox.zw - textBox.xy;
           vec2 uv = (pixel - textBox.xy) / size;
@@ -201,12 +214,12 @@ function startBlob(canvas: HTMLCanvasElement) {
           if (darkMode > .5) {
             vec2 shift = (direction * wave * 3.5 + drift * .14) * edge * opacity;
             vec4 bent = texture2D(lettering, uv + shift / size);
-            if (max(glyph,bent.a) < .002) discard;
-            gl_FragColor = vec4(mix(vec3(14.0/255.0), bent.rgb, bent.a), alpha);
+            if (!onSmoke && max(glyph,bent.a) < .002) discard;
+            gl_FragColor = vec4(mix(onSmoke ? ink : vec3(14.0/255.0), bent.rgb, bent.a), alpha);
             return;
           }
           ink = mix(ink, vec3(1.), glyph);
-        } else if (darkMode > .5) discard;
+        } else if (!onSmoke && darkMode > .5) discard;
         gl_FragColor = vec4(ink, alpha);
       }
     `,
@@ -400,8 +413,17 @@ function startBlob(canvas: HTMLCanvasElement) {
   let dirty = true;
   new MutationObserver(() => { dirty = true; }).observe(document.body, {childList:true,subtree:true});
   function sampleText() {
+    uniforms.smokeBox.value = [-1,-1,-1,-1];
+    const active = document.querySelector<HTMLImageElement>('.track:not([hidden]) img.smoke');
+    if (active?.naturalWidth) {
+      const box = active.getBoundingClientRect();
+      if (box.bottom > brushBounds[1] && box.top < brushBounds[3] && box.width) {
+        if (smoke.image !== active) smoke.image = active;
+        uniforms.smokeBox.value = [box.left,box.top,box.right,box.bottom];
+      }
+    }
     if (dirty) {
-      textNodes = Array.from(document.querySelectorAll<HTMLElement>('h1,h2,h3,p,summary,a,button,label,small,li,figcaption,span,strong'));
+      textNodes = Array.from(document.querySelectorAll<HTMLElement>('h1,h2,h3,p,summary,a,button,label,small,li,figcaption,span,strong,select,em,b,h4,dt,dd,address'));
       dirty = false;
     }
     const x = Math.floor(brushBounds[0])-6, y = Math.floor(brushBounds[1])-6;
@@ -414,6 +436,19 @@ function startBlob(canvas: HTMLCanvasElement) {
       if (!r.width || !r.height || r.right<x || r.left>x+w || r.bottom<y || r.top>y+h) continue;
       const style = getComputedStyle(el);
       if (style.visibility !== 'visible' || style.opacity === '0') continue;
+      if (el instanceof HTMLSelectElement) {
+        if (!painted) {
+          glyphs.width=w*2; glyphs.height=h*2;
+          ctx.scale(2,2); ctx.translate(-x,-y); painted=true;
+        }
+        ctx.font = style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        ctx.letterSpacing = style.letterSpacing;
+        ctx.fillStyle = style.color;
+        const m = ctx.measureText('Mg');
+        ctx.fillText(el.selectedOptions[0]?.text ?? '',r.left+parseFloat(style.paddingLeft),
+          (r.top+r.bottom+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2);
+        continue;
+      }
       for (const node of el.childNodes) {
         if (node.nodeType !== 3 || !node.textContent?.trim()) continue;
         range.selectNodeContents(node);
@@ -429,14 +464,14 @@ function startBlob(canvas: HTMLCanvasElement) {
           ctx.fillStyle = style.color;
           const metrics = ctx.measureText('Mg');
           const baseline = (rect.top+rect.bottom+metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
-          if (range.getClientRects().length === 1) {
+          if (range.getClientRects().length === 1 && !/^\s/.test(node.textContent)) {
             ctx.fillText(node.textContent.trim(), rect.left, baseline);
           } else {
             const word = document.createRange();
             for (const match of node.textContent.matchAll(/\S+/g)) {
               word.setStart(node,match.index!); word.setEnd(node,match.index!+match[0].length);
               const box = word.getBoundingClientRect();
-              if (Math.abs(box.top-rect.top)<1) ctx.fillText(match[0],box.left,baseline);
+              if (box.right>=x && box.left<=x+w && Math.abs(box.top-rect.top)<1) ctx.fillText(match[0],box.left,baseline);
             }
           }
         }
