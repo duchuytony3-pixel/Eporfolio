@@ -2,28 +2,28 @@
   "heading": "Proposed path",
   "start": "2026",
   "creative": {
-    "title": "Creative production",
-    "text2027": "I’ll ask friends about music shoots and rebuild my portfolio.",
-    "text2028": "I’ll try props, scheduling and styling on set.",
-    "text2029": "I’ll find a role that crews invite me back for.",
-    "text2030": "I’ll lead part of a shoot and develop my own concept.",
-    "text2031": "I’ll join a regular music crew or produce my own project."
+    "title": "Creative Production",
+    "text2027": "Assist on three shoots and ask each crew for feedback.",
+    "text2028": "Prepare call sheets for two shoots and log schedule changes.",
+    "text2029": "Coordinate a shoot and compare actual costs with my budget.",
+    "text2030": "Lead a short music project from pitch to final cut.",
+    "text2031": "Compare six months of crew income with my living costs."
   },
   "hr": {
     "title": "HR & onboarding",
-    "text2027": "After graduation, I’ll apply for HR Coordinator roles.",
-    "text2028": "I’ll coordinate onboarding and keep employee records up to date.",
-    "text2029": "I’ll work towards an HR Executive role.",
-    "text2030": "I’ll lead a project to improve onboarding.",
-    "text2031": "I hope to move into HR management."
+    "text2027": "Ask two HR coordinators to review my training experience.",
+    "text2028": "Run two inductions and ask new hires what was unclear.",
+    "text2029": "Audit one month of records for recurring errors.",
+    "text2030": "Test a new checklist and compare missed steps across intakes.",
+    "text2031": "Lead an intake and review my readiness with a supervisor."
   },
   "painting": {
     "title": "Oil painting",
-    "text2027": "I’ll make time for small oil studies again.",
-    "text2028": "I’ll paint imagined landscapes and share them for feedback.",
-    "text2029": "I’ll finish a series and offer one painting for sale.",
-    "text2030": "If I can afford it, I’ll open a studio in Da Lat.",
-    "text2031": "I’ll keep painting independently and sell work occasionally."
+    "text2027": "Finish six oil studies and track the cost of each.",
+    "text2028": "Ask three artists to critique my imagined landscapes.",
+    "text2029": "Offer a small series for sale and record buyer feedback.",
+    "text2030": "Compare a month of studio rent in Da Lat with home costs.",
+    "text2031": "Review a year of sales before committing to a studio."
   },
   "linkLabel": "Odyssey Plans"
 }
