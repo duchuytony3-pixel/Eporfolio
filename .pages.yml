@@ -11,16 +11,6 @@ content:
       - name: bio
         label: Bio
         type: text
-      - name: achievements
-        label: Achievements
-        type: object
-        list: true
-        fields:
-          - { name: title, label: Title, type: string, required: true }
-          - { name: period, label: Date or period, type: string }
-          - { name: text, label: Description, type: text }
-          - { name: image, label: Photo, type: image }
-          - { name: alt, label: Photo description, type: string }
       - name: cvFile
         label: CV (PDF)
         type: file
@@ -56,6 +46,22 @@ content:
       - name: contactNote
         label: Contact note (optional)
         type: text
+
+  - name: achievements
+    label: Achievements
+    type: file
+    path: src/data/achievements.json
+    fields:
+      - name: achievements
+        label: Achievements
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: period, label: Date or period, type: string }
+          - { name: text, label: Description, type: text }
+          - { name: image, label: Photo, type: image }
+          - { name: alt, label: Photo description, type: string }
 
   - name: timeline
     label: Timeline
