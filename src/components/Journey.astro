@@ -25,11 +25,11 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
     <section hidden={i!==1} class="track" id={'journey-'+i} aria-label={path.title}>
       <div class="years" role="group" aria-label={path.title + ' timeline'}>
         <img class="smoke" src={base + '/images/odyssey/smoke-timeline.png'}
-          alt="" width="1848" height="851" decoding="async" />
+          alt="" width="1848" height="851" loading="lazy" decoding="async" />
         {milestones.map(({year,x,y},j) => (
           <button type="button" aria-pressed={j===0} aria-controls={'step-'+i+'-'+j}
             aria-label={'0'+(j+1)+' · '+year} title={String(year)}
-            style={{left:(100*x/1848)+'%',top:(100*y/851)+'%'}}></button>
+            style={{left:(100*x/1848)+'%',top:(100*y/851)+'%'}}><span>{year}</span></button>
         ))}
       </div>
       <div class="result" aria-live="polite" aria-atomic="true">
@@ -47,7 +47,7 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
       <strong aria-live="polite"></strong>
       <button class="close" aria-label="Close Odyssey Plans">×</button>
     </div>
-    <div class="sheet">
+    <div class="sheet" role="region" aria-label="Plan page" tabindex="0">
       {pages.map(page => <img data-src={page.src} alt={page.label} width="1600" height="900" hidden />)}
     </div>
     <div class="bar">
@@ -135,6 +135,7 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
     background:transparent; appearance:none; touch-action:manipulation;
   }
   .years button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+  .years button span { display:none; }
   .years button::after {
     content:''; position:absolute; left:24%; right:24%; bottom:14%;
     height:1px; background:currentColor; opacity:0;
@@ -151,17 +152,20 @@ const pages = paths.flatMap((path,i) => [0,1].map(j => ({
   .result > div:nth-child(3) { left:52.25%; }
   .result > div:nth-child(4) { right:37%; text-align:right; }
   .result > div:nth-child(5) { right:20%; text-align:right; }
-  @media(max-width:800px) {
-    .track { margin-block:5.5rem 5.5rem; }
-    .result > div { width:min(42%,16rem); translate:0 0; }
-    .result > div:nth-child(even) { translate:0 -100%; top:4%; }
-    .result > div:nth-child(odd) { top:90%; }
-    .result > div:nth-child(1) { left:19%; }
-    .result > div:nth-child(2) { left:38%; }
-    .result > div:nth-child(3) { left:55%; }
-    .result > div:nth-child(4) { right:40%; }
-    .result > div:nth-child(5) { right:23%; }
-    .result p { font-size:.81rem; line-height:1.35; }
+  @media(max-width:1024px) {
+    .track { margin:1rem 0 1.25rem; }
+    .years button { width:max(46px,8%); }
+    .years button span {
+      display:block; background:var(--page-bg); font-size:clamp(.8rem,2vw,1rem);
+      padding:.16rem 0; line-height:1.2; font-variant-numeric:tabular-nums;
+    }
+    .years button[aria-pressed=true] span { background:var(--page-ink); color:var(--page-bg); }
+    .years button::after { display:none; }
+    .result { display:grid; margin-top:.2rem; }
+    .track .result > div { position:static; width:100%; translate:none; grid-area:1/1; text-align:left; }
+    .track .result > div[hidden] { display:block; visibility:hidden; }
+    .result p { font-size:1rem; line-height:1.5; }
+    .actions .open { font-size:1.25rem; }
   }
   @media(prefers-reduced-motion:no-preference) {
     .track.arrive .smoke { animation:unfold 1.35s cubic-bezier(.18,.65,.3,1) both; }

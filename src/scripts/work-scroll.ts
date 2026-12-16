@@ -10,6 +10,7 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
   let position = 0;
   let target = 0;
   let velocity = 0;
+  let interacted = false;
 
   const stopEasing = () => {
     cancelAnimationFrame(frame);
@@ -51,6 +52,7 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
       work.style.removeProperty('--work-cycle');
       work.scrollTop = 0;
       cycle = 0;
+      interacted = false;
       return;
     }
 
@@ -65,16 +67,19 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
     const focusedProject = Array.from(originals.querySelectorAll('article')).find(
       (article) => '#' + article.id === location.hash,
     );
-    const cycleFraction = cycle ? work.scrollTop / cycle : 1;
+    // The browser may already have clamped scrollTop to the resized scroll
+    // range. Keep the first card aligned until the visitor actually scrolls.
+    const cycleFraction = cycle && interacted ? work.scrollTop / cycle : 1;
     const projectOffset = focusedProject
       ? focusedProject.getBoundingClientRect().top - originals.getBoundingClientRect().top
       : 0;
     work.style.setProperty('--work-cycle', nextCycle + 'px');
-    work.scrollTop = cycle ? cycleFraction * nextCycle : nextCycle + projectOffset;
+    work.scrollTop = cycle && interacted ? cycleFraction * nextCycle : nextCycle + projectOffset;
     cycle = nextCycle;
   };
 
   work.addEventListener('wheel', (event) => {
+    if (cycle && !event.ctrlKey && event.deltaY) interacted = true;
     if (!cycle || reducedMotion.matches || event.defaultPrevented || !event.cancelable ||
         event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
 
@@ -94,8 +99,12 @@ if (work && originals && work.querySelector('[data-work-copy]')) {
     if (!frame) frame = requestAnimationFrame(easeWheel);
   }, { passive: false });
 
-  work.addEventListener('keydown', stopEasing);
-  work.addEventListener('pointerdown', stopEasing);
+  const takeControl = () => {
+    if (cycle) interacted = true;
+    stopEasing();
+  };
+  work.addEventListener('keydown', takeControl);
+  work.addEventListener('pointerdown', takeControl);
   reducedMotion.addEventListener('change', stopEasing);
 
   work.addEventListener('scroll', () => {

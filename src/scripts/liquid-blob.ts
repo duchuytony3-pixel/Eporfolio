@@ -4,16 +4,24 @@ const surface = document.querySelector<HTMLCanvasElement>('#liquid-blob');
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const root = document.documentElement;
 
-if (surface && motion.matches) {
-  try {
-    startBlob(surface);
-  } catch {
-    surface.hidden = true;
-  }
+if (surface) {
+  const enable = () => {
+    if (!motion.matches) return;
+    motion.removeEventListener('change', enable);
+    try {
+      startBlob(surface);
+    } catch {
+      surface.hidden = true;
+    }
+  };
+  motion.addEventListener('change', enable);
+  enable();
 }
 
 function startBlob(canvas: HTMLCanvasElement) {
-  const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: false, dpr: Math.min(devicePixelRatio, 1.5) });
+  const options = { alpha: true, depth: false, premultipliedAlpha: false };
+  if (!canvas.getContext('webgl2', options) && !canvas.getContext('webgl', options)) return;
+  const renderer = new Renderer({ canvas, ...options, dpr: Math.min(devicePixelRatio, 1.5) });
   const gl = renderer.gl;
   gl.clearColor(0, 0, 0, 0);
 
@@ -28,21 +36,17 @@ function startBlob(canvas: HTMLCanvasElement) {
   const brushSamples = Array<number>(brushPoints * 4).fill(0);
   const brushBounds = [0, 0, 0, 0];
   const brushScale = .8;
-  const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.project-color'));
+  const header = document.querySelector('body > header');
+  const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.cover .project-image'));
   const gallery = document.querySelector<HTMLElement>('[data-project-gallery]');
   const galleryWindow = gallery?.querySelector<HTMLElement>('[data-gallery-viewport]');
   // Repeated cards use the same GPU texture when the reel wraps.
   const bySource = new Map<string, Texture>();
-  const textures = new Map(photos.map((photo) => {
-    const src = photo.currentSrc || photo.src;
-    const cached = bySource.get(src);
-    if (cached) return [photo, cached] as const;
-    const texture = new Texture(gl, { flipY: false, generateMipmaps: false, minFilter: gl.LINEAR });
-    if (photo.complete && photo.naturalWidth) texture.image = photo;
-    else photo.addEventListener('load', () => { texture.image = photo; wake(); }, { once: true });
-    bySource.set(src, texture);
-    return [photo, texture] as const;
-  }));
+  // file:// images have opaque origins. Leave those to the CSS hover effect.
+  function canSample(src: string) {
+    const url = new URL(src, location.href);
+    return url.protocol === 'data:' || (url.protocol !== 'file:' && url.origin === location.origin);
+  }
   // Rasterise only nearby text, keeping photographs on their own shader path.
   const glyphs = document.createElement('canvas');
   const ctx = glyphs.getContext('2d')!;
@@ -174,6 +178,7 @@ function startBlob(canvas: HTMLCanvasElement) {
         vec2 direction = fromPointer / max(distanceFromPointer, 1.0);
         float wave = sin(distanceFromPointer * .15 - time * 9.0);
         if (inPhoto) {
+          if (photoAspect <= 0.0) discard;
           vec2 size = photoBounds.zw - photoBounds.xy;
           float aspect = size.x / size.y;
           vec2 crop = vec2(min(1.0, aspect / photoAspect), min(1.0, photoAspect / aspect));
@@ -232,6 +237,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       }
     `,
   });
+  if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) return;
   const scene = new Mesh(gl, { geometry: new Triangle(gl), program });
   let frame = 0;
   let previousFrame = 0;
@@ -352,8 +358,9 @@ function startBlob(canvas: HTMLCanvasElement) {
     const { photo, box } = selected;
     uniforms.photoClip.value = selected.visible;
     uniforms.photoBounds.value = [box.left, box.top, box.right, box.bottom];
-    uniforms.photoTexture.value = textures.get(photo)!;
-    uniforms.photoAspect.value = photo.naturalWidth / photo.naturalHeight;
+    const texture = galleryTexture(photo);
+    if (texture) uniforms.photoTexture.value = texture;
+    uniforms.photoAspect.value = texture ? photo.naturalWidth / photo.naturalHeight : 0;
   }
 
   // The gallery replaces and clones nodes when switching bullets. Cache by
@@ -363,7 +370,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     const src = photo.currentSrc || photo.src;
     const cached = bySource.get(src);
     if (cached) return cached;
-    if (!photo.naturalWidth || new URL(src, location.href).origin !== location.origin) return;
+    if (!photo.naturalWidth || !canSample(src)) return;
     const scale = Math.min(1, maxSide / Math.max(photo.naturalWidth, photo.naturalHeight));
     let pixels: HTMLImageElement | HTMLCanvasElement = photo;
     if (scale < 1) {
@@ -429,7 +436,6 @@ function startBlob(canvas: HTMLCanvasElement) {
     const textOnly = view && (brushBounds[2] <= view.left || brushBounds[0] >= view.right ||
       brushBounds[3] <= view.top || brushBounds[1] >= view.bottom);
     const native = (textOnly || (!!section && section.bottom > brushBounds[1] && section.top < brushBounds[3])) && !uniforms.darkMode.value &&
-      !document.querySelector('dialog[open]') &&
       (!reel || reel.getBoundingClientRect().bottom <= brushBounds[1]);
     const blend = native ? 'exclusion' : 'normal';
     if (canvas.style.mixBlendMode !== blend) canvas.style.mixBlendMode = blend;
@@ -437,7 +443,7 @@ function startBlob(canvas: HTMLCanvasElement) {
     if (native) return;
     uniforms.smokeBox.value = [-1,-1,-1,-1];
     const active = document.querySelector<HTMLImageElement>('.track:not([hidden]) img.smoke');
-    if (active?.naturalWidth) {
+    if (active?.naturalWidth && canSample(active.currentSrc || active.src)) {
       const box = active.getBoundingClientRect();
       if (box.bottom > brushBounds[1] && box.top < brushBounds[3] && box.width) {
         if (smoke.image !== active) smoke.image = active;
@@ -445,13 +451,22 @@ function startBlob(canvas: HTMLCanvasElement) {
       }
     }
     if (dirty) {
-      textNodes = Array.from(document.querySelectorAll<HTMLElement>('h1,h2,h3,p,summary,a,button,label,small,li,figcaption,span,strong,select,em,b,h4,dt,dd,address'));
+      textNodes = Array.from(document.querySelectorAll<HTMLElement>('h1,h2,h3,p,summary,a,button,label,small,li,figcaption,span,strong,select,em,b,h4,dt,dd,address'))
+        .filter(el => !el.closest('header,dialog'));
       dirty = false;
     }
     const x = Math.floor(brushBounds[0])-6, y = Math.floor(brushBounds[1])-6;
     const w = Math.ceil(brushBounds[2]-x)+6, h = Math.ceil(brushBounds[3]-y)+6;
     uniforms.textBox.value = [-1,-1,-1,-1];
     let painted = false;
+    function prepareGlyphs() {
+      if (painted) return;
+      if (glyphs.width !== w*2) glyphs.width = w*2;
+      if (glyphs.height !== h*2) glyphs.height = h*2;
+      ctx.setTransform(2, 0, 0, 2, -x*2, -y*2);
+      ctx.clearRect(x, y, w, h);
+      painted = true;
+    }
     const range = document.createRange();
     for (const el of textNodes) {
       // Reading geometry can force layout of collapsed details in Chromium.
@@ -479,10 +494,7 @@ function startBlob(canvas: HTMLCanvasElement) {
       }
       if (right<=left || bottom<=top || r.right<=left || r.left>=right || r.bottom<=top || r.top>=bottom) continue;
       if (el instanceof HTMLSelectElement) {
-        if (!painted) {
-          glyphs.width=w*2; glyphs.height=h*2;
-          ctx.scale(2,2); ctx.translate(-x,-y); painted=true;
-        }
+        prepareGlyphs();
         ctx.font = style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
         ctx.letterSpacing = style.letterSpacing;
         ctx.fillStyle = style.color;
@@ -494,31 +506,28 @@ function startBlob(canvas: HTMLCanvasElement) {
       for (const node of el.childNodes) {
         if (node.nodeType !== 3 || !node.textContent?.trim()) continue;
         range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) {
-          if (!rect.width || rect.right<x || rect.left>x+w || rect.bottom<y || rect.top>y+h) continue;
-          if (!painted) {
-            glyphs.width = w*2; glyphs.height = h*2;
-            ctx.scale(2,2); ctx.translate(-x,-y);
-            painted = true;
+        const lines = range.getClientRects();
+        const overlaps = (box: DOMRect) => box.width && box.right >= left && box.left <= right && box.bottom >= top && box.top <= bottom;
+        if (!Array.from(lines).some(overlaps)) continue;
+        prepareGlyphs();
+        ctx.save(); ctx.beginPath(); ctx.rect(left,top,right-left,bottom-top); ctx.clip();
+        ctx.font = style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+        ctx.fillStyle = style.color;
+        const metrics = ctx.measureText('Mg');
+        const baseline = (rect: DOMRect) => (rect.top+rect.bottom+metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
+        if (lines.length === 1 && !/^\s/.test(node.textContent)) {
+          ctx.fillText(node.textContent.trim(), lines[0].left, baseline(lines[0]));
+        } else {
+          // Each word has its own line coordinates. Measure it once per frame,
+          // even if the stroke crosses several lines of the same paragraph.
+          for (const match of node.textContent.matchAll(/\S+/g)) {
+            range.setStart(node,match.index!); range.setEnd(node,match.index!+match[0].length);
+            const box = range.getBoundingClientRect();
+            if (overlaps(box)) ctx.fillText(match[0], box.left, baseline(box));
           }
-          ctx.save(); ctx.beginPath(); ctx.rect(left,top,right-left,bottom-top); ctx.clip();
-          ctx.font = style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
-          ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
-          ctx.fillStyle = style.color;
-          const metrics = ctx.measureText('Mg');
-          const baseline = (rect.top+rect.bottom+metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
-          if (range.getClientRects().length === 1 && !/^\s/.test(node.textContent)) {
-            ctx.fillText(node.textContent.trim(), rect.left, baseline);
-          } else {
-            const word = document.createRange();
-            for (const match of node.textContent.matchAll(/\S+/g)) {
-              word.setStart(node,match.index!); word.setEnd(node,match.index!+match[0].length);
-              const box = word.getBoundingClientRect();
-              if (box.right>=x && box.left<=x+w && Math.abs(box.top-rect.top)<1) ctx.fillText(match[0],box.left,baseline);
-            }
-          }
-          ctx.restore();
         }
+        ctx.restore();
       }
     }
     if (painted) {
@@ -534,6 +543,7 @@ function startBlob(canvas: HTMLCanvasElement) {
 
   function render(timestamp: number) {
     frame = 0;
+    if (document.querySelector('dialog[open]')) return pause();
     const elapsed = previousFrame ? Math.max(0, Math.min(50, timestamp - previousFrame)) : 1000 / 60;
     previousFrame = timestamp;
     uniforms.time.value = timestamp / 1000;
@@ -544,6 +554,11 @@ function startBlob(canvas: HTMLCanvasElement) {
     previousTarget[0] = target[0];
     previousTarget[1] = target[1];
     updateBrushPath();
+    // Clip the entire trailing stroke, including previous pointer positions.
+    // This also protects the project header when it isn't sticky.
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    if (brushBounds[3] <= headerBottom) return pause();
+    brushBounds[1] = Math.max(brushBounds[1], headerBottom);
     const fadeTime = opacityTarget > uniforms.opacity.value ? 48 : 80;
     uniforms.opacity.value += (opacityTarget - uniforms.opacity.value) * (1 - Math.exp(-elapsed / fadeTime));
     sampleText();
@@ -567,8 +582,17 @@ function startBlob(canvas: HTMLCanvasElement) {
       previousFrame = 0;
     }
   }
+  let disabled = false;
+  function disable() {
+    disabled = true;
+    pause();
+    photos.forEach((photo) => photo.parentElement?.classList.remove('webgl-ready'));
+  }
   function wake() {
-    if (!frame && !document.hidden && motion.matches) frame = requestAnimationFrame(render);
+    if (frame || disabled || canvas.hidden || document.hidden || !motion.matches) return;
+    frame = requestAnimationFrame(time => {
+      try { render(time); } catch { disable(); }
+    });
   }
   function hide() {
     lastMove = -Infinity;
@@ -584,11 +608,17 @@ function startBlob(canvas: HTMLCanvasElement) {
   }
 
   resize();
-  photos.forEach((photo) => photo.parentElement?.classList.add('webgl-ready'));
+  photos.forEach((photo) => {
+    if (canSample(photo.currentSrc || photo.src)) photo.parentElement?.classList.add('webgl-ready');
+  });
   window.addEventListener('scroll', () => { if (!canvas.hidden) wake(); }, { capture: true, passive: true });
-  window.addEventListener('resize', () => { resize(); wake(); });
+  window.addEventListener('resize', () => { if (!disabled) { resize(); wake(); } });
   document.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || !motion.matches || document.hidden) return;
+    if (disabled || event.pointerType !== 'mouse' || !motion.matches || document.hidden) return;
+    if (event.target instanceof Element && event.target.closest('header,dialog')) {
+      if (!canvas.hidden) pause();
+      return;
+    }
     if (canvas.hidden) {
       previousTarget[0] = center[0] = event.clientX;
       previousTarget[1] = center[1] = event.clientY;
@@ -608,9 +638,6 @@ function startBlob(canvas: HTMLCanvasElement) {
   window.addEventListener('blur', hide);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   motion.addEventListener('change', pause);
-  canvas.addEventListener('webglcontextlost', () => {
-    pause();
-    photos.forEach((photo) => photo.parentElement?.classList.remove('webgl-ready'));
-  });
+  canvas.addEventListener('webglcontextlost', disable);
 }
 

@@ -3,8 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
 const header = document.querySelector('header')!;
 const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]'));
 const sections = links.map(link => document.querySelector<HTMLElement>(link.hash)!);
@@ -32,10 +30,13 @@ measure();
 new ResizeObserver(measure).observe(header);
 window.addEventListener('scroll', highlight, { passive: true });
 
-if (!reducedMotion.matches) {
-  gsap.registerPlugin(ScrollTrigger);
-
-  const lenis = new Lenis({ smoothWheel: true, lerp: .078 });
+gsap.registerPlugin(ScrollTrigger);
+const motion = gsap.matchMedia();
+motion.add('(prefers-reduced-motion: no-preference)', () => {
+  // Lenis schedules frames only while scrolling. A permanent ticker keeps the
+  // entire GSAP loop active even when the visitor has stopped to read.
+  const lenis = new Lenis({ smoothWheel: true, lerp: .078, autoRaf: true });
+  const listeners = new AbortController();
   header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -50,11 +51,9 @@ if (!reducedMotion.matches) {
         duration: .95,
         easing: (t: number) => 1 - Math.pow(1 - t, 4),
       });
-    });
+    }, { signal: listeners.signal });
   });
-  const tick = (seconds: number) => lenis.raf(seconds * 1000);
   lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(tick);
 
   const loader = document.querySelector<HTMLElement>('#loader');
   const count = loader?.querySelector('span');
@@ -88,8 +87,16 @@ if (!reducedMotion.matches) {
     loader?.remove();
   }
 
+  return () => {
+    listeners.abort();
+    lenis.destroy();
+  };
+});
+
+// Revert in-progress reveals when rotating to desktop or reducing motion.
+motion.add('(width < 761px) and (prefers-reduced-motion: no-preference)', () => {
   gsap.utils.toArray<HTMLElement>('.work article').forEach((article) => {
-    if (window.matchMedia('(min-width: 761px)').matches || article.closest('[data-work-copy]') ||
+    if (article.closest('[data-work-copy]') ||
         article.getBoundingClientRect().top < window.innerHeight) return;
     gsap.from(article, {
       y: 20,
@@ -100,5 +107,5 @@ if (!reducedMotion.matches) {
       scrollTrigger: { trigger: article, start: 'top 94%', once: true },
     });
   });
-}
+});
 

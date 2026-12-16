@@ -16,6 +16,23 @@
 body {
   background: var(--page-bg);
   color: var(--page-ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(a, button, summary, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  body > header a { display: inline-flex; min-height: 44px; align-items: center; }
+  body > header button#theme-toggle { min-width: 44px; min-height: 44px; }
+}
+body > header { position: relative; z-index: 5; background: var(--page-bg); }
+body > footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+:where(a, button, summary, select) { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  body > header a::after { transition: none !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

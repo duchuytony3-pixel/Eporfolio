@@ -1,8 +1,17 @@
 ---
 import info from '../data/info-contact.json';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const data = info as {cvFile?:string;cvUrl?:string};
 const file = data.cvFile?.trim();
 let href = file && /^\/?images\/.+\.pdf$/i.test(file) && !file.includes('..') ? import.meta.env.BASE_URL.replace(/\/$/,'')+'/'+file.replace(/^\//,'') : '';
+// Only use a mobile preview matching the current CMS upload byte-for-byte.
+let preview = '';
+if (href && file && existsSync('public/' + file)) {
+  const hash = createHash('sha256').update(readFileSync('public/' + file)).digest('hex').slice(0, 12);
+  const path = '/images/cv-' + hash + '.webp';
+  if (existsSync('public' + path)) preview = import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+}
 if (!href && data.cvUrl) {
   try {
     const url = new URL(data.cvUrl);
@@ -12,8 +21,9 @@ if (!href && data.cvUrl) {
 ---
 {href && <div class="cv">
   <button class="launch" aria-haspopup="dialog">View my CV <span aria-hidden="true">↗</span></button>
-  <dialog aria-label="My CV">
+  <dialog aria-label="My CV" data-lenis-prevent>
     <header><strong>CV · Bui Duc Huy</strong><a href={href} target="_blank" rel="noopener noreferrer">Open PDF ↗</a><form method="dialog"><button aria-label="Close CV">×</button></form></header>
+    {preview && <div class="preview" hidden><img width="1399" height="1979" data-src={preview} alt="Bui Duc Huy’s one-page CV. Use Open PDF for selectable text and contact links." /></div>}
     <iframe title="Bui Duc Huy CV" data-src={href}></iframe>
   </dialog>
 </div>}
@@ -23,7 +33,19 @@ if (!href && data.cvUrl) {
     const frame=root.querySelector('iframe')!;
     root.querySelector('.launch')!.addEventListener('click',()=>{
       viewer.showModal();
-      if (!frame.hasAttribute('src')) frame.src=frame.dataset.src!;
+      const preview = root.querySelector<HTMLElement>('.preview');
+      const picture = preview?.querySelector('img');
+      const loadPdf = () => {
+        if (preview) preview.hidden = true;
+        frame.hidden = false;
+        if (!frame.hasAttribute('src')) frame.src=frame.dataset.src!;
+      };
+      if (preview && picture && (matchMedia('(pointer: coarse)').matches || navigator.pdfViewerEnabled === false)) {
+        preview.hidden = false;
+        frame.hidden = true;
+        picture.onerror = loadPdf;
+        if (!picture.hasAttribute('src')) picture.src = picture.dataset.src!;
+      } else loadPdf();
     });
     viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
   });
@@ -36,9 +58,13 @@ if (!href && data.cvUrl) {
   dialog[open] {display:grid;grid-template-rows:auto 1fr}
   dialog::backdrop {background:rgb(0 0 0 / .76)}
   :global(html:has(.cv dialog[open])) {overflow:hidden}
-  header {display:flex;align-items:center;gap:1rem;padding:0 1rem;font-size:.85rem}
-  header a {margin-left:auto}
+  header {display:flex;align-items:center;gap:.5rem;padding:0 .6rem;font-size:.85rem}
+  header a {margin-left:auto;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+  .preview {overflow:auto;overscroll-behavior:contain;background:#fff}
+  .preview img {display:block;width:100%;height:auto}
+  dialog:has(.preview:not([hidden])) {height:fit-content;max-height:92dvh;grid-template-rows:auto minmax(0,1fr)}
+  @media(max-width:360px){header{font-size:.78rem;gap:.3rem;padding:0 .35rem}}
   header button {font-size:1.6rem;width:44px}
   iframe {width:100%;height:100%;border:none;min-height:0}
-  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:cv-in .32s ease-out} @keyframes cv-in{from{opacity:0;transform:translateY(-12px)}}}
+  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:cv-in .26s ease-out} @keyframes cv-in{from{transform:translateY(-10px)}}}
 </style>

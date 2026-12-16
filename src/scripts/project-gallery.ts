@@ -9,8 +9,10 @@ if (gallery && viewport && track && initialSet) {
 }
 
 function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLElement, initialSet: HTMLElement) {
-  const desktopMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 48rem)');
+  const desktopMotion = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const pauseButton = gallery.querySelector<HTMLButtonElement>('[data-gallery-pause]');
+  let paused = false;
   const overview = initialSet.cloneNode(true) as HTMLElement;
   const templates = new Map(
     Array.from(gallery.querySelectorAll<HTMLTemplateElement>('template[data-bullet-gallery]'), (template) => [
@@ -58,10 +60,10 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     lastFrame = now;
     const step = Math.abs(pending) < 0.35 ? pending : pending * (1 - Math.exp(-elapsed / 88));
     offset += step;
-    if (!rollingSingle && now >= resumeAt && visible) offset += elapsed * .028; // Move upward in CMS order at 28 px/s.
+    if (!paused && !rollingSingle && now >= resumeAt && visible) offset += elapsed * .028; // Move upward in CMS order at 28 px/s.
     pending -= step;
     draw();
-    if (visible || pending || transition?.playState === 'running') wake();
+    if ((visible && !paused) || pending || transition?.playState === 'running') wake();
     else lastFrame = 0;
   }
 
@@ -76,6 +78,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     // Measure the final viewport before calculating how many copies are needed.
     viewport.toggleAttribute('data-looping', loop);
     const nextPeriod = loop ? photos.getBoundingClientRect().height : 0;
+    if (pauseButton) pauseButton.hidden = !nextPeriod || rollingSingle;
 
     if (!nextPeriod) {
       if (!period) return;
@@ -113,7 +116,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     observer.unobserve(photos);
     photos = set.cloneNode(true) as HTMLElement;
     selected = set;
-    rollingSingle = set !== overview && photos.childElementCount === 1 && desktopMotion.matches;
+    rollingSingle = set !== overview && photos.childElementCount === 1 && desktopMotion.matches && !paused;
     gallery.toggleAttribute('data-overview', set === overview);
     viewport.toggleAttribute('data-single', photos.childElementCount === 1);
     period = offset = 0;
@@ -143,9 +146,15 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
     return animation;
   }
 
-  async function selectGallery() {
+  function currentSet() {
+    // Small screens already display a separate swipe strip inside the article.
+    if (!wide.matches) return overview;
     const open = bullets?.querySelector<HTMLDetailsElement>('details[open]');
-    const next = templates.get(open?.dataset.bullet) ?? overview;
+    return templates.get(open?.dataset.bullet) ?? overview;
+  }
+
+  async function selectGallery() {
+    const next = currentSet();
     if (next === requested) return;
     requested = next;
 
@@ -159,7 +168,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
       if (rollingSingle) { rollingSingle = false; layout(); }
       return;
     }
-    if (reducedMotion.matches || !next.childElementCount) {
+    if (!desktopMotion.matches || paused || !next.childElementCount) {
       replaceSet(next);
       return;
     }
@@ -198,7 +207,7 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   }
 
   viewport.addEventListener('wheel', (event) => {
-    if (!matchMedia("(min-width: 48rem) and (pointer:fine)").matches || rollingSingle || !period || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!desktopMotion.matches || rollingSingle || !period || !event.cancelable || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
     queueScroll(event.deltaY * unit);
@@ -214,7 +223,25 @@ function attachGallery(gallery: HTMLElement, viewport: HTMLElement, track: HTMLE
   });
 
   viewport.addEventListener('touchstart', () => { resumeAt = performance.now() + 3500; }, { passive:true });
-  desktopMotion.addEventListener('change', layout);
+  pauseButton?.addEventListener('click', () => {
+    paused = !paused;
+    pauseButton.textContent = paused ? 'Resume gallery' : 'Pause gallery';
+    if (paused && turns) queueScroll(0);
+    resumeAt = pending = 0;
+    wake();
+  });
+
+  function syncMode() {
+    transition?.cancel();
+    transition = undefined;
+    turns = 0;
+    requested = currentSet();
+    if (requested !== selected) replaceSet(requested);
+    rollingSingle = false;
+    layout();
+  }
+  desktopMotion.addEventListener('change', syncMode);
+  wide.addEventListener('change', syncMode);
   bullets?.addEventListener('toggle', () => { void selectGallery(); }, true);
   layout();
   void selectGallery();

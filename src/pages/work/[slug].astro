@@ -29,12 +29,12 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
 ---
 
 <!doctype html>
-<html lang="en" data-page="project">
+<html lang="en-GB" data-page="project">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemePreference />
-    <PageMeta title={title + ' | Bui Duc Huy'} description={title + ' in Bui Duc Huy’s production assistance portfolio.'} />
+    <PageMeta title={title + ' | Bui Duc Huy'} description={title + ' · ' + bullets.map(item => item.title).join(', ') + '. From Bui Duc Huy’s creative production portfolio.'} />
     <script is:inline>
       window.addEventListener('pagereveal', (event) => {
         if (!event.viewTransition) return;
@@ -70,8 +70,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
                       {(bullet.gallery?.length ? bullet.gallery : photos.length ? photos : projectPhotos).map((photo, position, set) => (
                         <figure>
                           <picture>
-                            <source media="(width < 48rem)" srcset={photo.image.startsWith('https://') ? photo.image : base + photo.image} />
-                            <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt={photo.alt ?? ''} loading="lazy" decoding="async" />
+                            <img src={photo.image.startsWith('https://') ? photo.image : base + photo.image} alt={photo.alt ?? ''} loading="lazy" decoding="async" />
                           </picture>
                           <figcaption>
                             {set.length > 1 && <span>{position + 1} / {set.length}</span>}
@@ -92,6 +91,7 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
       </section>
       {(projectPhotos.length > 0 || bullets.some((bullet) => bullet.gallery?.length)) && (
         <section class="gallery" id="project-photos" aria-label="Project photos" data-project-gallery data-overview hidden={!projectPhotos.length}>
+          <button type="button" data-gallery-pause hidden>Pause gallery</button>
           <div class="gallery-viewport" aria-label="Scrollable photos" role="region" tabindex="0" data-gallery-viewport data-single>
             <div class="gallery-track" data-gallery-track>
               <ProjectGallerySet photos={projectPhotos} />
@@ -185,6 +185,13 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     @keyframes ink-in { from { opacity:0; transform:translateY(-10px); } }
   }
   .gallery { display: grid; min-width: 0; min-height: 0; }
+  [data-gallery-pause]:not([hidden]) {
+    justify-self: end; min-height: 44px; padding: 0 .5rem;
+    font: inherit; font-size: .875rem; color: inherit; background: var(--page-bg); border: 0;
+    text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+  }
+  .gallery:has([data-gallery-pause]:not([hidden])) { grid-template-rows: auto minmax(0, 1fr); }
+  .gallery:has([data-gallery-pause]:not([hidden])) .gallery-viewport { height: calc(100dvh - 44px); }
   .gallery-viewport[data-single] { overflow: clip; }
   /* Size only the closed overview, including on pages with one-image galleries. */
   .gallery[data-overview] { position: static; }
@@ -278,7 +285,10 @@ const projectPhotos = image ? [{ image, alt }] : photos.length ? photos.slice(0,
     }
   }
   .mobile-photos { display: none; }
-  @media (width < 48rem) {
+  @media (max-width: 47.999rem) {
+    header { gap: .25rem; }
+    header nav { gap: .35rem; }
+    .mobile-photos:focus-visible { outline-offset: -2px; }
     .project { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: .5rem; }
     .story { font-size: 1rem; line-height: 1.55; }
     .project:has(details[open]) .gallery { display: none; }

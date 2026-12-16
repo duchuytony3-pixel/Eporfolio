@@ -1,13 +1,16 @@
 {
   "photos": [
     {
-      "image": "/images/download (24).png"
+      "image": "/images/download (24).png",
+      "alt": "RMIT Vietnam Student Ambassador Team Gold certificate awarded to Bui Duc Huy for 2024–2025."
     },
     {
-      "image": "/images/9e310f42-4ec5-4011-9163-76674cce0c3c.jpg"
+      "image": "/images/9e310f42-4ec5-4011-9163-76674cce0c3c.jpg",
+      "alt": "Microsoft Office Specialist certificate for PowerPoint 2013, July 2022. The name, identification number and verification code are redacted."
     },
     {
-      "image": "/images/58d35daa-b737-41fa-a7e4-6698bfc6d8be.jpg"
+      "image": "/images/58d35daa-b737-41fa-a7e4-6698bfc6d8be.jpg",
+      "alt": "Bui Duc Huy’s certificate for completing a cooking and bartending course. The student ID is redacted."
     }
   ]
 }

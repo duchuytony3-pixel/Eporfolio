@@ -16,7 +16,7 @@ const name = 'Bui Duc Huy';
 
 const bio = infoContact.bio?.trim();
 const contactNote = infoContact.contactNote?.trim();
-const intro = '';
+const intro = 'Aspiring production assistant';
 const year = new Date().getFullYear();
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -24,13 +24,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemePreference />
     <PageMeta title={name + ' | Creative Production'}
-      description="Explore Bui Duc Huy’s lighting work, paintings and Global Business projects at RMIT." />
+      description="Bui Duc Huy, aspiring production assistant in Ho Chi Minh City. Explore my lighting work on Elegant War, paintings and Global Business projects at RMIT." />
   </head>
   <body>
     <dialog id="gig" aria-label="Creative Production concert ticket" data-lenis-prevent>
@@ -139,12 +139,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig .gig-pass{position:relative;display:block;width:min(75vw,36dvh,340px);aspect-ratio:320/620;color:#131310;transform:rotate(-3deg);transition:transform .32s ease}
       #gig .gig-pass:hover,#gig.scanning .gig-pass{transform:rotate(0deg) scale(1.025)}
       #gig .gig-piece > svg{position:absolute;inset:0;width:100%;height:100%}
-      #gig:not(.scanning) .gig-pass:focus-visible{outline:1px dashed #eeeada66;outline-offset:9px}
+      #gig:not(.scanning) .gig-pass:focus-visible,#gig .gig-skip:focus-visible{outline:2px dashed #eeeada;outline-offset:5px}
       #gig .gig-top{clip-path:polygon(0 0,100% 0,100% 74.34%,99% 74.49%,98% 74.64%,97% 73.82%,96% 73.97%,95% 74.12%,94% 74.27%,93% 74.42%,92% 74.56%,91% 73.75%,90% 73.90%,89% 74.05%,88% 74.19%,87% 74.34%,86% 74.49%,85% 74.64%,84% 73.82%,83% 73.97%,82% 74.12%,81% 74.27%,80% 74.42%,79% 74.56%,78% 73.75%,77% 73.90%,76% 74.05%,75% 74.19%,74% 74.34%,73% 74.49%,72% 74.64%,71% 73.82%,70% 73.97%,69% 74.12%,68% 74.27%,67% 74.42%,66% 74.56%,65% 73.75%,64% 73.90%,63% 74.05%,62% 74.19%,61% 74.34%,60% 74.49%,59% 74.64%,58% 73.82%,57% 73.97%,56% 74.12%,55% 74.27%,54% 74.42%,53% 74.56%,52% 73.75%,51% 73.90%,50% 74.05%,49% 74.19%,48% 74.34%,47% 74.49%,46% 74.64%,45% 73.82%,44% 73.97%,43% 74.12%,42% 74.27%,41% 74.42%,40% 74.56%,39% 73.75%,38% 73.90%,37% 74.05%,36% 74.19%,35% 74.34%,34% 74.49%,33% 74.64%,32% 73.82%,31% 73.97%,30% 74.12%,29% 74.27%,28% 74.42%,27% 74.56%,26% 73.75%,25% 73.90%,24% 74.05%,23% 74.19%,22% 74.34%,21% 74.49%,20% 74.64%,19% 73.82%,18% 73.97%,17% 74.12%,16% 74.27%,15% 74.42%,14% 74.56%,13% 73.75%,12% 73.90%,11% 74.05%,10% 74.19%,9% 74.34%,8% 74.49%,7% 74.64%,6% 73.82%,5% 73.97%,4% 74.12%,3% 74.27%,2% 74.42%,1% 74.56%,0% 73.75%)}
       #gig .gig-bottom{clip-path:polygon(0% 73.75%,1% 74.56%,2% 74.42%,3% 74.27%,4% 74.12%,5% 73.97%,6% 73.82%,7% 74.64%,8% 74.49%,9% 74.34%,10% 74.19%,11% 74.05%,12% 73.90%,13% 73.75%,14% 74.56%,15% 74.42%,16% 74.27%,17% 74.12%,18% 73.97%,19% 73.82%,20% 74.64%,21% 74.49%,22% 74.34%,23% 74.19%,24% 74.05%,25% 73.90%,26% 73.75%,27% 74.56%,28% 74.42%,29% 74.27%,30% 74.12%,31% 73.97%,32% 73.82%,33% 74.64%,34% 74.49%,35% 74.34%,36% 74.19%,37% 74.05%,38% 73.90%,39% 73.75%,40% 74.56%,41% 74.42%,42% 74.27%,43% 74.12%,44% 73.97%,45% 73.82%,46% 74.64%,47% 74.49%,48% 74.34%,49% 74.19%,50% 74.05%,51% 73.90%,52% 73.75%,53% 74.56%,54% 74.42%,55% 74.27%,56% 74.12%,57% 73.97%,58% 73.82%,59% 74.64%,60% 74.49%,61% 74.34%,62% 74.19%,63% 74.05%,64% 73.90%,65% 73.75%,66% 74.56%,67% 74.42%,68% 74.27%,69% 74.12%,70% 73.97%,71% 73.82%,72% 74.64%,73% 74.49%,74% 74.34%,75% 74.19%,76% 74.05%,77% 73.90%,78% 73.75%,79% 74.56%,80% 74.42%,81% 74.27%,82% 74.12%,83% 73.97%,84% 73.82%,85% 74.64%,86% 74.49%,87% 74.34%,88% 74.19%,89% 74.05%,90% 73.90%,91% 73.75%,92% 74.56%,93% 74.42%,94% 74.27%,95% 74.12%,96% 73.97%,97% 73.82%,98% 74.64%,99% 74.49%,100% 74.34%,100% 100%,0 100%);top:-.5px}
       #gig .gig-label,#gig .gig-skip{font:12px/1.4 monospace;letter-spacing:1.7px;text-transform:uppercase;transition:opacity .15s}
       #gig .gig-label{margin-top:4dvh;pointer-events:none}
-      #gig .gig-skip{position:absolute;bottom:2dvh;right:2vw;padding:12px;z-index:3;font-size:10px;letter-spacing:1px;color:#ccc}
+      #gig .gig-skip{position:absolute;bottom:max(2dvh,env(safe-area-inset-bottom));right:max(2vw,env(safe-area-inset-right));min-height:44px;padding:12px;z-index:3;font-size:11px;letter-spacing:1px;color:#ddd}
       #gig .gig-beam{position:absolute;left:-4%;width:108%;top:78%;height:2px;background:#ff4337;box-shadow:0 0 9px 2px #ff2d20;opacity:0}
       #gig.scanning .gig-beam{animation:gigScan .65s ease-in-out forwards}
       @keyframes gigScan{15%,82%{opacity:1}100%{top:95%;opacity:0}}
@@ -153,6 +153,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       #gig .gig-rip{--x:113%;--y:88%;--angle:-79deg;--turn:12deg;--lift:17px;--delay:.38s;--curl:22deg;--reach:12deg}
       #gig .gate{position:absolute;pointer-events:none;left:24.2%;top:23.3%;width:min(13vw,25dvh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1}
       #gig .gate-rip{left:77.2%;top:79.5%;transform:translate(-50%,-50%);--spin:reverse}
+      @media (orientation:landscape) and (max-height:600px){
+        #gig .gig-skip{top:max(2dvh,env(safe-area-inset-top));bottom:auto}
+      }
       #gig .gate-tunnel{display:block;width:100%;height:100%;filter:drop-shadow(0 0 5px #fff4);animation:gatePulse 4s ease-in-out infinite alternate}
       #gig .gate-hold .gate-tunnel{scale:.87 1}
       #gig .gate-rip .gate-tunnel{animation-delay:-2s}
@@ -205,8 +208,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
       #gig.torn::before{transform:translateY(-101%)}
       #gig.torn::after{transform:translateY(101%)}
-      #gig.torn .gig-label,#gig.torn .gig-skip{opacity:0}
-      @media(prefers-reduced-motion:reduce){#gig *,#gig::before,#gig::after{transition:none!important;animation:none!important} #gig .gate-ring{animation:gateFlow 3.3s linear var(--phase) infinite paused!important}}
+      #gig.torn .gig-label,#gig.torn .gig-skip{opacity:0;visibility:hidden}
+      @media(prefers-reduced-motion:reduce){#gig *,#gig::before,#gig::after{transition:none!important;animation:none!important} #gig .gig-pass:hover{transform:rotate(-3deg)} #gig .gate-ring{animation:gateFlow 3.3s linear var(--phase) infinite paused!important}}
     </style>
     <script is:inline>
       (() => {
@@ -252,7 +255,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             const passMatrix = new DOMMatrix(getComputedStyle(pass).transform);
             passMatrix.e = passMatrix.f = 0;
             const toPassSpace = passMatrix.inverse();
-            const poses = arms.map(arm => ({ arm, mouth: center(arm.gate), wrist: center(arm.joint) }));
+            // Read both gates before changing either hand's transform.
+            const poses = arms.map(arm => ({ arm, mouth: center(arm.gate), wrist: center(arm.joint), gateWidth: arm.gate.offsetWidth }));
             const startingTear = elapsed >= tearAt && tornAt === undefined;
 
             if (elapsed >= 660 && elapsed < tearAt && label.textContent !== 'Access granted') {
@@ -260,7 +264,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             }
             if (startingTear) tornAt = now;
 
-            for (const { arm, mouth, wrist } of poses) {
+            for (const { arm, mouth, wrist, gateWidth } of poses) {
               const reach = clamp((elapsed - arm.delay) / reachDuration);
               const extension = reach * reach * (3 - 2 * reach);
               const x = wrist.x - mouth.x;
@@ -282,7 +286,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               }
 
               const remaining = tornAt === undefined ? 1 : clamp((tearDuration - (now - tornAt)) / 250);
-              const width = Math.min(52, arm.gate.offsetWidth * .32) * Math.sqrt(extension) * remaining;
+              const width = Math.min(52, gateWidth * .32) * Math.sqrt(extension) * remaining;
               const length = Math.hypot(x, y) * extension + width * .2;
               const angle = Math.atan2(y, x) - Math.PI / 2;
               arm.bone.style.opacity = String(clamp(reach * 5) * remaining);
@@ -290,7 +294,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             }
 
             if (startingTear) gig.classList.add('torn');
-            if (tornAt !== undefined && now - tornAt >= 1310) return finish();
+            if (tornAt !== undefined && now - tornAt >= tearDuration) {
+              // Once the arms are hidden only the CSS curtain is still moving.
+              setTimeout(finish, Math.max(0, 1310 - (now - tornAt)));
+              return;
+            }
             requestAnimationFrame(animate);
           }
 
@@ -303,7 +311,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <header>
       <a href="#content">{name}</a>
       <nav aria-label="Main navigation">
-        <a href="#artefacts">Artefact</a>
+        <a href="#artefacts">Artefacts</a>
         <a href="#info">Info</a>
         {(achievementData.achievements?.length > 0 || album.photos?.some(photo => photo?.image)) && (
           <a href="#achievements-heading">Achievements</a>
@@ -317,13 +325,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div class="overview">
         <section class="hero" aria-labelledby="headline">
           <h1 id="headline"><span>Creative</span><span>Production</span></h1>
-          {intro && <p>{intro}</p>}
+          <p>{intro}<br />Ho Chi Minh City</p>
           <div class="cover hero-portrait">
             <img class="project-image" src={base + '/images/huy-portrait.webp'}
-              width="760" height="760" loading="lazy" decoding="async"
+              width="760" height="760" fetchpriority="high" decoding="async"
               alt="Bui Duc Huy seated outdoors in a dark pinstripe suit" />
             <img class="project-color" src={base + '/images/huy-portrait.webp'}
-              alt="" aria-hidden="true" decoding="async" />
+              alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
           <nav class="index" id="artefacts" tabindex="-1" aria-labelledby="artefacts-heading">
             <h2 id="artefacts-heading">Artefacts</h2>
@@ -349,7 +357,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                             <img class="project-image"
                               src={base + project.data.image} alt={project.data.alt ?? ''}
                               decoding="async" loading={!isCopy && project === projects[0] ? 'eager' : 'lazy'} />
-                            <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" decoding="async" />
+                            <img class="project-color" src={base + project.data.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                           </>
                         : <span aria-hidden="true">{project.data.title}</span>}
                     </a>
@@ -432,7 +440,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font: 1rem / 1.45 Arial, Helvetica, sans-serif;
   }
   a { color: inherit; text-underline-offset: .25em; }
-  a:focus-visible { outline: 2px solid #254fcc; outline-offset: 4px; }
+  .hero > p { margin: 1rem 0 0; max-width: 36ch; font-size: clamp(1rem, 1.24vw, 1.25rem); text-wrap: balance; }
   .skip { position: absolute; top: -6rem; left: 1rem; }
   .skip:focus { top: 1rem; padding: .75rem; background: var(--page-bg); z-index: 6; }
   header, footer {
@@ -509,7 +517,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .work[data-looping] [data-work-copy] { display: grid; }
     .work[data-looping]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   }
-  article { justify-self: end; width: 50%; scroll-margin-top: 1rem; }
+  article { justify-self: end; width: 64%; scroll-margin-top: 1rem; }
   article h2 { margin: .55rem 0 0; font-size: clamp(1.2rem, 2.2vw, 2rem); overflow-wrap: anywhere; }
   .cover {
     display: grid;
@@ -538,8 +546,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   footer p { margin-top: .35rem; }
   @media (max-width: 760px) {
-    .overview { grid-template-columns: 1fr; padding-block: 2rem; }
-    h1 { font-size: clamp(2.4rem, 11vw, 5rem); }
+    .overview { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 2.5rem; }
+    h1 { font-size: clamp(2.4rem, 14vw, 5rem); }
+    .cover.hero-portrait { width: min(100%, 21rem); margin-top: 1.25rem; }
+    article { width: min(100%, 25rem); justify-self: center; scroll-margin-top: var(--nav-offset, 6rem); }
+    article h2 a { display: inline-flex; align-items: center; min-height: 44px; }
+    .work-group { gap: 1.6rem; }
     header { align-items: center; gap: .5rem 1rem; }
     header nav { gap: .85rem; margin-left: auto; }
 
@@ -548,9 +560,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       header { gap: 0; padding-block: 0; }
       header nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: clamp(.75rem, 3.2vw, .875rem); }
     }
-    @media (max-width: 390px) {
+    @media (max-width: 610px) {
       header nav > :global(button) { position: absolute; right: 0; top: 0; }
-      header nav { column-gap: .15rem; }
+      header nav { column-gap: .15rem; font-size: clamp(.75rem, 3.5vw, .9rem); }
     }
     header a, .index a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; }
     .index { margin-top: 1.5rem; }

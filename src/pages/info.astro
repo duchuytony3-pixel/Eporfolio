@@ -13,12 +13,12 @@ const contactNote = infoContact.contactNote?.trim();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemePreference />
-    <PageMeta title="Info | Bui Duc Huy" description="Contact and portfolio information for Bui Duc Huy, Production Assistance." />
+    <PageMeta title="Info | Bui Duc Huy" description="Bui Duc Huy’s background, achievements, CV and contact details." />
   </head>
   <body>
     <header><a href={base + '/'}>{name}</a></header>
@@ -26,7 +26,7 @@ const contactNote = infoContact.contactNote?.trim();
       <a href={base + '/'}>← Back to work</a>
       <h1>Info</h1>
       <InfoEvidence>
-        <p>{name} · Production Assistance</p>
+        <p>{name} · Aspiring production assistant</p>
         {bio && <p class="editable-text">{bio}</p>}
         <CvLink />
         <ContactLinks name={name} />

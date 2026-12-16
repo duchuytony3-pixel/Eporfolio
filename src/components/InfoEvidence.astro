@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 {(achievements.length > 0 || photos.length > 0) && (
   <section aria-labelledby="achievements-heading">
-    <h2 id="achievements-heading">Achievements</h2>
+    <h2 id="achievements-heading" tabindex="-1">Achievements</h2>
     <div class:list={{ illustrated: photos.length > 0 && achievements.length > 0 }}>
       <div>
         {achievements.map(item => (
@@ -81,6 +81,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     prev.onclick = () => move(-1);
     next.onclick = () => move(1);
     track.addEventListener('scroll', sync, { passive: true });
+    track.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
     new ResizeObserver(sync).observe(track);
   }
 </script>
@@ -128,7 +133,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   @media (prefers-reduced-motion: no-preference) { .slides { scroll-behavior: smooth; } }
   @media (min-width: 48rem) {
     .illustrated { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 5%; }
-    .illustrated .album { position: sticky; top: 5rem; align-self: start; margin-top: 1.6rem; }
+    .illustrated .album { position: sticky; top: var(--nav-offset, 5rem); align-self: start; margin-top: 1.6rem; }
   }
   .info-text { min-width: 0; }
   .with-chart { display: grid; gap: 1.5rem; }

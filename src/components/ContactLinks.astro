@@ -38,5 +38,6 @@ function parseLinkedInUrl(value: string) {
     list-style: none;
   }
   li { min-width: 0; overflow-wrap: anywhere; }
-  a { color: inherit; text-underline-offset: .25em; }
+  a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: inherit; text-underline-offset: .25em; }
+  @media (max-width: 30rem) { ul { flex-direction: column; gap: 0; } }
 </style>
