@@ -20,17 +20,21 @@ sections:
 
 
       I’ve chosen photos of the ambassador team here so I can tell that story
-      without identifying the children. On a set, I’d give people the same
-      room to settle in. I’d introduce myself, explain what happens next and
-      make sure they know who to ask for help.
+      without identifying the children. On a set, I’d give people the same room
+      to settle in. I’d introduce myself, explain what happens next and make
+      sure they know who to ask for help.
     gallery:
       - image: /images/33b4dfdb-47aa-48c1-8008-b3978ae6c683.jpg
-        alt: RMIT student ambassadors in red and white shirts at a campus event.
         caption: Student Ambassador Team activities at RMIT Vietnam
+        alt: RMIT student ambassadors in red and white shirts at a campus event.
       - image: /images/0cb997f6-fe88-4511-af64-6afdcb3a0504.jpg
-        alt: Ambassadors meeting in a workshop, on the lawn and in a lecture theatre.
+        alt: >-
+          Ambassadors meeting in a workshop, on the lawn and in a lecture
+          theatre.
       - image: /images/f099328b-4d7c-404e-a784-f141def710ef-1.jpg
-        alt: An ambassador group selfie above the letters RMIT SAT written in light.
+        alt: >-
+          An ambassador group selfie above the letters RMIT SAT written in
+          light.
       - image: /images/939738844_1130261256514304_1210669936219231585_n.jpg
         alt: Student ambassadors posing together outside a campus building.
       - image: /images/939706338_1130259116514518_7703704903291132159_n.jpg
@@ -41,8 +45,8 @@ sections:
     description: >-
       I spent about six years exploring watercolour and acrylics. I’ve also
       worked in oils and made digital collages. I keep coming back to
-      landscapes. Moving the light or softening the edges of distant trees
-      can change how a whole place feels.
+      landscapes. Moving the light or softening the edges of distant trees can
+      change how a whole place feels.
 
 
       For a while I stopped painting. I wanted to earn a steady income, and I
@@ -67,9 +71,13 @@ sections:
       - image: /images/442d4e52e167f6569f96e228f4907781-1.jpg
         alt: Fragments of faces, photographs and type layered in blue and black.
       - image: /images/d13b8ed9e0971e12fb2717a4c66a9522.jpg
-        alt: Red and black lines sweeping out from a dense knot on a white background.
+        alt: >-
+          Red and black lines sweeping out from a dense knot on a white
+          background.
       - image: /images/c143ce958fd3d2d3771113c674ab0d61.jpg
-        alt: Black and white photo collage with 2hollis lettering across the centre.
+        alt: >-
+          Black and white photo collage with 2hollis lettering across the
+          centre.
   - title: Training Coordination · Hilton Saigon
     description: >-
       As an HR intern at Hilton Saigon, I organise training sessions and
@@ -78,14 +86,17 @@ sections:
       expected. The signed attendance sheet tells me who was there.
 
 
-      When I update a record, I need to match the employee and department to the
-      right session. If a signature is missing, a name on the list alone doesn’t
-      give me enough information to confirm attendance.
+      By tracking the attendance and learning how to take charge of the
+      onboarding process has given me the opportunity to train my patience and
+      my ability to connect with new people. This kind of work requires a lot of
+      precision especially in managing the information of both the training
+      record and the information of the paperwork to avoid potential legal
+      penalties.
 
 
-      On a call sheet, I’d make the same distinction between a proposed
-      arrival time and one a crew member has confirmed. I still need practice
-      keeping everyone up to date when several arrival times change at once.
+      On a call sheet, I’d make the same distinction between a proposed arrival
+      time and one a crew member has confirmed. I still need practice keeping
+      everyone up to date when several arrival times change at once.
     gallery:
       - image: /images/9acdd8e5-f50e-4a81-88c7-431d25ef4795.jpg
         alt: Paperwork laid out on a desk overlooking a tree-lined street.
